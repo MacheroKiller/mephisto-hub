@@ -4,10 +4,12 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import { HeroMenuItem } from '../model/hero-menu.model';
@@ -77,6 +79,11 @@ export class HeroMenu {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
+  private readonly band = viewChild<ElementRef<HTMLElement>>('band');
+
+  // Se incrementa cuando cambia el tamaño del menú (carga de fuentes,
+  // resize) para volver a medir la opción activa.
+  private readonly layoutTick = signal(0);
 
   // El menú solo toma el teclado mientras está en pantalla; al bajar a las
   // secciones, las flechas vuelven a hacer scroll normal.
@@ -91,7 +98,47 @@ export class HeroMenu {
         { threshold: 0.5 },
       );
       observer.observe(this.host.nativeElement);
-      destroyRef.onDestroy(() => observer.disconnect());
+
+      // Cada opción cambia de ancho al cargar las fuentes aunque el
+      // contenedor no cambie: se observan una por una.
+      const remeasure = () => this.layoutTick.update((tick) => tick + 1);
+      const resize = new ResizeObserver(remeasure);
+      resize.observe(this.host.nativeElement);
+      this.links().forEach((link) => resize.observe(link.nativeElement));
+      document.fonts?.ready.then(remeasure);
+
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+        resize.disconnect();
+      });
+    });
+
+    // La franja sigue a la opción activa: se mide en la fase de lectura y se
+    // escribe en la de escritura para no forzar layouts intercalados.
+    afterRenderEffect({
+      earlyRead: () => {
+        this.layoutTick();
+        const link = this.links()[this.active()]?.nativeElement;
+        return link
+          ? { y: link.offsetTop, h: link.offsetHeight, w: link.offsetWidth }
+          : null;
+      },
+      write: (rect) => {
+        const box = rect();
+        const band = this.band()?.nativeElement;
+        if (!box || !band) return;
+
+        band.style.setProperty('--y', `${box.y}px`);
+        band.style.setProperty('--h', `${box.h}px`);
+        band.style.setProperty('--w', `${box.w}px`);
+
+        // La primera colocación es instantánea; desde ahí, se anima.
+        if (!band.classList.contains('hero-menu__band--ready')) {
+          requestAnimationFrame(() =>
+            band.classList.add('hero-menu__band--ready'),
+          );
+        }
+      },
     });
   }
 

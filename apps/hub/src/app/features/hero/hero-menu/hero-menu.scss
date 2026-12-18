@@ -12,32 +12,52 @@
     list-style: none;
   }
 
-  &__link {
+  // Contenedor posicionado: la franja se mide respecto a él.
+  &__stage {
     position: relative;
     isolation: isolate;
+  }
+
+  &__link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     padding: 6px 88px 6px 0;
     color: inherit;
     text-decoration: none;
-
-    // Banda negra que sale del borde izquierdo bajo la opción activa.
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 0 calc(var(--band-bleed) * -1);
-      z-index: -1;
-      background-color: var(--menu-band, var(--hub-ink));
-      box-shadow: 0 6px 0 var(--menu-band-shadow, var(--hub-red-bright));
-      clip-path: polygon(0 4%, 100% 0, calc(100% - 28px) 100%, 0 96%);
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
-    }
   }
 
-  &__item--active &__link::before {
-    transform: scaleX(1);
+  // Franja única que sale del borde izquierdo. Su posición y ancho los
+  // escribe el componente en --y/--h/--w según la opción activa.
+  &__band {
+    position: absolute;
+    top: 0;
+    left: calc(var(--band-bleed) * -1);
+    z-index: -1;
+    width: calc(var(--w, 0px) + var(--band-bleed));
+    height: var(--h, 0px);
+    background-color: var(--menu-band, var(--hub-ink));
+    clip-path: polygon(0 4%, 100% 0, calc(100% - 28px) 100%, 0 96%);
+    opacity: 0;
+    transform: translateY(var(--y, 0px));
+    pointer-events: none;
+
+    // Filo rojo inferior, como el subrayado de la referencia.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 6px;
+      background-color: var(--menu-band-shadow, var(--hub-red-bright));
+    }
+
+    &--ready {
+      opacity: 1;
+      transition:
+        transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1),
+        width 0.3s cubic-bezier(0.3, 1.3, 0.5, 1),
+        height 0.3s ease;
+    }
   }
 
   &__label {
@@ -100,20 +120,23 @@
     }
   }
 
-  // ▶ que marca la opción activa.
+  // ▶ en la punta de la franja.
   &__cursor {
     position: absolute;
-    right: 32px;
+    top: 50%;
+    right: 40px;
     width: 22px;
     height: 24px;
     background-color: var(--hub-paper);
     clip-path: polygon(0 0, 100% 50%, 0 100%);
-    opacity: 0;
-    transition: opacity 0.15s ease;
+    transform: translateY(-50%);
   }
 
-  &__item--active &__cursor {
-    opacity: 1;
+  // Animación de "hover" cuando la franja llega a una opción: las letras
+  // saltan en cascada y la palabra avanza un poco.
+  &__item--active &__letter {
+    animation: hero-menu-pop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 22ms);
   }
 
   &__legend {
@@ -148,10 +171,20 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &__link::before,
-    &__word,
-    &__cursor {
+    &__band--ready,
+    &__word {
       transition: none;
     }
+
+    &__item--active &__letter {
+      animation: none;
+    }
+  }
+}
+
+@keyframes hero-menu-pop {
+  from {
+    transform: rotate(calc(var(--tilt, 0deg) * -1.6)) translateY(-10px)
+      scale(1.25);
   }
 }

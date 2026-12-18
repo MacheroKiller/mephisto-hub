@@ -1,34 +1,41 @@
 <nav class="hero-menu" aria-label="Main menu">
-  <ul class="hero-menu__list">
-    @for (item of menu(); track item.href; let i = $index) {
-    <li
-      class="hero-menu__item"
-      [class.hero-menu__item--active]="i === active()"
-    >
-      <a
-        #link
-        class="hero-menu__link"
-        [href]="item.href"
-        (mouseenter)="select(i)"
-        (focus)="select(i)"
+  <div class="hero-menu__stage">
+    <!-- Una sola franja que se desliza hasta la opción activa. -->
+    <span #band class="hero-menu__band" aria-hidden="true">
+      <span class="hero-menu__cursor"></span>
+    </span>
+
+    <ul class="hero-menu__list">
+      @for (item of menu(); track item.href; let i = $index) {
+      <li
+        class="hero-menu__item"
+        [class.hero-menu__item--active]="i === active()"
       >
-        <span class="hero-menu__label">{{ item.label }}</span>
-        <span class="hero-menu__word" aria-hidden="true">
-          @for (letter of item.letters; track $index) {
-          <span
-            class="hero-menu__letter hero-menu__letter--{{ letter.variant }}"
-            [class.hero-menu__letter--alt]="letter.alt"
-            [style.--tilt]="letter.tilt"
-            [style.--scale]="letter.scale"
-            >{{ letter.char }}</span
-          >
-          }
-        </span>
-        <span class="hero-menu__cursor" aria-hidden="true"></span>
-      </a>
-    </li>
-    }
-  </ul>
+        <a
+          #link
+          class="hero-menu__link"
+          [href]="item.href"
+          (mouseenter)="select(i)"
+          (focus)="select(i)"
+        >
+          <span class="hero-menu__label">{{ item.label }}</span>
+          <span class="hero-menu__word" aria-hidden="true">
+            @for (letter of item.letters; track $index) {
+            <span
+              class="hero-menu__letter hero-menu__letter--{{ letter.variant }}"
+              [class.hero-menu__letter--alt]="letter.alt"
+              [style.--tilt]="letter.tilt"
+              [style.--scale]="letter.scale"
+              [style.--i]="$index"
+              >{{ letter.char }}</span
+            >
+            }
+          </span>
+        </a>
+      </li>
+      }
+    </ul>
+  </div>
 
   <p class="hero-menu__legend" aria-hidden="true">
     <kbd class="hero-menu__key">↑↓</kbd> Select
