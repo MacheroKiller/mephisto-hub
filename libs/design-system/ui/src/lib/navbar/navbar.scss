@@ -38,7 +38,7 @@
   &__links {
     display: flex;
     flex: 1;
-    justify-content: center;
+    justify-content: var(--navbar-links-justify, center);
     gap: var(--navbar-links-gap, 1.5rem);
     min-width: 0;
     padding: var(--navbar-links-padding, 0);

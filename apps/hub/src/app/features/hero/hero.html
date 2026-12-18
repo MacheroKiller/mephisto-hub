@@ -1,10 +1,44 @@
-<section class="hero">
-  <h1 class="hero__title">
-    MEPHISTO HUB<span class="hero__cursor" aria-hidden="true">|</span>
-  </h1>
+<section class="hero" aria-labelledby="hero-title">
+  <picture class="hero__media">
+    <source
+      type="image/avif"
+      srcset="
+        images/hero/mephisto-640.avif   640w,
+        images/hero/mephisto-1024.avif 1024w,
+        images/hero/mephisto-1344.avif 1344w
+      "
+      sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+    />
+    <source
+      type="image/webp"
+      srcset="
+        images/hero/mephisto-640.webp   640w,
+        images/hero/mephisto-1024.webp 1024w,
+        images/hero/mephisto-1344.webp 1344w
+      "
+      sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+    />
+    <img
+      class="hero__image"
+      src="images/hero/mephisto-1344.webp"
+      width="1344"
+      height="756"
+      fetchpriority="high"
+      alt="Mephisto, a white-haired horned figure in a black hooded coat, glancing back over his shoulder against a red city skyline."
+    />
+  </picture>
 
-  <p class="hero__tagline">
-    The personal ecosystem of a Staff Engineer building independent,
-    product-grade systems.
-  </p>
+  <div class="hero__sweep" aria-hidden="true"></div>
+
+  <div class="hero__content">
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__line">MEPHISTO</span>
+      <span class="hero__line"><span class="hero__slab">HUB</span></span>
+    </h1>
+
+    <p class="hero__tagline">
+      The personal ecosystem of a Staff Engineer building independent,
+      product-grade systems.
+    </p>
+  </div>
 </section>

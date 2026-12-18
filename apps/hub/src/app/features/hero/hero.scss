@@ -1,40 +1,173 @@
 .hero {
-  padding: 96px 32px 64px;
-  max-width: 100%;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: max(600px, calc(100svh - var(--hub-nav-height)));
+  padding: 96px var(--hub-gutter) calc(96px + var(--hub-cut));
+  overflow: hidden;
+  color: var(--hub-paper);
+  background-color: var(--hub-red);
+
+  // Scrim: oscurece solo la zona del texto; el personaje queda libre.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--hub-ink) 55%, transparent) 0%,
+      color-mix(in srgb, var(--hub-ink) 20%, transparent) 38%,
+      transparent 55%
+    );
+  }
+
+  &__media,
+  &__image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__image {
+    object-fit: cover;
+    object-position: 68% 28%;
+  }
+
+  &__content {
+    width: 100%;
+    max-width: var(--hub-max-width);
+    margin: 0 auto;
+  }
+
+  &__title {
+    max-width: 46vw;
+    margin: 0 0 40px;
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    font-weight: 400;
+    line-height: 0.88;
+    letter-spacing: 0.01em;
+    text-shadow: 5px 5px 0 var(--hub-ink);
+  }
+
+  &__line {
+    display: block;
+  }
+
+  &__slab {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 28px 0 16px;
+    color: var(--hub-ink);
+    text-shadow: none;
+    background-color: var(--hub-paper);
+    box-shadow: 8px 8px 0 var(--hub-ink);
+    transform: skewX(-10deg) rotate(-3deg);
+  }
+
+  &__tagline {
+    max-width: min(46vw, 34ch);
+    margin: 0;
+    padding: 18px 48px 18px 20px;
+    font-size: var(--fs-lead);
+    font-weight: 500;
+    line-height: 1.45;
+    background-color: var(--hub-ink);
+    border-left: 6px solid var(--hub-red-bright);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+  }
+
+  &__sweep {
+    display: none;
+  }
+
+  // Móvil: la imagen ocupa la parte superior anclada a la derecha (cara
+  // visible) y el texto queda abajo sobre un scrim que funde a negro.
+  @media (max-width: 900px) {
+    align-items: flex-end;
+    min-height: max(600px, calc(100svh - var(--hub-nav-height)));
+    padding-bottom: calc(48px + var(--hub-cut));
+    background-color: var(--hub-ink);
+
+    &::after {
+      background: linear-gradient(
+        to top,
+        var(--hub-ink) 0%,
+        var(--hub-ink) 29%,
+        color-mix(in srgb, var(--hub-ink) 70%, transparent) 42%,
+        transparent 58%
+      );
+    }
+
+    &__media {
+      bottom: auto;
+      height: 72%;
+    }
+
+    &__image {
+      object-position: 80% 0;
+    }
+
+    &__title {
+      max-width: 100%;
+      margin-bottom: 28px;
+      font-size: clamp(3.5rem, 15vw, 6rem);
+    }
+
+    &__tagline {
+      max-width: 100%;
+      padding: 14px 40px 14px 16px;
+    }
+  }
+
+  // Signature: una banda diagonal barre el hero y el contenido entra en corte.
+  @media (prefers-reduced-motion: no-preference) {
+    &__sweep {
+      position: absolute;
+      inset: -20% auto -20% 0;
+      z-index: 1;
+      display: block;
+      width: 45vw;
+      background: linear-gradient(
+        90deg,
+        var(--hub-paper) 0 14px,
+        var(--hub-ink) 14px calc(100% - 22px),
+        var(--hub-red-bright) calc(100% - 22px)
+      );
+      transform: translateX(-130%) skewX(-24deg);
+      animation: hero-sweep 0.85s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+      pointer-events: none;
+    }
+
+    &__line,
+    &__tagline {
+      animation: hero-cut-in 0.55s cubic-bezier(0.2, 0.9, 0.2, 1) 0.4s
+        backwards;
+    }
+
+    &__line + &__line {
+      animation-delay: 0.5s;
+    }
+
+    &__tagline {
+      animation-delay: 0.62s;
+    }
+  }
 }
 
-.hero__title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  letter-spacing: -0.02em;
-  color: var(--mat-sys-on-surface);
-  margin: 0;
+@keyframes hero-sweep {
+  to {
+    transform: translateX(300%) skewX(-24deg);
+  }
 }
 
-.hero__cursor {
-  color: var(--mat-sys-primary);
-  animation: blink 1s step-end infinite;
-}
-
-@keyframes blink {
-  50% {
+@keyframes hero-cut-in {
+  from {
     opacity: 0;
+    transform: translateX(-72px) skewX(-24deg);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__cursor {
-    animation: none;
-  }
-}
-
-.hero__tagline {
-  font-family: var(--font-body);
-  font-size: 1.125rem;
-  color: var(--mat-sys-on-surface-variant);
-  border-left: 3px solid var(--mat-sys-primary);
-  padding-left: 16px;
-  margin-top: 32px;
-  max-width: 100%;
 }
