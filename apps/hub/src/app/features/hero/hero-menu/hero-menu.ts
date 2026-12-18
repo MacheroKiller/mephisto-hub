@@ -149,14 +149,15 @@ export class HeroMenu {
   // Controles tipo juego: ↑/↓ (y Home/End) cambian la opción activa y Enter
   // entra en ella, sin necesidad de tabular primero hasta el menú.
   protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (!this.inView() || !this.ownsKeyboard(event)) return;
+    if (!this.inView() || this.isForeignShortcut(event)) return;
 
     const count = this.links().length;
     if (!count) return;
 
     if (event.key === 'Enter') {
-      // Con el foco en el enlace, Enter ya navega de forma nativa.
-      if (this.isInsideMenu(event.target)) return;
+      // Enter sobre otro botón o enlace (o sobre el propio enlace del menú)
+      // conserva su comportamiento nativo; si no, entra en la opción activa.
+      if (this.isInteractive(event.target)) return;
       event.preventDefault();
       this.links()[this.active()].nativeElement.click();
       return;
@@ -171,14 +172,15 @@ export class HeroMenu {
     const next = moves[event.key];
     if (next === undefined) return;
 
+    // Las flechas mueven la selección esté donde esté el foco (navbar, botón
+    // de tema...), salvo en campos donde se escribe.
     event.preventDefault();
     this.active.set(next);
     this.links()[next].nativeElement.focus({ preventScroll: true });
   }
 
-  // No se interceptan atajos con modificadores ni teclas dirigidas a otro
-  // control (navbar, toggle de tema, campos de texto...).
-  private ownsKeyboard(event: KeyboardEvent): boolean {
+  // Se respetan los atajos con modificadores y la edición de texto.
+  private isForeignShortcut(event: KeyboardEvent): boolean {
     if (
       event.defaultPrevented ||
       event.altKey ||
@@ -186,23 +188,19 @@ export class HeroMenu {
       event.metaKey ||
       event.shiftKey
     ) {
-      return false;
-    }
-    const target = event.target as HTMLElement | null;
-    if (
-      !target ||
-      target === document.body ||
-      target === document.documentElement
-    ) {
       return true;
     }
-    if (this.isInsideMenu(target)) return true;
-    return !target.closest(
-      'a, button, input, select, textarea, summary, [contenteditable], [tabindex]:not([tabindex="-1"])',
+    const target = event.target;
+    return (
+      target instanceof HTMLElement &&
+      !!target.closest('input, select, textarea, [contenteditable]')
     );
   }
 
-  private isInsideMenu(target: EventTarget | null): boolean {
-    return target instanceof Node && this.host.nativeElement.contains(target);
+  private isInteractive(target: EventTarget | null): boolean {
+    return (
+      target instanceof HTMLElement &&
+      !!target.closest('a, button, summary, [tabindex]:not([tabindex="-1"])')
+    );
   }
 }
