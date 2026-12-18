@@ -14,6 +14,7 @@ import { Registry } from './features/registry/registry';
 import { Navbar, NavLink } from '@mephisto-hub/design-system-ui';
 import { ProjectRegistryService } from './features/registry/service/project-registry.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { mapManifestToRegistryEntry } from './features/registry/mapper/project-manifest.mapper';
 
 const HUB_LINKS: NavLink[] = [
@@ -45,9 +46,20 @@ export class App {
   protected title = 'hub';
   protected readonly hubLinks = HUB_LINKS;
 
-  projectRegistryList = toSignal(this.projectRegistry.listAll(), {
-    initialValue: [],
-  });
+  // Si la API falla, el Registry queda vacío. Sin este catchError el signal
+  // queda en error y cada detección de cambios lanza una excepción: la app
+  // entera deja de actualizarse (menú, tema...).
+  projectRegistryList = toSignal(
+    this.projectRegistry.listAll().pipe(
+      catchError((error: unknown) => {
+        console.error('Project registry unavailable', error);
+        return of([]);
+      }),
+    ),
+    {
+      initialValue: [],
+    },
+  );
   projectRegistryComputed = computed(() =>
     this.projectRegistryList().map(mapManifestToRegistryEntry),
   );
