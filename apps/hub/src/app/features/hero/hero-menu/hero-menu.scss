@@ -92,6 +92,7 @@
     border: 2px solid var(--hub-ink);
     box-shadow: 3px 3px 0 var(--hub-ink);
     transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
 
     &--paper {
       color: var(--hub-ink);
@@ -134,7 +135,9 @@
 
   // Animación de "hover" cuando la franja llega a una opción: las letras
   // saltan en cascada y la palabra avanza un poco.
+  // Las letras de la opción activa quedan un poco más grandes.
   &__item--active &__letter {
+    transform: rotate(var(--tilt, 0deg)) scale(1.14);
     animation: hero-menu-pop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
     animation-delay: calc(var(--i, 0) * 22ms);
   }
@@ -172,7 +175,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     &__band--ready,
-    &__word {
+    &__word,
+    &__letter {
       transition: none;
     }
 

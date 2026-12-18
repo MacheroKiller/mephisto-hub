@@ -85,20 +85,10 @@ export class HeroMenu {
   // resize) para volver a medir la opción activa.
   private readonly layoutTick = signal(0);
 
-  // El menú solo toma el teclado mientras está en pantalla; al bajar a las
-  // secciones, las flechas vuelven a hacer scroll normal.
-  private readonly inView = signal(false);
-
   constructor() {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      const observer = new IntersectionObserver(
-        ([entry]) => this.inView.set(entry.isIntersecting),
-        { threshold: 0.5 },
-      );
-      observer.observe(this.host.nativeElement);
-
       // Cada opción cambia de ancho al cargar las fuentes aunque el
       // contenedor no cambie: se observan una por una.
       const remeasure = () => this.layoutTick.update((tick) => tick + 1);
@@ -107,10 +97,7 @@ export class HeroMenu {
       this.links().forEach((link) => resize.observe(link.nativeElement));
       document.fonts?.ready.then(remeasure);
 
-      destroyRef.onDestroy(() => {
-        observer.disconnect();
-        resize.disconnect();
-      });
+      destroyRef.onDestroy(() => resize.disconnect());
     });
 
     // La franja sigue a la opción activa: se mide en la fase de lectura y se
@@ -149,7 +136,7 @@ export class HeroMenu {
   // Controles tipo juego: ↑/↓ (y Home/End) cambian la opción activa y Enter
   // entra en ella, sin necesidad de tabular primero hasta el menú.
   protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (!this.inView() || this.isForeignShortcut(event)) return;
+    if (!this.isOnScreen() || this.isForeignShortcut(event)) return;
 
     const count = this.links().length;
     if (!count) return;
@@ -177,6 +164,18 @@ export class HeroMenu {
     event.preventDefault();
     this.active.set(next);
     this.links()[next].nativeElement.focus({ preventScroll: true });
+  }
+
+  // El menú solo toma el teclado mientras al menos la mitad está en pantalla;
+  // al bajar a las secciones, las flechas vuelven a hacer scroll normal. Se
+  // mide en cada tecla (no con IntersectionObserver) para no depender de
+  // cuándo el navegador entrega las notificaciones.
+  private isOnScreen(): boolean {
+    const box = this.host.nativeElement.getBoundingClientRect();
+    if (!box.height) return false;
+    const visible =
+      Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+    return visible / box.height >= 0.5;
   }
 
   // Se respetan los atajos con modificadores y la edición de texto.
