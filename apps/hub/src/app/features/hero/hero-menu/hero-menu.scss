@@ -1,0 +1,157 @@
+.hero-menu {
+  --menu-size: clamp(2rem, 1rem + 2.2vw, 3rem);
+  --band-bleed: 400px;
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 88px 6px 0;
+    color: inherit;
+    text-decoration: none;
+
+    // Banda negra que sale del borde izquierdo bajo la opción activa.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 calc(var(--band-bleed) * -1);
+      z-index: -1;
+      background-color: var(--menu-band, var(--hub-ink));
+      box-shadow: 0 6px 0 var(--menu-band-shadow, var(--hub-red-bright));
+      clip-path: polygon(0 4%, 100% 0, calc(100% - 28px) 100%, 0 96%);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+  }
+
+  &__item--active &__link::before {
+    transform: scaleX(1);
+  }
+
+  &__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__word {
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  &__item--active &__word {
+    transform: translateX(16px);
+  }
+
+  &__letter {
+    display: inline-grid;
+    place-items: center;
+    min-width: 0.78em;
+    height: 1.12em;
+    margin-right: -0.06em;
+    padding: 0.04em 0.08em 0;
+    font-family: var(--font-display);
+    font-size: calc(var(--menu-size) * var(--scale, 1));
+    line-height: 1;
+    border: 2px solid var(--hub-ink);
+    box-shadow: 3px 3px 0 var(--hub-ink);
+    transform: rotate(var(--tilt, 0deg));
+
+    &--paper {
+      color: var(--hub-ink);
+      background-color: var(--hub-paper);
+    }
+
+    &--paper-red {
+      color: var(--hub-red);
+      background-color: var(--hub-paper);
+    }
+
+    &--red {
+      color: var(--hub-on-red);
+      background-color: var(--hub-red);
+    }
+
+    &--ink {
+      color: var(--hub-paper);
+      background-color: var(--hub-ink);
+      border-color: var(--hub-paper);
+    }
+
+    &--alt {
+      font-family: var(--font-body);
+      font-weight: 700;
+    }
+  }
+
+  // ▶ que marca la opción activa.
+  &__cursor {
+    position: absolute;
+    right: 32px;
+    width: 22px;
+    height: 24px;
+    background-color: var(--hub-paper);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  &__item--active &__cursor {
+    opacity: 1;
+  }
+
+  &__legend {
+    position: absolute;
+    left: var(--hub-gutter);
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hub-paper);
+
+    @media (hover: none) {
+      display: none;
+    }
+  }
+
+  &__key {
+    padding: 2px 8px;
+    font-family: inherit;
+    color: var(--hub-ink);
+    background-color: var(--hub-paper);
+    border-radius: 2px;
+
+    & + & {
+      margin-left: 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__link::before,
+    &__word,
+    &__cursor {
+      transition: none;
+    }
+  }
+}

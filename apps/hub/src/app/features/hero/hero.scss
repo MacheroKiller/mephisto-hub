@@ -2,9 +2,11 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  align-items: center;
+  // Anclado arriba (no centrado): así el cambio de altura al cargar las
+  // fuentes no desplaza todo el bloque (CLS).
+  align-items: flex-start;
   min-height: max(600px, calc(100svh - var(--hub-nav-height)));
-  padding: 96px var(--hub-gutter) calc(96px + var(--hub-cut));
+  padding: clamp(48px, 9svh, 96px) var(--hub-gutter) calc(64px + var(--hub-cut));
   overflow: hidden;
   color: var(--hub-paper);
   background-color: var(--hub-red);
@@ -45,22 +47,31 @@
 
   &__title {
     max-width: 46vw;
-    margin: 0 0 40px;
+    margin: 0 0 32px;
     font-family: var(--font-display);
-    font-size: var(--fs-h1);
+    font-size: clamp(3.5rem, 1rem + 5vw, 6.5rem);
     font-weight: 400;
     line-height: 0.88;
     letter-spacing: 0.01em;
     text-shadow: 5px 5px 0 var(--hub-ink);
   }
 
+  // Título en una sola línea para dejarle el protagonismo al menú. En
+  // desktop no se parte: con la fuente de respaldo (más ancha) saltaría a dos
+  // líneas y luego volvería a una al cargar Anton (CLS).
+  &__title {
+    @media (min-width: 901px) {
+      white-space: nowrap;
+    }
+  }
+
   &__line {
-    display: block;
+    display: inline-block;
+    margin-right: 16px;
   }
 
   &__slab {
     display: inline-block;
-    margin-top: 12px;
     padding: 4px 28px 0 16px;
     color: var(--hub-ink);
     text-shadow: none;
@@ -80,31 +91,44 @@
     clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
   }
 
+  &__menu {
+    display: block;
+    margin-top: 32px;
+  }
+
   &__sweep {
     display: none;
   }
 
   // Móvil: la imagen ocupa la parte superior anclada a la derecha (cara
   // visible) y el texto queda abajo sobre un scrim que funde a negro.
+  // Móvil: la imagen ocupa una franja superior fija (medida sobre el
+  // viewport, no sobre el hero, que crece con el menú) anclada a la derecha;
+  // el texto arranca por debajo del rostro y funde a negro.
   @media (max-width: 900px) {
-    align-items: flex-end;
-    min-height: max(600px, calc(100svh - var(--hub-nav-height)));
+    --stage: calc(100svh - var(--hub-nav-height));
+    --menu-band: var(--hub-red);
+    --menu-band-shadow: var(--hub-red-deep);
+
+    align-items: flex-start;
+    min-height: max(600px, var(--stage));
+    padding-top: calc(var(--stage) * 0.42);
     padding-bottom: calc(48px + var(--hub-cut));
     background-color: var(--hub-ink);
 
     &::after {
       background: linear-gradient(
-        to top,
-        var(--hub-ink) 0%,
-        var(--hub-ink) 29%,
-        color-mix(in srgb, var(--hub-ink) 70%, transparent) 42%,
-        transparent 58%
+        to bottom,
+        transparent calc(var(--stage) * 0.36),
+        color-mix(in srgb, var(--hub-ink) 70%, transparent)
+          calc(var(--stage) * 0.5),
+        var(--hub-ink) calc(var(--stage) * 0.62)
       );
     }
 
     &__media {
       bottom: auto;
-      height: 72%;
+      height: calc(var(--stage) * 0.62);
     }
 
     &__image {

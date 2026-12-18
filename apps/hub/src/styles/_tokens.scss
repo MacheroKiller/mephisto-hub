@@ -1,7 +1,19 @@
+// Respaldo con métricas de Roboto: mientras carga la fuente web el texto
+// ocupa casi lo mismo y no reacomoda el layout (CLS).
+@font-face {
+  font-family: 'Roboto Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 100.3%;
+  ascent-override: 92.7%;
+  descent-override: 24.4%;
+  line-gap-override: 0%;
+}
+
 // Tipografía y escala del Hub. Se carga después de `typography` (libs) y
 // sobrescribe --font-display solo en esta app; TeamFlow conserva Space Grotesk.
 :root {
   --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Roboto', 'Roboto Fallback', system-ui, sans-serif;
 
   --fs-mono: 0.875rem;
   --fs-body: 1.0625rem;
