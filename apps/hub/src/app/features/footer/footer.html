@@ -1,0 +1,23 @@
+<footer class="footer">
+  <div class="band footer__band" aria-hidden="true"></div>
+  <span class="star star--inverse footer__star footer__star--a" aria-hidden="true"></span>
+  <span class="star star--inverse footer__star footer__star--b" aria-hidden="true"></span>
+
+  <div class="footer__inner">
+    <p class="footer__brand">Mephisto<span class="footer__brand-dot">·</span>Hub</p>
+
+    @if (links().length) {
+    <nav class="footer__nav" aria-label="Footer">
+      @for (link of links(); track link.href) {
+      <a class="footer__link" [href]="link.href">{{ link.label }}</a>
+      }
+    </nav>
+    }
+
+    <div class="footer__meta">
+      <span>© {{ year }} {{ owner() }}</span>
+      <span>Built with Angular · Nx · Bun</span>
+      <a class="footer__link" href="#main">Back to top</a>
+    </div>
+  </div>
+</footer>

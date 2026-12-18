@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RegistryEntry } from './model/registry.model';
 
 const DEFAULT_ENTRIES: RegistryEntry[] = [
@@ -9,9 +9,9 @@ const DEFAULT_ENTRIES: RegistryEntry[] = [
 
 @Component({
   selector: 'app-registry',
-  imports: [],
   templateUrl: './registry.html',
   styleUrl: './registry.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Registry {
   readonly entries = input<RegistryEntry[]>(DEFAULT_ENTRIES);

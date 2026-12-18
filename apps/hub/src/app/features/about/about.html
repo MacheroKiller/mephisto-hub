@@ -1,36 +1,49 @@
-<section class="about">
-  <span class="about__eyebrow">ABOUT</span>
+<section
+  id="about"
+  class="section section--red section--reverse about"
+  aria-labelledby="about-title"
+>
+  <div class="section__inner">
+    <header class="section__header">
+      <h2 id="about-title" class="section__title">About</h2>
+    </header>
 
-  <h2 class="about__heading">
-    Built for university-scale operations, run as a personal system.
-  </h2>
-
-  <div class="about__content">
-    <p class="about__paragraph">
-      I'm a Software Developer at the Industrial University of Santander, where
-      I build the reusable components and shared services behind the
-      university's student, collections, and payment platforms — systems that
-      process thousands of records with zero tolerance for downtime. My current
-      focus sits mostly on the frontend layer: Angular architecture, component
-      libraries, and the patterns that let a team ship features without breaking
-      what's already in production.
+    <p class="section__lead">
+      Built for university-scale operations, run as a personal system.
     </p>
 
-    <p class="about__paragraph">
-      Mephisto Hub exists for a simpler reason: I wanted to know what it takes
-      to own a project end to end — not just the features inside a system
-      someone else designed, but the architecture, the infrastructure, and every
-      decision in between. It's a hobby that also happens to be the most honest
-      version of my CV.
-    </p>
+    <div class="about__grid">
+      <div class="about__copy">
+        <p>
+          I'm a Software Developer at the Industrial University of Santander,
+          where I build the reusable components and shared services behind the
+          university's student, collections, and payment platforms — systems
+          that process thousands of records with zero tolerance for downtime. My
+          current focus sits mostly on the frontend layer: Angular architecture,
+          component libraries, and the patterns that let a team ship features
+          without breaking what's already in production.
+        </p>
 
-    <div class="about__signature">
-      <span class="about__signature-label">// Notable build</span>
-      <p class="about__signature-text">
-        Designed and shipped an accordion component from Angular CDK's
-        primitives for the university's internal component library — now a
-        dependency other teams build on, not a one-off UI piece.
-      </p>
+        <p>
+          Mephisto Hub exists for a simpler reason: I wanted to know what it
+          takes to own a project end to end — not just the features inside a
+          system someone else designed, but the architecture, the
+          infrastructure, and every decision in between. It's a hobby that also
+          happens to be the most honest version of my CV.
+        </p>
+      </div>
+
+      <aside class="about__signature" aria-labelledby="about-signature-label">
+        <span class="star about__star" aria-hidden="true"></span>
+        <p id="about-signature-label" class="about__signature-label">
+          // Notable build
+        </p>
+        <p class="about__signature-text">
+          Designed and shipped an accordion component from Angular CDK's
+          primitives for the university's internal component library — now a
+          dependency other teams build on, not a one-off UI piece.
+        </p>
+      </aside>
     </div>
   </div>
 </section>

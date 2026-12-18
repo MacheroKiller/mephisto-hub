@@ -1,8 +1,14 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { About } from './features/about/about';
 import { Contact } from './features/contact/contact';
 import { Experience } from './features/experience/experience';
+import { Footer } from './features/footer/footer';
 import { Hero } from './features/hero/hero';
 import { Registry } from './features/registry/registry';
 import { Navbar, NavLink } from '@mephisto-hub/design-system-ui';
@@ -11,17 +17,27 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { mapManifestToRegistryEntry } from './features/registry/mapper/project-manifest.mapper';
 
 const HUB_LINKS: NavLink[] = [
-  { label: 'PROJECTS', href: '#projects', type: 'anchor' },
-  { label: 'SYSTEMS', href: '#systems', type: 'anchor' },
   { label: 'REGISTRY', href: '#registry', type: 'anchor' },
-  { label: 'ARCHIVE', href: '#archive', type: 'anchor' },
+  { label: 'ABOUT', href: '#about', type: 'anchor' },
+  { label: 'EXPERIENCE', href: '#experience', type: 'anchor' },
+  { label: 'CONTACT', href: '#contact', type: 'anchor' },
 ];
 
 @Component({
-  imports: [RouterModule, Navbar, Hero, Registry, About, Experience, Contact],
+  imports: [
+    RouterModule,
+    Navbar,
+    Hero,
+    Registry,
+    About,
+    Experience,
+    Contact,
+    Footer,
+  ],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   private readonly projectRegistry = inject(ProjectRegistryService);

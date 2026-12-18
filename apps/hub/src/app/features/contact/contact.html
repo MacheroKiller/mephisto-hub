@@ -1,24 +1,34 @@
-<section class="contact">
-  <span class="contact__eyebrow">CONTACT</span>
+<section
+  id="contact"
+  class="section section--reverse contact"
+  aria-labelledby="contact-title"
+>
+  <div class="section__inner">
+    <header class="section__header">
+      <h2 id="contact-title" class="section__title">Contact</h2>
+    </header>
 
-  <h2 class="contact__heading">
-    Open to conversations about roles, collaborations, or the systems behind
-    this hub.
-  </h2>
+    <p class="section__lead">
+      Open to conversations about roles, collaborations, or the systems behind
+      this hub.
+    </p>
 
-  <ul class="contact__links">
-    @for (link of links(); track link.href) {
-    <li class="contact__item">
-      <a
-        class="contact__link"
-        [href]="link.href"
-        target="_blank"
-        rel="noopener"
-      >
-        <span class="contact__link-label">{{ link.label }}</span>
-        <span class="contact__link-value">{{ link.value }}</span>
-      </a>
-    </li>
-    }
-  </ul>
+    <ul class="contact__links">
+      @for (link of links(); track link.href) {
+      <li>
+        <a
+          class="contact__link cut-hover"
+          [href]="link.href"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="contact__label">{{ link.label }}</span>
+          <span class="contact__value">{{ link.value }}</span>
+          <span class="contact__arrow" aria-hidden="true"></span>
+          <span class="contact__sr">(opens in a new tab)</span>
+        </a>
+      </li>
+      }
+    </ul>
+  </div>
 </section>

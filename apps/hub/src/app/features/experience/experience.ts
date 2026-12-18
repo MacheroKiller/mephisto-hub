@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ExperienceEntry } from './model/experience.model';
 
 const DEFAULT_ENTRIES: ExperienceEntry[] = [
@@ -20,9 +20,9 @@ const DEFAULT_ENTRIES: ExperienceEntry[] = [
 
 @Component({
   selector: 'app-experience',
-  imports: [],
   templateUrl: './experience.html',
   styleUrl: './experience.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Experience {
   readonly entries = input<ExperienceEntry[]>(DEFAULT_ENTRIES);

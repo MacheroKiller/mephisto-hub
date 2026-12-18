@@ -1,8 +1,13 @@
-<app-navbar [links]="hubLinks" homeLabel="Mephisto Hub — inicio"></app-navbar
-><app-hero></app-hero>
-<app-registry [entries]="projectRegistryComputed()"></app-registry>
+<a class="skip-link" href="#main">Skip to content</a>
+<app-navbar [links]="hubLinks" homeLabel="Mephisto Hub — home"></app-navbar>
 
-<app-about></app-about>
-<app-experience></app-experience>
-<app-contact></app-contact>
+<main id="main" tabindex="-1">
+  <app-hero></app-hero>
+  <app-registry [entries]="projectRegistryComputed()"></app-registry>
+  <app-about></app-about>
+  <app-experience></app-experience>
+  <app-contact></app-contact>
+</main>
+
+<app-footer [links]="hubLinks"></app-footer>
 <router-outlet></router-outlet>

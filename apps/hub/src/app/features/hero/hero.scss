@@ -74,7 +74,6 @@
     margin: 0;
     padding: 18px 48px 18px 20px;
     font-size: var(--fs-lead);
-    font-weight: 500;
     line-height: 1.45;
     background-color: var(--hub-ink);
     border-left: 6px solid var(--hub-red-bright);
@@ -161,7 +160,8 @@
 
 @keyframes hero-sweep {
   to {
-    transform: translateX(300%) skewX(-24deg);
+    visibility: hidden;
+    transform: translateX(400%) skewX(-24deg);
   }
 }
 

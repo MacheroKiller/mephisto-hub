@@ -1,59 +1,51 @@
 .about {
-  margin: 0 auto;
-  padding: 32px;
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 48px;
 
-  &__eyebrow {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    color: var(--mat-sys-primary);
-    margin-bottom: 16px;
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr;
+    }
   }
 
-  &__heading {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 1.75rem;
-    letter-spacing: -0.01em;
-    color: var(--mat-sys-on-surface);
+  &__copy p {
+    max-width: 62ch;
+    margin: 0 0 24px;
 
-    margin: 0 0 32px;
-  }
-
-  &__content {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  &__paragraph {
-    font-family: var(--font-body);
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--mat-sys-on-surface-variant);
-    margin: 0;
+    &:last-child {
+      margin-bottom: 0;
+    }
   }
 
   &__signature {
-    background-color: var(--mat-sys-surface-container);
-    border: 1px solid var(--mat-sys-outline-variant);
-    padding: 16px;
+    position: relative;
+    padding: 32px 40px 36px 28px;
+    color: var(--hub-paper);
+    background-color: var(--section-panel);
+    box-shadow: 10px 10px 0 var(--hub-red-deep);
+    transform: rotate(1.5deg);
 
     &-label {
-      display: block;
+      margin: 0 0 12px;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--mat-sys-on-surface-variant);
-      margin-bottom: 8px;
+      font-size: var(--fs-mono);
+      letter-spacing: 0.08em;
+      color: var(--hub-amber);
     }
 
     &-text {
-      font-family: var(--font-body);
-      font-size: 0.9375rem;
-      line-height: 1.6;
-      color: var(--mat-sys-on-surface);
       margin: 0;
+      font-size: var(--fs-lead);
+      line-height: 1.5;
     }
+  }
+
+  &__star {
+    --star-size: 44px;
+
+    top: 14px;
+    right: 18px;
   }
 }
