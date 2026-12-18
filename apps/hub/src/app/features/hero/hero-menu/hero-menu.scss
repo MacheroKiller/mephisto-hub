@@ -25,6 +25,12 @@
     padding: 6px 88px 6px 0;
     color: inherit;
     text-decoration: none;
+
+    // El foco siempre coincide con la opción activa (al enfocar un enlace se
+    // selecciona), así que la franja ya es el indicador de foco visible.
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   // Franja única que sale del borde izquierdo. Su posición y ancho los
