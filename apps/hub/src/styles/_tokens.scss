@@ -1,0 +1,64 @@
+// Tipografía y escala del Hub. Se carga después de `typography` (libs) y
+// sobrescribe --font-display solo en esta app; TeamFlow conserva Space Grotesk.
+:root {
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+
+  --fs-mono: 0.875rem;
+  --fs-body: 1.0625rem;
+  --fs-lead: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem);
+  --fs-h3: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  --fs-h2: clamp(3rem, 1.5rem + 5vw, 6rem);
+  --fs-h1: clamp(4rem, 1.5rem + 9vw, 10rem);
+
+  --hub-nav-height: 72px;
+  --hub-gutter: 32px;
+  --hub-cut: 56px;
+  --hub-max-width: 1200px;
+
+  // Navbar compartido: se reestiliza solo por estas custom properties.
+  --navbar-padding: 0 var(--hub-gutter);
+  --navbar-height: var(--hub-nav-height);
+  --navbar-bg: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
+  --navbar-border-bottom: 3px solid var(--hub-red);
+  --navbar-logo-size: 2rem;
+  --navbar-logo-weight: 400;
+  --navbar-logo-tracking: 0.02em;
+  --navbar-link-size: var(--fs-mono);
+  --navbar-link-tracking: 0.12em;
+  --navbar-link-color: var(--mat-sys-on-surface-variant);
+  --navbar-accent: var(--mat-sys-primary);
+  --navbar-links-overflow: auto;
+  --navbar-links-padding: 8px 6px;
+
+  @media (max-width: 720px) {
+    --hub-gutter: 20px;
+    --hub-cut: 32px;
+    --navbar-links-gap: 16px;
+    --navbar-gap: 12px;
+    --navbar-logo-size: 1.625rem;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--hub-nav-height);
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  color: var(--mat-sys-on-surface);
+  background-color: var(--mat-sys-surface);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--hub-focus);
+  outline-offset: 3px;
+}

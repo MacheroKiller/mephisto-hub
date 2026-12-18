@@ -1,4 +1,10 @@
-import { Component, effect, signal, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  input,
+  signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -16,6 +22,7 @@ type ThemePreference = 'dark' | 'light';
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   imports: [MatIconModule, RouterLink, RouterLinkActive],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Navbar {
   readonly links = input<NavLink[]>([]);

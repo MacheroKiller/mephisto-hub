@@ -1,0 +1,214 @@
+// Motivos gráficos globales del Hub: CSS y SVG inline, sin imágenes extra.
+// Van aquí y no en cada componente para respetar el presupuesto de 4 kB por estilo.
+
+$star-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0l13 34h37L70 56l12 40-32-23-32 23 12-40L0 34h37z'/%3E%3C/svg%3E");
+
+// ── Sección con corte diagonal ─────────────────────────────────────────
+// Cada sección se monta sobre la anterior y corta su borde superior en
+// diagonal; los componentes solo leen las variables --section-*.
+.section {
+  --section-bg: var(--mat-sys-surface);
+  --section-fg: var(--mat-sys-on-surface);
+  --section-muted: var(--mat-sys-on-surface-variant);
+  --section-accent: var(--mat-sys-primary);
+  --section-panel: var(--mat-sys-surface-container);
+  --section-line: var(--mat-sys-outline-variant);
+  --cut-color: var(--hub-red);
+  --cut-fg: var(--hub-on-red);
+
+  position: relative;
+  isolation: isolate;
+  margin-top: calc(var(--hub-cut) * -1);
+  padding: calc(var(--hub-cut) + 96px) var(--hub-gutter) 112px;
+  color: var(--section-fg);
+  background-color: var(--section-bg);
+  clip-path: polygon(0 var(--hub-cut), 100% 0, 100% 100%, 0 100%);
+
+  &--reverse {
+    clip-path: polygon(0 0, 100% var(--hub-cut), 100% 100%, 0 100%);
+  }
+
+  &--raised {
+    --section-bg: var(--mat-sys-surface-container-low);
+    --section-panel: var(--mat-sys-surface-container-high);
+  }
+
+  &--red {
+    --section-bg: var(--hub-red);
+    --section-fg: var(--hub-on-red);
+    --section-muted: var(--hub-on-red);
+    --section-accent: var(--hub-on-red);
+    --section-panel: var(--hub-ink);
+    --section-line: color-mix(in srgb, var(--hub-on-red) 50%, transparent);
+    --cut-color: var(--hub-ink);
+    --cut-fg: var(--hub-paper);
+    --hub-focus: var(--hub-paper);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(
+        var(--hub-red-bright) 2px,
+        transparent 2.5px
+      );
+      background-size: 14px 14px;
+      mask-image: linear-gradient(115deg, black 0%, transparent 55%);
+      pointer-events: none;
+    }
+  }
+
+  &__inner {
+    position: relative;
+    max-width: var(--hub-max-width);
+    margin: 0 auto;
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 56px;
+  }
+
+  &__title {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    padding-right: 24px;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    transform: skewX(-8deg) rotate(-2deg);
+    transform-origin: left bottom;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: -12px;
+      right: 0;
+      bottom: -14px;
+      z-index: -1;
+      height: 12px;
+      background-color: var(--section-accent);
+      clip-path: polygon(0 35%, 100% 0, 97% 100%, 0 100%);
+    }
+  }
+
+  &__meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--section-muted);
+  }
+
+  &__lead {
+    max-width: 30ch;
+    margin: 0 0 48px;
+    font-family: var(--font-body);
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+}
+
+// ── Hover con corte diagonal ───────────────────────────────────────────
+.cut-hover {
+  position: relative;
+  isolation: isolate;
+  transition: color 0.2s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--cut-color, var(--hub-red));
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    transition: clip-path 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--cut-fg, var(--hub-on-red));
+
+    &::before {
+      clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+// ── Estrella con contorno doble ────────────────────────────────────────
+.star {
+  --star-size: 40px;
+  --star-edge: var(--hub-ink);
+  --star-fill: var(--hub-paper);
+
+  position: absolute;
+  width: var(--star-size);
+  aspect-ratio: 1;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--star-edge);
+    mask: $star-mask center / contain no-repeat;
+  }
+
+  &::after {
+    inset: 22%;
+    background-color: var(--star-fill);
+  }
+
+  &--inverse {
+    --star-edge: var(--hub-paper);
+    --star-fill: var(--hub-ink);
+  }
+}
+
+// ── Banda con patrón ───────────────────────────────────────────────────
+.band {
+  height: 28px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hub-ink) 0 10px,
+    var(--hub-paper) 10px 20px
+  );
+  border-block: 4px solid var(--hub-ink);
+  pointer-events: none;
+}
+
+// ── Accesibilidad ──────────────────────────────────────────────────────
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 12px 20px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--hub-on-red);
+  background-color: var(--hub-ink);
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
