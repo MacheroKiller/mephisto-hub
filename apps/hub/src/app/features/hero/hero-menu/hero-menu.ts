@@ -1,8 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   computed,
+  inject,
   input,
   signal,
   viewChildren,
@@ -48,6 +51,9 @@ const SCALES = [1, 0.88, 1.06, 0.94, 1.1, 0.9];
   templateUrl: './hero-menu.html',
   styleUrl: './hero-menu.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown)': 'onDocumentKeydown($event)',
+  },
 })
 export class HeroMenu {
   readonly items = input<HeroMenuItem[]>(DEFAULT_ITEMS);
@@ -69,18 +75,45 @@ export class HeroMenu {
     })),
   );
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
+
+  // El menú solo toma el teclado mientras está en pantalla; al bajar a las
+  // secciones, las flechas vuelven a hacer scroll normal.
+  private readonly inView = signal(false);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+
+    afterNextRender(() => {
+      const observer = new IntersectionObserver(
+        ([entry]) => this.inView.set(entry.isIntersecting),
+        { threshold: 0.5 },
+      );
+      observer.observe(this.host.nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   protected select(index: number): void {
     this.active.set(index);
   }
 
-  // ↑/↓ mueven el foco entre opciones (solo con el foco dentro del menú, para
-  // no secuestrar el scroll de la página); Enter es el comportamiento nativo
-  // del enlace.
-  protected onKeydown(event: KeyboardEvent): void {
+  // Controles tipo juego: ↑/↓ (y Home/End) cambian la opción activa y Enter
+  // entra en ella, sin necesidad de tabular primero hasta el menú.
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.inView() || !this.ownsKeyboard(event)) return;
+
     const count = this.links().length;
     if (!count) return;
+
+    if (event.key === 'Enter') {
+      // Con el foco en el enlace, Enter ya navega de forma nativa.
+      if (this.isInsideMenu(event.target)) return;
+      event.preventDefault();
+      this.links()[this.active()].nativeElement.click();
+      return;
+    }
 
     const moves: Record<string, number> = {
       ArrowDown: (this.active() + 1) % count,
@@ -93,6 +126,36 @@ export class HeroMenu {
 
     event.preventDefault();
     this.active.set(next);
-    this.links()[next].nativeElement.focus();
+    this.links()[next].nativeElement.focus({ preventScroll: true });
+  }
+
+  // No se interceptan atajos con modificadores ni teclas dirigidas a otro
+  // control (navbar, toggle de tema, campos de texto...).
+  private ownsKeyboard(event: KeyboardEvent): boolean {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return false;
+    }
+    const target = event.target as HTMLElement | null;
+    if (
+      !target ||
+      target === document.body ||
+      target === document.documentElement
+    ) {
+      return true;
+    }
+    if (this.isInsideMenu(target)) return true;
+    return !target.closest(
+      'a, button, input, select, textarea, summary, [contenteditable], [tabindex]:not([tabindex="-1"])',
+    );
+  }
+
+  private isInsideMenu(target: EventTarget | null): boolean {
+    return target instanceof Node && this.host.nativeElement.contains(target);
   }
 }

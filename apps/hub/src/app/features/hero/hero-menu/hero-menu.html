@@ -11,7 +11,6 @@
         [href]="item.href"
         (mouseenter)="select(i)"
         (focus)="select(i)"
-        (keydown)="onKeydown($event)"
       >
         <span class="hero-menu__label">{{ item.label }}</span>
         <span class="hero-menu__word" aria-hidden="true">
