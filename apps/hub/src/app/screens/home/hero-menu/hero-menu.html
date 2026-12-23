@@ -12,6 +12,7 @@
             #link
             class="hero-menu__link"
             [routerLink]="item.path"
+            [attr.data-resume-focus]="i === active() ? '' : null"
             (mouseenter)="select(i)"
             (focus)="select(i)"
           >

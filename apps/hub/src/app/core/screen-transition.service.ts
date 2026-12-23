@@ -9,6 +9,7 @@ import {
   NavigationSkipped,
   Router,
 } from '@angular/router';
+import { Subject } from 'rxjs';
 
 /** Duración de la salida; debe coincidir con `screen-leave` en _screens.scss. */
 export const SCREEN_LEAVE_MS = 200;
@@ -32,6 +33,12 @@ export class ScreenTransitionService {
 
   readonly leaving = signal(false);
 
+  /**
+   * La salida se interrumpió y la pantalla actual se queda (p. ej. Enter y
+   * Esc rápidos en Home): el contenido vuelve sin cambiar de ruta.
+   */
+  readonly resumed = new Subject<void>();
+
   // Una espera por navegación: el guard corre una vez por cada ruta hija
   // activada (registry → registry/''), y no debe sumar retrasos.
   private pending: { id: number; done: Promise<boolean> } | null = null;
@@ -41,12 +48,11 @@ export class ScreenTransitionService {
       const superseded =
         event instanceof NavigationCancel &&
         event.code === NavigationCancellationCode.SupersededByNewNavigation;
-      if (
-        event instanceof NavigationEnd ||
-        event instanceof NavigationError ||
+      const stays =
         event instanceof NavigationSkipped ||
-        (event instanceof NavigationCancel && !superseded)
-      ) {
+        (event instanceof NavigationCancel && !superseded);
+      if (stays && this.leaving()) this.resumed.next();
+      if (stays || event instanceof NavigationEnd || event instanceof NavigationError) {
         this.leaving.set(false);
       }
     });

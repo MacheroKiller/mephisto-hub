@@ -50,6 +50,16 @@ export class App {
       .subscribe(() =>
         afterNextRender({ write: () => this.focusHeading() }, { injector: this.injector }),
       );
+
+    // Si la salida se interrumpe y la pantalla se queda, el foco vuelve al
+    // elemento que la pantalla marque (en Home, la opción activa del menú).
+    this.transition.resumed
+      .pipe(takeUntilDestroyed())
+      .subscribe(() =>
+        this.main()
+          .nativeElement.querySelector<HTMLElement>('[data-resume-focus]')
+          ?.focus({ preventScroll: true }),
+      );
   }
 
   /**
