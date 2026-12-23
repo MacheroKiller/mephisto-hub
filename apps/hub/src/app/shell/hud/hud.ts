@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../../shared/icon/icon';
 import { ScreenService } from '../../core/screen.service';
 import { ThemeService } from '../../core/theme.service';
 
@@ -20,7 +21,7 @@ const BOGOTA_TIME = new Intl.DateTimeFormat('en-GB', {
 /** Barra inferior: leyenda de teclas, tema y hora de Colombia. */
 @Component({
   selector: 'app-hud',
-  imports: [RouterLink],
+  imports: [RouterLink, Icon],
   templateUrl: './hud.html',
   styleUrl: './hud.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

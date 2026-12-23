@@ -9,7 +9,7 @@
 
   @if (!isHome()) {
     <a class="hud__menu" routerLink="/">
-      <span class="material-icons hud__menu-icon" aria-hidden="true">arrow_back</span>
+      <app-icon class="hud__icon hud__icon--small" name="arrow-back" />
       Menu
     </a>
   }
@@ -22,9 +22,7 @@
       [attr.aria-pressed]="!theme.isDark()"
       (click)="theme.toggle($event)"
     >
-      <span class="material-icons" aria-hidden="true">{{
-        theme.isDark() ? 'light_mode' : 'dark_mode'
-      }}</span>
+      <app-icon class="hud__icon" [name]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
     </button>
 
     <span class="hud__clock">

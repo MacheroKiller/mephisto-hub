@@ -6,6 +6,7 @@ import {
   PreloadAllModules,
   TitleStrategy,
   provideRouter,
+  withEnabledBlockingInitialNavigation,
   withPreloading,
 } from '@angular/router';
 import { appRoutes } from './app.routes';
@@ -16,8 +17,14 @@ import { HubTitleStrategy } from './core/hub-title.strategy';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // Las pantallas diferidas se descargan cuando el navegador queda libre.
-    provideRouter(appRoutes, withPreloading(PreloadAllModules)),
+    // La navegación inicial termina antes del primer render: la pantalla se
+    // pinta junto con el shell, en una sola pasada. Las pantallas diferidas
+    // se descargan después, cuando el navegador queda libre.
+    provideRouter(
+      appRoutes,
+      withEnabledBlockingInitialNavigation(),
+      withPreloading(PreloadAllModules),
+    ),
     { provide: TitleStrategy, useClass: HubTitleStrategy },
     provideAnimationsAsync(),
     provideHttpClient(),
