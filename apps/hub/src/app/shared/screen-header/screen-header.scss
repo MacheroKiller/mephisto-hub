@@ -4,22 +4,67 @@
 
 .screen-header {
   display: grid;
+  grid-template-areas:
+    'heading back'
+    'rule rule';
   grid-template-columns: 1fr auto;
   align-items: end;
   gap: 12px 24px;
   color: var(--hub-paper);
 
+  &__heading {
+    grid-area: heading;
+  }
+
+  // Móvil: el título usa todo el ancho y ESC · BACK sube junto al antetítulo.
+  @media (max-width: 1023px) {
+    grid-template-areas:
+      'kicker back'
+      'title title'
+      'rule rule';
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+
+    &__heading {
+      display: contents;
+    }
+
+    &__kicker {
+      grid-area: kicker;
+      margin-bottom: 0;
+      letter-spacing: 0.12em;
+    }
+
+    &__back {
+      padding: 8px 14px;
+    }
+
+    &__title {
+      grid-area: title;
+    }
+  }
+
+  // Placa negra: el fondo trae franjas blancas y negras detrás del texto.
   &__kicker {
     display: block;
+    width: fit-content;
     margin-bottom: 10px;
+    padding: 3px 10px;
+    background-color: var(--hub-ink);
     font-family: var(--font-mono);
     font-size: var(--fs-mono);
     font-weight: 700;
     letter-spacing: 0.2em;
+    white-space: nowrap;
   }
 
   &__title {
     --cutout-size: clamp(2.5rem, 1rem + 3vw, 4.25rem);
+
+    @media (max-width: 1023px) {
+      --cutout-size: min(2.5rem, 9vw);
+    }
 
     width: fit-content;
     margin: 0;
@@ -27,6 +72,7 @@
   }
 
   &__back {
+    grid-area: back;
     align-self: center;
     padding: 8px 18px;
     font-family: var(--font-mono);
@@ -56,7 +102,7 @@
   }
 
   &__rule {
-    grid-column: 1 / -1;
+    grid-area: rule;
     height: 8px;
     background-color: var(--hub-ink);
     clip-path: polygon(0 0, 100% 30%, 100% 100%, 0 100%);

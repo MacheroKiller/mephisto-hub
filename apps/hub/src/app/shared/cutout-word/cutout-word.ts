@@ -4,7 +4,8 @@ type LetterVariant = 'paper' | 'ink' | 'red' | 'paper-red';
 
 interface CutoutLetter {
   char: string;
-  space: boolean;
+  /** Posición en todo el texto: escalona la animación de salto. */
+  index: number;
   variant: LetterVariant;
   tilt: string;
   scale: number;
@@ -47,12 +48,21 @@ export class CutoutWord {
   /** Letras algo más grandes y con salto, para la opción seleccionada. */
   readonly active = input(false);
 
-  protected readonly letters = computed(() => {
+  /** Letras agrupadas por palabra (las palabras no se parten). */
+  protected readonly words = computed(() => {
+    const words: CutoutLetter[][] = [[]];
+    this.letters().forEach((letter) =>
+      letter.char === ' ' ? words.push([]) : words[words.length - 1].push(letter),
+    );
+    return words.filter((word) => word.length);
+  });
+
+  private readonly letters = computed(() => {
     const i = this.seed();
     return [...this.text()].map(
       (char, j): CutoutLetter => ({
         char,
-        space: char === ' ',
+        index: j,
         variant: VARIANTS[(j * 3 + i * 2) % VARIANTS.length],
         tilt: `${TILTS[(j * 7 + i * 3) % TILTS.length]}deg`,
         scale: SCALES[(j * 5 + i) % SCALES.length],

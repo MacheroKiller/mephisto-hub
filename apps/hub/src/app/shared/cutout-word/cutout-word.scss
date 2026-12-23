@@ -14,15 +14,17 @@
     white-space: nowrap;
   }
 
+  // Solo se pasa de línea entre palabras, nunca dentro de una.
   &__word {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    row-gap: 0.12em;
+    gap: 0.12em 0.32em;
   }
 
-  &__space {
-    flex-basis: 0.32em;
+  &__chunk {
+    display: inline-flex;
+    align-items: center;
   }
 
   &__letter {
