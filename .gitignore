@@ -47,3 +47,6 @@ Thumbs.db
 .angular
 
 __screenshots__/
+
+# Hub art: reference captures are for consultation only
+apps/hub/art-src/reference/
