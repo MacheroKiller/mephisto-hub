@@ -12,6 +12,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 20px;
+    width: fit-content;
     margin: 0 0 28px;
     font-weight: 400;
     outline-offset: 8px;
@@ -34,8 +35,8 @@
   }
 
   &__tagline {
+    display: block;
     max-width: 34ch;
-    margin: 0;
     padding: 18px 48px 18px 20px;
     font-size: var(--fs-lead);
     line-height: 1.45;
@@ -58,23 +59,5 @@
 
     max-width: none;
     padding-top: 34svh;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    &__title,
-    &__tagline {
-      animation: home-cut-in 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
-    }
-
-    &__tagline {
-      animation-delay: 0.1s;
-    }
-  }
-}
-
-@keyframes home-cut-in {
-  from {
-    opacity: 0;
-    transform: translateX(-72px) skewX(-24deg);
   }
 }

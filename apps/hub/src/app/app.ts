@@ -12,6 +12,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
 import { isForeignShortcut } from './core/keyboard';
 import { ScreenService } from './core/screen.service';
+import { ScreenTransitionService } from './core/screen-transition.service';
 import { ThemeService } from './core/theme.service';
 import { BackgroundLayer } from './shell/background-layer/background-layer';
 import { Hud } from './shell/hud/hud';
@@ -29,6 +30,7 @@ import { TopPlates } from './shell/top-plates/top-plates';
 })
 export class App {
   private readonly router = inject(Router);
+  protected readonly transition = inject(ScreenTransitionService);
   private readonly screens = inject(ScreenService);
   private readonly injector = inject(Injector);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
@@ -50,10 +52,15 @@ export class App {
       );
   }
 
-  /** Esc vuelve al menú desde cualquier pantalla. */
+  /**
+   * Esc vuelve al menú desde cualquier pantalla. También durante una
+   * transición que sale de Home: la última tecla pulsada es la que manda.
+   */
   protected onEscape(event: Event): void {
     const keyEvent = event as KeyboardEvent;
-    if (this.screens.current() === 'home' || isForeignShortcut(keyEvent)) return;
+    if (isForeignShortcut(keyEvent)) return;
+    const navigating = this.router.currentNavigation() !== null;
+    if (this.screens.current() === 'home' && !navigating) return;
     keyEvent.preventDefault();
     this.router.navigateByUrl('/');
   }

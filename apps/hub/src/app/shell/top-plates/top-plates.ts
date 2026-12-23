@@ -9,7 +9,7 @@ import { RouterLink } from '@angular/router';
     <a class="plates__brand" routerLink="/">
       PORTFOLIO <span class="plates__slash" aria-hidden="true">//</span> MEPHISTO
     </a>
-    <p class="plates__role">{{ role() }}</p>
+    <span class="plates__role">{{ role() }}</span>
   `,
   styleUrl: './top-plates.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

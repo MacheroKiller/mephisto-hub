@@ -29,9 +29,9 @@ export class ThemeService {
       Math.max(y, window.innerHeight - y),
     );
 
+    // Las rutas usan animaciones CSS, no View Transitions: esta es la única
+    // View Transition del Hub y no se mezcla con la de las pantallas.
     const root = document.documentElement;
-    // Marca la transición como de tema para que no herede la de las rutas.
-    root.dataset['transition'] = 'theme';
     const transition = document.startViewTransition(() => this.apply(next));
 
     transition.ready.then(() => {
@@ -49,7 +49,6 @@ export class ThemeService {
         },
       );
     });
-    transition.finished.finally(() => delete root.dataset['transition']);
   }
 
   private apply(preference: ThemePreference): void {

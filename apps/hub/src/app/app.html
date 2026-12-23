@@ -3,7 +3,13 @@
 <app-background-layer />
 <app-top-plates class="shell__plates" />
 
-<main #main id="main" class="shell__main" tabindex="-1">
+<main
+  #main
+  id="main"
+  class="shell__main"
+  [class.shell__main--leaving]="transition.leaving()"
+  tabindex="-1"
+>
   <router-outlet />
 </main>
 
