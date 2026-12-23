@@ -17,6 +17,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, relative } from 'node:path';
+import { CHARACTER_FRAMES } from '../../apps/hub/src/app/art/art.config';
+import { BACKGROUND_SIZES } from '../../apps/hub/src/app/art/art.model';
+import { characterSources } from '../../apps/hub/src/app/art/character-sources';
+import { SCREENS } from '../../apps/hub/src/app/core/screens';
 
 const ROOT = join(import.meta.dir, '..', '..');
 const HUB = join(ROOT, 'apps', 'hub');
@@ -52,8 +56,6 @@ const CHARACTER_OPTIONS: Record<CharacterId, CharacterOptions> = {
   contact: { neutralEdge: true, erode: 0 },
 };
 
-/** Misma cadena que usa <app-background-layer> en `sizes`. */
-const BACKGROUND_SIZES = '(max-aspect-ratio: 16/9) 178vh, 100vw';
 
 const RED = '#d3010e';
 const INK = '#0b0b0d';
@@ -291,7 +293,7 @@ function build(): void {
   if (!projectFiles.length) console.warn('⚠ No hay capturas en art-src/projects/: las tarjetas usarán iniciales.');
 
   writeGenerated(art);
-  writePreload(art.background);
+  writePreload(art.background, art.characters);
 
   for (const file of report) {
     console.log(`  ${relative(HUB, file).padEnd(44)} ${(Bun.file(file).size / 1024).toFixed(1).padStart(7)} KB`);
@@ -309,11 +311,17 @@ function writeGenerated(art: object): void {
 }
 
 /**
- * Precarga solo el fondo (index.html es el mismo para todas las rutas). El
- * srcset, el tipo y `sizes` son idénticos a los de <app-background-layer>,
- * con el mismo ?v=, para que no se descargue dos veces.
+ * Precargas de index.html, que es el mismo para todas las rutas:
+ * - el fondo, con un <link> fijo;
+ * - el personaje solo de la ruta que se abre, con un script mínimo que lee
+ *   la URL (es el LCP de cada pantalla y Angular lo pintaría tarde).
+ * srcset, tipo y `sizes` son idénticos a los de la página, con el mismo ?v=,
+ * para que nada se descargue dos veces.
  */
-function writePreload(background: GeneratedImage | null): void {
+function writePreload(
+  background: GeneratedImage | null,
+  characters: Record<string, GeneratedImage>,
+): void {
   const start = '<!-- hub:art preload -->';
   const end = '<!-- /hub:art preload -->';
   const html = readFileSync(INDEX_HTML, 'utf8');
@@ -327,9 +335,24 @@ function writePreload(background: GeneratedImage | null): void {
     ? background.widths.map((w) => `${background.base}-${w}.avif?v=${background.hash} ${w}w`).join(', ')
     : '';
   const link = background
-    ? `\n    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="${srcset}" imagesizes="${BACKGROUND_SIZES}" />\n    `
-    : '\n    ';
-  writeFileSync(INDEX_HTML, html.slice(0, from + start.length) + link + html.slice(to));
+    ? `\n    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="${srcset}" imagesizes="${BACKGROUND_SIZES}" />`
+    : '';
+
+  // Home solo usa su personaje aparte si también existe el fondo compartido.
+  const routes: Record<string, { s: string; z: string }> = {};
+  for (const [id, frame] of Object.entries(CHARACTER_FRAMES)) {
+    const image = characters[id];
+    if (!image || (id === 'home' && !background)) continue;
+    const sources = characterSources(image, frame);
+    routes[SCREENS[frame.screen].path] = { s: sources.avif, z: sources.sizes };
+  }
+  const script = Object.keys(routes).length
+    ? `\n    <script>(function(m){var a=m[location.pathname.replace(/\\/+$/,'')||'/'];if(!a)return;` +
+      `var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';` +
+      `l.setAttribute('fetchpriority','high');l.setAttribute('imagesrcset',a.s);l.setAttribute('imagesizes',a.z);` +
+      `document.head.appendChild(l)})(${JSON.stringify(routes)});</script>`
+    : '';
+  writeFileSync(INDEX_HTML, html.slice(0, from + start.length) + link + script + '\n    ' + html.slice(to));
 }
 
 // ── Entrada ─────────────────────────────────────────────────────────────

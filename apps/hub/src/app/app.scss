@@ -4,6 +4,8 @@
   isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  // minmax(0, …): ningún contenido ensancha la columna más que el viewport.
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
 
   // Escritorio: la pantalla ocupa el viewport y el contenido que no cabe
@@ -18,8 +20,10 @@
   min-height: 0;
   outline: none;
 
+  // Escritorio: cada pantalla llena esta zona; su columna de contenido hace
+  // scroll por dentro y el personaje queda fijo en su sitio.
   @media (min-width: 1024px) {
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    position: relative;
+    overflow: hidden;
   }
 }

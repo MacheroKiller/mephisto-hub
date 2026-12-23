@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GENERATED_ART } from '../../art/art.generated';
-import { artSrc, artSrcset } from '../../art/art.model';
+import { BACKGROUND_SIZES, artSrc, artSrcset } from '../../art/art.model';
 import { ScreenService } from '../../core/screen.service';
 import { SCREENS } from '../../core/screens';
 
@@ -22,6 +22,8 @@ type BackdropMode = 'shared' | 'legacy' | 'provisional';
 })
 export class BackgroundLayer {
   private readonly screens = inject(ScreenService);
+
+  protected readonly sizes = BACKGROUND_SIZES;
 
   protected readonly screen = computed(() => SCREENS[this.screens.current()]);
 

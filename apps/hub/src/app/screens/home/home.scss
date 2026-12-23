@@ -1,11 +1,18 @@
 :host {
-  display: block;
+  --content-w: min(54vw, 760px);
 }
 
 .home {
-  max-width: min(54vw, 760px);
+  max-width: var(--content-w);
   padding: clamp(16px, 5vh, 56px) var(--hub-gutter) 32px;
   color: var(--hub-paper);
+
+  // Escritorio: el contenido hace scroll dentro de su columna si no cabe.
+  @media (min-width: 1024px) {
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
 
   &__title {
     display: flex;
@@ -50,13 +57,19 @@
     margin-top: 32px;
   }
 
-  // Tablet y móvil: la ilustración ocupa la parte superior y el texto
-  // empieza por debajo del rostro.
+  // Tablet y móvil: el personaje va arriba y el contenido debajo.
   @media (max-width: 1023px) {
     --menu-band: var(--hub-red);
     --menu-band-shadow: var(--hub-red-deep);
 
     max-width: none;
-    padding-top: 34svh;
+  }
+
+  // Sin arte propio (main.webp trae el personaje): el texto empieza por
+  // debajo del rostro.
+  &--legacy {
+    @media (max-width: 1023px) {
+      padding-top: 34svh;
+    }
   }
 }

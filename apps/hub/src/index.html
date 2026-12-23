@@ -11,19 +11,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0b0d" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link
-      rel="preload"
-      as="image"
-      type="image/avif"
-      fetchpriority="high"
-      imagesrcset="
-        images/hero/mephisto-640.avif   640w,
-        images/hero/mephisto-1024.avif 1024w,
-        images/hero/mephisto-1344.avif 1344w,
-        images/hero/mephisto-1920.avif 1920w
-      "
-      imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
-    />
+    <!-- Precarga del fondo: la escribe `bun run hub:art` (mismas URL que la página). -->
+    <!-- hub:art preload -->
+    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="images/art/background-640.avif?v=3314d971e1 640w, images/art/background-1024.avif?v=3314d971e1 1024w, images/art/background-1344.avif?v=3314d971e1 1344w, images/art/background-1920.avif?v=3314d971e1 1920w" imagesizes="(max-width: 1023px) 80vh, (max-aspect-ratio: 16/9) 178vh, 100vw" />
+    <script>(function(m){var a=m[location.pathname.replace(/\/+$/,'')||'/'];if(!a)return;var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.setAttribute('fetchpriority','high');l.setAttribute('imagesrcset',a.s);l.setAttribute('imagesizes',a.z);document.head.appendChild(l)})({"/":{"s":"images/art/home-480.avif?v=1bc18a5c3d 480w, images/art/home-800.avif?v=1bc18a5c3d 800w, images/art/home-1285.avif?v=1bc18a5c3d 1285w","z":"(min-width: 1024px) calc(calc(100vh - 112px) * 0.859), calc(50vh * 0.859)"},"/about":{"s":"images/art/about-480.avif?v=bd4881c4ef 480w, images/art/about-778.avif?v=bd4881c4ef 778w","z":"(min-width: 1024px) calc(calc(100vh - 112px) * 0.666), calc(46vh * 0.666)"},"/experience":{"s":"images/art/experience-480.avif?v=7f18cdda7e 480w, images/art/experience-575.avif?v=7f18cdda7e 575w","z":"(min-width: 1024px) calc(calc(100vh - 112px) * 0.492), calc(46vh * 0.492)"},"/contact":{"s":"images/art/contact-480.avif?v=a40dbe6624 480w, images/art/contact-685.avif?v=a40dbe6624 685w","z":"(min-width: 1024px) calc(calc(100vh - 112px) * 0.586), calc(46vh * 0.586)"}});</script>
+    <!-- /hub:art preload -->
   </head>
   <body>
     <app-root></app-root>

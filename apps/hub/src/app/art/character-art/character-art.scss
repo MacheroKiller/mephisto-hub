@@ -1,0 +1,45 @@
+// Escritorio: anclado abajo a la derecha de la pantalla, en el espacio que
+// deja el contenido (--content-w); nunca lo invade.
+:host {
+  position: absolute;
+  right: var(--art-right, 0%);
+  bottom: var(--art-bottom, 0%);
+  display: block;
+  width: calc(100% - var(--content-w, 50%) - var(--art-right, 0%) - var(--hub-gutter));
+  height: calc(var(--art-height, 100%) * var(--art-scale, 1));
+  pointer-events: none;
+
+  // Tablet y móvil: arriba del contenido, con altura limitada, y fundido
+  // por abajo para no cortarse en seco sobre el texto.
+  @media (max-width: 1023px) {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: var(--art-mobile-height, 46vh);
+    mask-image: linear-gradient(to bottom, black 78%, transparent);
+  }
+}
+
+.character-art {
+  &__media,
+  &__image,
+  &__fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__image {
+    object-fit: contain;
+    object-position: var(--art-focus, 50% 100%);
+
+    @media (max-width: 1023px) {
+      object-position: var(--art-mobile-focus, 50% 0%);
+    }
+  }
+
+  &__fallback {
+    fill: color-mix(in srgb, var(--hub-ink) 60%, transparent);
+  }
+}

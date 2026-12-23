@@ -1,5 +1,13 @@
 // Tipos de las imágenes que genera `bun run hub:art` (ver art.generated.ts).
 
+/**
+ * `sizes` del fondo. Lo usan <app-background-layer> y la precarga que el
+ * script escribe en index.html: deben ser idénticos para no descargarlo dos
+ * veces. En tablet y móvil el fondo se ve muy recortado y bajo el oscurecido,
+ * así que basta una versión menor.
+ */
+export const BACKGROUND_SIZES = '(max-width: 1023px) 80vh, (max-aspect-ratio: 16/9) 178vh, 100vw';
+
 export type CharacterId = 'home' | 'about' | 'experience' | 'contact';
 
 /** Una imagen procesada y los anchos en que se publicó. */

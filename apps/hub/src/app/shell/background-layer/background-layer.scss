@@ -1,15 +1,11 @@
 :host {
+  // Fijo al viewport también en móvil: el contenido hace scroll por encima y
+  // la ilustración no se estira a toda la altura de la página.
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-
-  // Tablet y móvil: el documento hace scroll, así que el fondo cubre toda
-  // su altura en lugar de quedar fijo al viewport.
-  @media (max-width: 1023px) {
-    position: absolute;
-  }
 }
 
 .backdrop {

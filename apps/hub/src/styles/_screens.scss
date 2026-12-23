@@ -1,13 +1,33 @@
-// Maqueta común de las pantallas del Hub (todas menos Home).
+// Cada pantalla (el componente de la ruta) llena la zona entre placas y HUD.
+// --content-w es el ancho de la columna de contenido; el personaje ocupa el
+// resto y nunca la invade.
+.shell__main > :not(router-outlet) {
+  --content-w: min(60vw, 820px);
+
+  position: relative;
+  display: block;
+
+  @media (min-width: 1024px) {
+    height: 100%;
+  }
+}
+
+// Columna de contenido de las pantallas (todas menos Home).
 .screen {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  max-width: min(60vw, 820px);
+  max-width: var(--content-w);
   padding: clamp(16px, 4vh, 40px) var(--hub-gutter) 40px;
 
+  @media (min-width: 1024px) {
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
   &--wide {
-    max-width: calc(var(--hub-max-width) + var(--hub-gutter) * 2);
+    --content-w: calc(var(--hub-max-width) + var(--hub-gutter) * 2);
   }
 
   @media (max-width: 1023px) {

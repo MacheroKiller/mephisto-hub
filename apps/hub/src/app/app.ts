@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
+import { preloadOtherCharacters } from './art/art-preload';
 import { isForeignShortcut } from './core/keyboard';
 import { ScreenService } from './core/screen.service';
 import { ScreenTransitionService } from './core/screen-transition.service';
@@ -38,6 +39,9 @@ export class App {
   constructor() {
     // Aplica el tema guardado antes del primer render.
     inject(ThemeService);
+
+    // Tras la primera pantalla, el resto del arte se descarga en reposo.
+    afterNextRender(() => preloadOtherCharacters(this.screens.current()));
 
     // Al cambiar de pantalla (no en la carga inicial), el contenido vuelve
     // arriba y el foco pasa al h1 de la nueva pantalla.
