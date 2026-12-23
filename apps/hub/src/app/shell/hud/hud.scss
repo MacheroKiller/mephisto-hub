@@ -3,7 +3,7 @@
   position: relative;
   z-index: 10;
 
-  // Tablet y móvil: la barra queda pegada abajo mientras se hace scroll.
+  // Tablet and mobile: the bar sticks to the bottom while scrolling.
   @media (max-width: 1023px) {
     position: sticky;
     bottom: 0;
@@ -26,7 +26,7 @@
   background-color: var(--hub-ink);
   border-top: 3px solid var(--hub-red);
 
-  // Pantallas muy estrechas (320 px): MENU, tema y reloj caben en una línea.
+  // Very narrow screens (320 px): MENU, theme and clock fit on one line.
   @media (max-width: 359px) {
     gap: 8px;
     letter-spacing: 0.06em;

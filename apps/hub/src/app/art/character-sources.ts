@@ -11,8 +11,8 @@ export interface CharacterSources {
 }
 
 /**
- * srcset y sizes de un personaje. Los usan el componente y la precarga en
- * segundo plano, para que ambos pidan exactamente las mismas URL.
+ * A character's srcset and sizes. Used by the component and by the
+ * background preload, so both request exactly the same URLs.
  */
 export function characterSources(
   image: GeneratedImage,

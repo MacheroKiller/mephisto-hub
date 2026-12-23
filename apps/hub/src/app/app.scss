@@ -1,15 +1,15 @@
-// Shell: fondo, placas y HUD persisten; solo cambia el contenido de <main>.
+// Shell: background, plates and HUD persist; only <main>'s content changes.
 :host {
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  // minmax(0, …): ningún contenido ensancha la columna más que el viewport.
+  // minmax(0, …): no content can widen the column past the viewport.
   grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
 
-  // Escritorio: la pantalla ocupa el viewport y el contenido que no cabe
-  // se desplaza dentro de su zona, sin pasar por debajo del HUD.
+  // Desktop: the screen fills the viewport and content that does not fit
+  // scrolls inside its area, never under the HUD.
   @media (min-width: 1024px) {
     height: 100dvh;
     overflow: hidden;
@@ -20,8 +20,8 @@
   min-height: 0;
   outline: none;
 
-  // Escritorio: cada pantalla llena esta zona; su columna de contenido hace
-  // scroll por dentro y el personaje queda fijo en su sitio.
+  // Desktop: each screen fills this area; its content column scrolls inside
+  // and the character stays in place.
   @media (min-width: 1024px) {
     position: relative;
     overflow: hidden;

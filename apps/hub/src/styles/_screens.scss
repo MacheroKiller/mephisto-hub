@@ -1,6 +1,6 @@
-// Cada pantalla (el componente de la ruta) llena la zona entre placas y HUD.
-// --content-w es el ancho de la columna de contenido; el personaje ocupa el
-// resto y nunca la invade.
+// Each screen (the route component) fills the area between plates and HUD.
+// --content-w is the content column width; the character takes the rest and
+// never overlaps it.
 .shell__main > :not(router-outlet) {
   --content-w: min(60vw, 820px);
 
@@ -12,7 +12,7 @@
   }
 }
 
-// Columna de contenido de las pantallas (todas menos Home).
+// Content column of the screens (all but Home).
 .screen {
   display: flex;
   flex-direction: column;
@@ -34,8 +34,8 @@
     max-width: none;
   }
 
-  // Provisional (etapa 1): las secciones de la página anterior se muestran
-  // dentro de un panel legible en los dos temas hasta su rediseño.
+  // Temporary: the previous page's sections are shown inside a panel that
+  // reads well in both themes until each screen is redesigned.
   &__panel {
     padding: 28px 32px;
     color: var(--mat-sys-on-surface);
@@ -66,7 +66,7 @@
       display: none;
     }
 
-    // La nota de About usa texto claro fijo: su panel queda negro.
+    // The About note uses fixed light text, so its panel stays black.
     .about {
       --section-panel: var(--hub-ink);
     }
@@ -77,11 +77,11 @@
   }
 }
 
-// ── Transición entre pantallas ─────────────────────────────────────────
-// Salida (~200 ms): el contenido se desvanece con un desenfoque leve y queda
-// solo el fondo. Entrada (~300 ms): el contenido llega desde su lado con un
-// skew ligero. Fondo, placas y HUD están fuera de <main> y no se animan.
-// SCREEN_LEAVE_MS (screen-transition.service.ts) debe coincidir.
+// ── Screen transitions ──────────────────────────────────────────────────
+// Exit (~200 ms): the content fades with a slight blur, leaving only the
+// background. Enter (~300 ms): the content arrives from its side with a light
+// skew. Background, plates and HUD live outside <main> and do not animate.
+// SCREEN_LEAVE_MS (screen-transition.service.ts) must match.
 .shell__main--leaving > :not(router-outlet) {
   animation: screen-leave 0.2s ease-in forwards;
 }
@@ -90,7 +90,7 @@
   animation: screen-enter-start 0.3s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
 }
 
-// El personaje (etapa 3) entra desde el lado opuesto al contenido.
+// The character enters from the side opposite the content.
 .screen-enter-end {
   animation: screen-enter-end 0.3s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
 }

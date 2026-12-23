@@ -7,7 +7,7 @@ import { mapManifestToRegistryEntry } from '../../features/registry/mapper/proje
 import { Registry } from '../../features/registry/registry';
 import { ProjectRegistryService } from '../../features/registry/service/project-registry.service';
 
-/** Pantalla Registry (contenido provisional hasta su rediseño). */
+/** Registry screen (temporary content until its redesign). */
 @Component({
   selector: 'app-registry-screen',
   imports: [ScreenHeader, Registry],
@@ -17,9 +17,9 @@ import { ProjectRegistryService } from '../../features/registry/service/project-
 export class RegistryScreen {
   protected readonly screen = SCREENS.registry;
 
-  // Si la API falla, la lista queda vacía en lugar de dejar el signal en
-  // error: un signal en error lanza en cada detección de cambios y congela
-  // toda la app.
+  // If the API fails the list stays empty instead of leaving the signal in an
+  // error state: an errored signal throws on every change detection and
+  // freezes the whole app.
   protected readonly entries = toSignal(
     inject(ProjectRegistryService)
       .listAll()

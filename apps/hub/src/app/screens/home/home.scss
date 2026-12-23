@@ -7,7 +7,7 @@
   padding: clamp(16px, 5vh, 56px) var(--hub-gutter) 32px;
   color: var(--hub-paper);
 
-  // Escritorio: el contenido hace scroll dentro de su columna si no cabe.
+  // Desktop: content scrolls inside its column when it does not fit.
   @media (min-width: 1024px) {
     height: 100%;
     overflow: hidden auto;
@@ -57,7 +57,7 @@
     margin-top: 32px;
   }
 
-  // Tablet y móvil: el personaje va arriba y el contenido debajo.
+  // Tablet and mobile: character on top, content below.
   @media (max-width: 1023px) {
     --menu-band: var(--hub-red);
     --menu-band-shadow: var(--hub-red-deep);
@@ -65,8 +65,8 @@
     max-width: none;
   }
 
-  // Sin arte propio (main.webp trae el personaje): el texto empieza por
-  // debajo del rostro.
+  // Without its own art (main.webp includes the character): the text starts
+  // below the face.
   &--legacy {
     @media (max-width: 1023px) {
       padding-top: 34svh;

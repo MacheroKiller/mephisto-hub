@@ -1,6 +1,6 @@
-// Reglas comunes de los atajos del Hub.
+// Shared rules for the Hub's keyboard shortcuts.
 
-/** El atajo no es nuestro: lleva modificadores o se está escribiendo texto. */
+/** The shortcut is not ours: it has modifiers or text is being typed. */
 export function isForeignShortcut(event: KeyboardEvent): boolean {
   if (
     event.defaultPrevented ||
@@ -18,7 +18,7 @@ export function isForeignShortcut(event: KeyboardEvent): boolean {
   );
 }
 
-/** El objetivo tiene su propia acción con Enter (enlace, botón...). */
+/** The target has its own Enter action (link, button...). */
 export function isInteractive(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&

@@ -3,14 +3,14 @@ import { GENERATED_ART } from './art.generated';
 import { CharacterId } from './art.model';
 import { characterSources } from './character-sources';
 
-/** Margen tras `load` para no competir con el pintado de la primera pantalla. */
+/** Delay after `load` so it does not compete with the first screen's paint. */
 const SETTLE_MS = 2000;
 
 /**
- * Precarga con prioridad baja los personajes de las otras pantallas (mismas
- * URL que <app-character-art>) cuando la página ya cargó, pasó un margen y el
- * navegador queda libre. El fondo y el personaje de la ruta inicial los
- * precarga index.html.
+ * Preloads the other screens' characters at low priority (same URLs as
+ * <app-character-art>) once the page has loaded, a delay has passed and the
+ * browser is idle. index.html preloads the background and the initial
+ * route's character.
  */
 export function preloadOtherCharacters(current: string): void {
   const idle =

@@ -4,7 +4,7 @@ import { CharacterArt } from '../../art/character-art/character-art';
 import { CutoutWord } from '../../shared/cutout-word/cutout-word';
 import { HeroMenu } from './hero-menu/hero-menu';
 
-/** Pantalla inicial: título, tagline y menú principal. */
+/** Start screen: title, tagline and main menu. */
 @Component({
   selector: 'app-home',
   imports: [CharacterArt, CutoutWord, HeroMenu],
@@ -13,7 +13,7 @@ import { HeroMenu } from './hero-menu/hero-menu';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
-  // Con el fondo compartido y home.webp, el personaje va aparte; si falta
-  // alguno, el fondo usa main.webp, que ya lo trae.
+  // With the shared background and home.webp, the character is separate; if
+  // either is missing, the background uses main.webp, which includes it.
   protected readonly hasArt = !!(GENERATED_ART.background && GENERATED_ART.characters.home);
 }

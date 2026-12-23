@@ -16,7 +16,7 @@
     grid-area: heading;
   }
 
-  // Móvil: el título usa todo el ancho y ESC · BACK sube junto al antetítulo.
+  // Mobile: the title takes the full width and ESC · BACK moves up next to the kicker.
   @media (max-width: 1023px) {
     grid-template-areas:
       'kicker back'
@@ -45,7 +45,7 @@
     }
   }
 
-  // Placa negra: el fondo trae franjas blancas y negras detrás del texto.
+  // Black plate: the background has white and black stripes behind the text.
   &__kicker {
     display: block;
     width: fit-content;

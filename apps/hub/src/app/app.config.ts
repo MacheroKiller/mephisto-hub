@@ -17,9 +17,9 @@ import { HubTitleStrategy } from './core/hub-title.strategy';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // La navegación inicial termina antes del primer render: la pantalla se
-    // pinta junto con el shell, en una sola pasada. Las pantallas diferidas
-    // se descargan después, cuando el navegador queda libre.
+    // The initial navigation finishes before the first render, so the screen
+    // paints together with the shell in a single pass. Lazy screens download
+    // afterwards, once the browser is idle.
     provideRouter(
       appRoutes,
       withEnabledBlockingInitialNavigation(),

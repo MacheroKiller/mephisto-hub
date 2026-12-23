@@ -4,7 +4,7 @@ import { CharacterArt } from '../../art/character-art/character-art';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { About } from '../../features/about/about';
 
-/** Pantalla About (contenido provisional hasta su rediseño). */
+/** About screen. */
 @Component({
   selector: 'app-about-screen',
   imports: [CharacterArt, ScreenHeader, About],

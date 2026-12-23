@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { ICON_PATHS, IconName } from './icon.paths';
 
 /**
- * Icono SVG en línea: siempre decorativo (aria-hidden). El nombre accesible
- * va en el botón o enlace que lo contiene. Toma el color del texto
- * (currentColor) y el tamaño del host, que fija quien lo usa.
+ * Inline SVG icon, always decorative (aria-hidden). The accessible name goes
+ * on the button or link that contains it. It takes the text colour
+ * (currentColor) and the host size, which the user sets.
  */
 @Component({
   selector: 'app-icon',

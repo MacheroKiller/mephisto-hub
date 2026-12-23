@@ -1,5 +1,5 @@
-// Escritorio: anclado abajo a la derecha de la pantalla, en el espacio que
-// deja el contenido (--content-w); nunca lo invade.
+// Desktop: anchored to the bottom right of the screen, in the space the
+// content leaves (--content-w); it never overlaps it.
 :host {
   position: absolute;
   right: var(--art-right, 0%);
@@ -9,8 +9,8 @@
   height: calc(var(--art-height, 100%) * var(--art-scale, 1));
   pointer-events: none;
 
-  // Tablet y móvil: arriba del contenido, con altura limitada, y fundido
-  // por abajo para no cortarse en seco sobre el texto.
+  // Tablet and mobile: above the content, with a limited height, fading out
+  // at the bottom so it does not end abruptly over the text.
   @media (max-width: 1023px) {
     position: relative;
     right: auto;

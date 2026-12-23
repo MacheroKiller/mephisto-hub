@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CutoutWord } from '../cutout-word/cutout-word';
 
-/** Encabezado común: antetítulo, título recortado, línea y ESC · BACK. */
+/** Shared header: kicker, cut-out title, rule and ESC · BACK. */
 @Component({
   selector: 'app-screen-header',
   imports: [CutoutWord, RouterLink],

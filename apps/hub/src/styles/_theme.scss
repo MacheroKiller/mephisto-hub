@@ -1,9 +1,9 @@
 @use '@angular/material' as mat;
 
-// Paleta "Mephisto", muestreada de la ilustración del hero
-// (public/images/hero). Rojo cartel #D3010E, rojo brillante #F42028,
-// rojo profundo #8D1A21, negro #0B0B0D, blanco #F0F0F0, ámbar de los ojos #F5B82E.
-// El tema oscuro es el predeterminado; el claro conserva el mismo acento rojo.
+// "Mephisto" palette, sampled from the hero illustration (public/images/hero).
+// Poster red #D3010E, bright red #F42028, deep red #8D1A21, black #0B0B0D,
+// white #F0F0F0, eye amber #F5B82E.
+// Dark is the default theme; light keeps the same red accent.
 html {
   color-scheme: dark;
 
@@ -64,8 +64,8 @@ html {
   );
 }
 
-// Colores de marca fijos: no cambian con el tema, porque el hero y las
-// superficies rojas se ven igual en claro y en oscuro.
+// Fixed brand colours: they do not change with the theme, because the hero
+// and the red surfaces look the same in light and dark.
 :root {
   --hub-red: #d3010e;
   --hub-red-bright: #f42028;

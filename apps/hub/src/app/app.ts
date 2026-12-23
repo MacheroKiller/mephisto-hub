@@ -37,14 +37,14 @@ export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
-    // Aplica el tema guardado antes del primer render.
+    // Applies the saved theme before the first render.
     inject(ThemeService);
 
-    // Tras la primera pantalla, el resto del arte se descarga en reposo.
+    // After the first screen, the rest of the art downloads at idle.
     afterNextRender(() => preloadOtherCharacters(this.screens.current()));
 
-    // Al cambiar de pantalla (no en la carga inicial), el contenido vuelve
-    // arriba y el foco pasa al h1 de la nueva pantalla.
+    // On a screen change (not on initial load), the content scrolls back to
+    // the top and focus moves to the new screen's h1.
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -55,8 +55,8 @@ export class App {
         afterNextRender({ write: () => this.focusHeading() }, { injector: this.injector }),
       );
 
-    // Si la salida se interrumpe y la pantalla se queda, el foco vuelve al
-    // elemento que la pantalla marque (en Home, la opción activa del menú).
+    // If the exit is interrupted and the screen stays, focus returns to the
+    // element the screen marks (on Home, the active menu option).
     this.transition.resumed
       .pipe(takeUntilDestroyed())
       .subscribe(() =>
@@ -67,8 +67,8 @@ export class App {
   }
 
   /**
-   * Esc vuelve al menú desde cualquier pantalla. También durante una
-   * transición que sale de Home: la última tecla pulsada es la que manda.
+   * Esc returns to the menu from any screen, also during a transition away
+   * from Home: the last key pressed wins.
    */
   protected onEscape(event: Event): void {
     const keyEvent = event as KeyboardEvent;
@@ -79,8 +79,8 @@ export class App {
     this.router.navigateByUrl('/');
   }
 
-  // Un href="#main" navegaría a "/#main" (Home) desde otra ruta: se enfoca
-  // el contenido sin tocar la URL.
+  // An href="#main" would navigate to "/#main" (Home) from another route, so
+  // the content is focused without touching the URL.
   protected skipToContent(event: Event): void {
     event.preventDefault();
     this.main().nativeElement.focus();

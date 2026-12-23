@@ -36,23 +36,23 @@ const DEFAULT_ITEMS: HeroMenuItem[] = MENU_SCREENS.map((id) => ({
 export class HeroMenu {
   readonly items = input<HeroMenuItem[]>(DEFAULT_ITEMS);
 
-  // Al volver desde una pantalla, la opción visitada sigue seleccionada.
+  // Coming back from a screen, the visited option stays selected.
   protected readonly active = signal(inject(ScreenService).lastMenuIndex());
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
   private readonly band = viewChild<ElementRef<HTMLElement>>('band');
 
-  // Se incrementa cuando cambia el tamaño del menú (carga de fuentes,
-  // resize) para volver a medir la opción activa.
+  // Bumped whenever the menu size changes (fonts loading, resize) so the
+  // active option is measured again.
   private readonly layoutTick = signal(0);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      // Cada opción cambia de ancho al cargar las fuentes aunque el
-      // contenedor no cambie: se observan una por una.
+      // Each option changes width when fonts load even if the container
+      // does not, so every one is observed.
       const remeasure = () => this.layoutTick.update((tick) => tick + 1);
       const resize = new ResizeObserver(remeasure);
       resize.observe(this.host.nativeElement);
@@ -62,8 +62,8 @@ export class HeroMenu {
       destroyRef.onDestroy(() => resize.disconnect());
     });
 
-    // La franja sigue a la opción activa: se mide en la fase de lectura y se
-    // escribe en la de escritura para no forzar layouts intercalados.
+    // The band follows the active option: measured in the read phase and
+    // written in the write phase to avoid interleaved forced layouts.
     afterRenderEffect({
       earlyRead: () => {
         this.layoutTick();
@@ -81,7 +81,7 @@ export class HeroMenu {
         band.style.setProperty('--h', `${box.h}px`);
         band.style.setProperty('--w', `${box.w}px`);
 
-        // La primera colocación es instantánea; desde ahí, se anima.
+        // The first placement is instant; it animates from then on.
         if (!band.classList.contains('hero-menu__band--ready')) {
           requestAnimationFrame(() =>
             band.classList.add('hero-menu__band--ready'),
@@ -95,8 +95,8 @@ export class HeroMenu {
     this.active.set(index);
   }
 
-  // Controles tipo juego: ↑/↓ (y Home/End) cambian la opción activa y Enter
-  // entra en ella, sin necesidad de tabular primero hasta el menú.
+  // Game-style controls: ↑/↓ (and Home/End) change the active option and
+  // Enter opens it, without tabbing to the menu first.
   protected onDocumentKeydown(event: KeyboardEvent): void {
     if (!this.isOnScreen() || isForeignShortcut(event)) return;
 
@@ -104,8 +104,8 @@ export class HeroMenu {
     if (!count) return;
 
     if (event.key === 'Enter') {
-      // Enter sobre otro botón o enlace (o sobre el propio enlace del menú)
-      // conserva su comportamiento nativo; si no, entra en la opción activa.
+      // Enter on another button or link (or on the menu link itself) keeps
+      // its native behaviour; otherwise it opens the active option.
       if (isInteractive(event.target)) return;
       event.preventDefault();
       this.links()[this.active()].nativeElement.click();
@@ -121,17 +121,17 @@ export class HeroMenu {
     const next = moves[event.key];
     if (next === undefined) return;
 
-    // Las flechas mueven la selección esté donde esté el foco (placas, botón
-    // de tema...), salvo en campos donde se escribe.
+    // Arrows move the selection wherever focus is (plates, theme button...),
+    // except in text fields.
     event.preventDefault();
     this.active.set(next);
     this.links()[next].nativeElement.focus({ preventScroll: true });
   }
 
-  // El menú solo toma el teclado mientras al menos la mitad está en pantalla;
-  // en móvil, al bajar, las flechas vuelven a hacer scroll normal. Se
-  // mide en cada tecla (no con IntersectionObserver) para no depender de
-  // cuándo el navegador entrega las notificaciones.
+  // The menu only takes the keyboard while at least half of it is on screen;
+  // on mobile, once scrolled past, arrows scroll the page again. Measured on
+  // every key press (not with IntersectionObserver) so it does not depend on
+  // when the browser delivers notifications.
   private isOnScreen(): boolean {
     const box = this.host.nativeElement.getBoundingClientRect();
     if (!box.height) return false;

@@ -3,8 +3,8 @@ import { CanActivateFn, Router } from '@angular/router';
 import { MENU_SCREENS, SCREENS } from './screens';
 
 /**
- * Los enlaces antiguos de la página con scroll (`/#about`, `/#registry`...)
- * llevan a la pantalla equivalente.
+ * Old links from the scrolling page (`/#about`, `/#registry`...) lead to the
+ * matching screen.
  */
 export const legacyAnchorGuard: CanActivateFn = (route) => {
   const target = MENU_SCREENS.find((id) => id === route.fragment);

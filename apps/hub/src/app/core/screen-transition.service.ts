@@ -11,20 +11,20 @@ import {
 } from '@angular/router';
 import { Subject } from 'rxjs';
 
-/** Duración de la salida; debe coincidir con `screen-leave` en _screens.scss. */
+/** Exit duration; must match `screen-leave` in _screens.scss. */
 export const SCREEN_LEAVE_MS = 200;
 
 /**
- * Transición entre pantallas con animaciones CSS (no View Transitions, para
- * no bloquear clics ni mezclarse con la animación del cambio de tema):
+ * Screen transitions with CSS animations (not View Transitions, so clicks are
+ * never blocked and the theme-change animation stays separate):
  *
- * 1. Al empezar una navegación, `leaving` pasa a true y el contenido actual
- *    sale (opacidad + desenfoque). La navegación espera SCREEN_LEAVE_MS.
- * 2. Al terminar, `leaving` vuelve a false y la nueva pantalla entra con su
- *    animación CSS de entrada.
+ * 1. When a navigation starts, `leaving` turns true and the current content
+ *    exits (opacity + blur). The navigation waits SCREEN_LEAVE_MS.
+ * 2. When it ends, `leaving` turns false and the new screen plays its CSS
+ *    enter animation.
  *
- * La espera no bloquea nada: si llega otra navegación (otra tecla, un clic,
- * atrás), el router cancela la anterior y atiende la nueva.
+ * The wait blocks nothing: if another navigation arrives (a key, a click,
+ * back), the router cancels the pending one and handles the new one.
  */
 @Injectable({ providedIn: 'root' })
 export class ScreenTransitionService {
@@ -34,13 +34,13 @@ export class ScreenTransitionService {
   readonly leaving = signal(false);
 
   /**
-   * La salida se interrumpió y la pantalla actual se queda (p. ej. Enter y
-   * Esc rápidos en Home): el contenido vuelve sin cambiar de ruta.
+   * The exit was interrupted and the current screen stays (e.g. quick Enter
+   * then Esc on Home): the content comes back without a route change.
    */
   readonly resumed = new Subject<void>();
 
-  // Una espera por navegación: el guard corre una vez por cada ruta hija
-  // activada (registry → registry/''), y no debe sumar retrasos.
+  // One wait per navigation: the guard runs once per activated child route
+  // (registry → registry/''), and delays must not add up.
   private pending: { id: number; done: Promise<boolean> } | null = null;
 
   constructor() {
@@ -58,9 +58,9 @@ export class ScreenTransitionService {
     });
   }
 
-  /** Espera la salida del contenido actual antes de activar la nueva ruta. */
+  /** Waits for the current content to exit before activating the new route. */
   leave(): Promise<boolean> | boolean {
-    // Carga inicial (no hay pantalla que sacar) o movimiento reducido.
+    // Initial load (nothing to take out) or reduced motion.
     if (!this.router.navigated || this.reducedMotion.matches) return true;
 
     const id = this.router.currentNavigation()?.id ?? -1;

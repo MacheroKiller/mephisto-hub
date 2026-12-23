@@ -10,8 +10,8 @@ import { CharacterId } from '../art.model';
 import { characterSources } from '../character-sources';
 
 /**
- * Personaje de una pantalla. Decorativo (`alt=""`). Si aún no existe la
- * imagen generada, muestra una silueta del mismo encuadre.
+ * A screen's character. Decorative (`alt=""`). If the generated image does
+ * not exist yet, it shows a silhouette with the same framing.
  */
 @Component({
   selector: 'app-character-art',
@@ -31,7 +31,7 @@ import { characterSources } from '../character-sources';
 })
 export class CharacterArt {
   readonly character = input.required<CharacterId>();
-  /** Alta prioridad para el personaje de la pantalla inicial (LCP). */
+  /** High priority for the initial screen's character (LCP). */
   readonly priority = input(false);
 
   protected readonly frame = computed(() => CHARACTER_FRAMES[this.character()]);

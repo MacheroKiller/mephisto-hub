@@ -18,7 +18,7 @@ const BOGOTA_TIME = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'America/Bogota',
 });
 
-/** Barra inferior: leyenda de teclas, tema y hora de Colombia. */
+/** Bottom bar: key legend, theme and Colombia's local time. */
 @Component({
   selector: 'app-hud',
   imports: [RouterLink, Icon],
@@ -34,7 +34,7 @@ export class Hud {
   protected readonly time = signal(BOGOTA_TIME.format(new Date()));
 
   constructor() {
-    // Se actualiza al cambiar el minuto, no cada segundo.
+    // Updates when the minute changes, not every second.
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
       this.time.set(BOGOTA_TIME.format(new Date()));

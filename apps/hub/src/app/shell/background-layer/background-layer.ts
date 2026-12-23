@@ -5,14 +5,14 @@ import { ScreenService } from '../../core/screen.service';
 import { SCREENS } from '../../core/screens';
 
 /**
- * - shared: ilustración común (background.webp), con el personaje aparte.
- * - legacy: Home con main.webp (personaje y fondo en una sola imagen), hasta
- *   que existan background.webp y home.webp.
- * - provisional: sin ilustración, rojo de base y motivos CSS.
+ * - shared: common illustration (background.webp), with the character apart.
+ * - legacy: Home with main.webp (character and background in one image),
+ *   until background.webp and home.webp exist.
+ * - provisional: no illustration, base red and CSS motifs.
  */
 type BackdropMode = 'shared' | 'legacy' | 'provisional';
 
-/** Fondo fijo de todas las pantallas: se monta una vez en el shell. */
+/** Fixed background for every screen, mounted once in the shell. */
 @Component({
   selector: 'app-background-layer',
   templateUrl: './background-layer.html',

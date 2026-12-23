@@ -4,7 +4,7 @@ type LetterVariant = 'paper' | 'ink' | 'red' | 'paper-red';
 
 interface CutoutLetter {
   char: string;
-  /** Posición en todo el texto: escalona la animación de salto. */
+  /** Position in the whole text: staggers the pop animation. */
   index: number;
   variant: LetterVariant;
   tilt: string;
@@ -12,8 +12,8 @@ interface CutoutLetter {
   alt: boolean;
 }
 
-// Tablas fijas en lugar de Math.random(): cada letra tiene siempre el mismo
-// recorte, así la palabra no "salta" entre renders ni entre visitas.
+// Fixed tables instead of Math.random(): each letter always gets the same
+// cut-out, so the word does not "jump" between renders or visits.
 const VARIANTS: LetterVariant[] = [
   'paper',
   'ink',
@@ -30,9 +30,9 @@ const TILTS = [-6, 4, -2, 7, -5, 3, -8, 5, -3, 6];
 const SCALES = [1, 0.88, 1.06, 0.94, 1.1, 0.9];
 
 /**
- * Palabra en letras recortadas. Los lectores de pantalla leen el texto
- * completo una sola vez; las letras sueltas quedan ocultas para ellos.
- * El tamaño lo da `--cutout-size` desde el contenedor.
+ * A word in cut-out letters. Screen readers read the full text once; the
+ * individual letters are hidden from them. The container sets the size
+ * through `--cutout-size`.
  */
 @Component({
   selector: 'app-cutout-word',
@@ -43,12 +43,12 @@ const SCALES = [1, 0.88, 1.06, 0.94, 1.1, 0.9];
 })
 export class CutoutWord {
   readonly text = input.required<string>();
-  /** Cambia la combinación de recortes entre palabras distintas. */
+  /** Varies the cut-out combination between different words. */
   readonly seed = input(0);
-  /** Letras algo más grandes y con salto, para la opción seleccionada. */
+  /** Slightly larger letters with a pop, for the selected option. */
   readonly active = input(false);
 
-  /** Letras agrupadas por palabra (las palabras no se parten). */
+  /** Letters grouped by word (words never break). */
   protected readonly words = computed(() => {
     const words: CutoutLetter[][] = [[]];
     this.letters().forEach((letter) =>

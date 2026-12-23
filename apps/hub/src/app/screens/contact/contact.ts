@@ -4,7 +4,7 @@ import { CharacterArt } from '../../art/character-art/character-art';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { Contact } from '../../features/contact/contact';
 
-/** Pantalla Contact (contenido provisional hasta su rediseño). */
+/** Contact screen (temporary content until its redesign). */
 @Component({
   selector: 'app-contact-screen',
   imports: [CharacterArt, ScreenHeader, Contact],

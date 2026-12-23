@@ -14,7 +14,7 @@
     white-space: nowrap;
   }
 
-  // Solo se pasa de línea entre palabras, nunca dentro de una.
+  // Lines only break between words, never inside one.
   &__word {
     display: inline-flex;
     flex-wrap: wrap;
@@ -71,7 +71,7 @@
   }
 }
 
-// Opción seleccionada: letras algo más grandes, con un salto en cascada.
+// Selected option: slightly larger letters with a cascading pop.
 :host(.cutout--active) .cutout__letter {
   transform: rotate(var(--tilt, 0deg)) scale(1.14);
   animation: cutout-pop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;

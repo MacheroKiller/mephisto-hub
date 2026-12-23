@@ -1,6 +1,6 @@
 :host {
-  // Fijo al viewport también en móvil: el contenido hace scroll por encima y
-  // la ilustración no se estira a toda la altura de la página.
+  // Fixed to the viewport on mobile too: content scrolls over it and the
+  // illustration does not stretch to the full page height.
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -47,7 +47,7 @@
     transform-origin: left center;
   }
 
-  // Estrella de contorno: su posición la da cada pantalla (screens.ts).
+  // Outline star: each screen sets its position (screens.ts).
   &__star {
     position: absolute;
     top: 50%;
@@ -70,7 +70,7 @@
     transform-origin: 50px 54px;
   }
 
-  // main.webp ya trae sus propias estrellas.
+  // main.webp already has its own stars.
   &--legacy &__star {
     display: none;
   }
@@ -93,8 +93,8 @@
     }
   }
 
-  // Tablet y móvil con main.webp: la imagen ocupa la parte superior (rostro
-  // visible) y funde a negro donde empieza el texto.
+  // Tablet and mobile with main.webp: the image takes the top (face visible)
+  // and fades to black where the text starts.
   @media (max-width: 1023px) {
     &--legacy {
       background-color: var(--hub-ink);

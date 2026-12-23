@@ -1,5 +1,5 @@
-// Paths SVG (viewBox 0 0 24 24) de los iconos del Hub. Los genéricos son los
-// glifos de Material Icons; aquí se añadirán las marcas de Contact (etapa 6).
+// SVG paths (viewBox 0 0 24 24) for the Hub icons. The generic ones are the
+// Material Icons glyphs; the Contact brand logos will be added here.
 export const ICON_PATHS = {
   'arrow-back': 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
   'light-mode':

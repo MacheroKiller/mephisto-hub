@@ -1,12 +1,12 @@
-// Configuración de cada pantalla del Hub: ruta, etiqueta del menú,
-// antetítulo y cómo se coloca el fondo compartido (estrella y degradado).
+// Settings for each Hub screen: route, menu label, kicker, and how the shared
+// background is arranged (star and scrim).
 export type ScreenId = 'home' | 'about' | 'experience' | 'registry' | 'contact';
 
-/** Dónde oscurece el degradado: bajo el texto a la izquierda o todo el ancho. */
+/** Where the scrim darkens: under the text on the left, or the full width. */
 export type ScrimMode = 'left' | 'full';
 
 export interface StarPlacement {
-  /** Desplazamiento desde el centro del viewport, en unidades CSS. */
+  /** Offset from the viewport centre, in CSS units. */
   x: string;
   y: string;
   scale: number;
@@ -65,7 +65,7 @@ export const SCREENS: Record<ScreenId, ScreenConfig> = {
   },
 };
 
-/** Opciones del menú de Home, en orden. */
+/** Home menu options, in order. */
 export const MENU_SCREENS: ScreenId[] = [
   'about',
   'experience',
@@ -73,7 +73,7 @@ export const MENU_SCREENS: ScreenId[] = [
   'contact',
 ];
 
-/** Pantalla que corresponde a una URL (sin query ni fragmento). */
+/** Screen for a URL (without query or fragment). */
 export function screenFromPath(path: string): ScreenId {
   const segment = path.split(/[?#]/)[0].split('/').filter(Boolean)[0] ?? '';
   const match = MENU_SCREENS.find((id) => SCREENS[id].path === `/${segment}`);

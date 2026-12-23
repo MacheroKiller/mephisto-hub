@@ -1,5 +1,5 @@
-// Respaldo con métricas de Roboto: mientras carga la fuente web el texto
-// ocupa casi lo mismo y no reacomoda el layout (CLS).
+// Fallback with Roboto's metrics: while the web font loads, text takes almost
+// the same space and the layout does not shift (CLS).
 @font-face {
   font-family: 'Roboto Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Helvetica');
@@ -9,8 +9,8 @@
   line-gap-override: 0%;
 }
 
-// Tipografía y escala del Hub. Se carga después de `typography` (libs) y
-// sobrescribe --font-display solo en esta app; TeamFlow conserva Space Grotesk.
+// Hub typography and scale. Loaded after `typography` (libs) and overrides
+// --font-display only in this app; TeamFlow keeps Space Grotesk.
 :root {
   --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
   --font-body: 'Roboto', 'Roboto Fallback', system-ui, sans-serif;
@@ -27,7 +27,7 @@
   --hub-cut: 56px;
   --hub-max-width: 1200px;
 
-  // Navbar compartido: se reestiliza solo por estas custom properties.
+  // Shared Navbar: restyled only through these custom properties.
   --navbar-padding: 0 var(--hub-gutter);
   --navbar-height: var(--hub-nav-height);
   --navbar-bg: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
@@ -76,9 +76,9 @@ body {
   outline-offset: 3px;
 }
 
-// Destinos de foco programático (el h1 de cada pantalla al navegar, <main>
-// con el enlace de salto): reciben el foco para que el lector de pantalla
-// anuncie la pantalla nueva, pero no son controles y no llevan contorno.
+// Programmatic focus targets (each screen's h1 after navigating, <main> from
+// the skip link): they take focus so screen readers announce the new screen,
+// but they are not controls and get no outline.
 [tabindex='-1']:focus {
   outline: none;
 }

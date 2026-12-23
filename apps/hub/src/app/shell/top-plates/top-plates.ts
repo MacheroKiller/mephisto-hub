@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-/** Placas superiores: marca (enlace a Home) y rol. */
+/** Top plates: brand (link to Home) and role. */
 @Component({
   selector: 'app-top-plates',
   imports: [RouterLink],

@@ -1,34 +1,34 @@
-// Encuadre de cada personaje. Todo es relativo (%, vh): al reemplazar un
-// original por otro más grande y volver a ejecutar `bun run hub:art`, el
-// encuadre en pantalla no cambia. Ajustar un encuadre = cambiar un valor aquí.
+// Framing for each character. Everything is relative (%, vh): replacing an
+// original with a larger one and re-running `bun run hub:art` leaves the
+// on-screen framing unchanged. Adjusting a framing = changing a value here.
 import { CharacterId } from './art.model';
 import { ScreenId } from '../core/screens';
 
 export interface CharacterFrame {
   screen: ScreenId;
-  /** Lado de la pantalla en que va el personaje (el contenido, al otro). */
+  /** Side of the screen the character sits on (the content takes the other). */
   side: 'right';
   /**
-   * Escritorio: alto del personaje en % de la zona de la pantalla (entre las
-   * placas y el HUD), y separación del borde derecho e inferior en %.
+   * Desktop: character height as a % of the screen area (between the plates
+   * and the HUD), and offset from the right and bottom edges in %.
    */
   height: string;
   right: string;
   bottom: string;
-  /** Multiplicador sobre `height`, para afinar sin tocar lo demás. */
+  /** Multiplier on `height`, for fine-tuning without touching the rest. */
   scale: number;
-  /** Punto de enfoque (object-position) cuando el espacio es más estrecho. */
+  /** Focus point (object-position) when the space is narrower. */
   focus: string;
-  /** Tablet y móvil: alto del personaje arriba del contenido. */
+  /** Tablet and mobile: height of the character above the content. */
   mobileHeight: string;
   mobileFocus: string;
-  /** Proporción ancho/alto de la silueta temporal si falta la imagen. */
+  /** Width/height ratio of the placeholder silhouette when the image is missing. */
   fallbackAspect: number;
 }
 
 export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
-  // Horizontal y cortado a la derecha y abajo: anclado a esa esquina para
-  // que el corte del abrigo coincida con el borde de la pantalla.
+  // Landscape and cropped at the right and bottom: anchored to that corner
+  // so the coat's cut lines up with the screen edge.
   home: {
     screen: 'home',
     side: 'right',
@@ -80,7 +80,7 @@ export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
 };
 
 /**
- * Alto aproximado de la zona de pantalla en escritorio: viewport menos
- * placas y HUD. Solo se usa para `sizes` (elegir el archivo adecuado).
+ * Approximate height of the desktop screen area: viewport minus plates and
+ * HUD. Only used for `sizes` (to pick the right file).
  */
 export const STAGE_HEIGHT = 'calc(100vh - 112px)';

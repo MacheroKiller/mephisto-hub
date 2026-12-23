@@ -1,17 +1,17 @@
 #!/usr/bin/env bun
 /**
- * Genera las imágenes del Hub a partir de los originales de apps/hub/art-src/.
+ * Builds the Hub artwork from the originals in apps/hub/art-src/.
  *
- *   bun run hub:art                  genera public/images/art, art.generated.ts
- *                                    y la precarga del fondo en index.html
- *   bun run hub:art --preview <dir>  solo recorta los personajes y deja hojas
- *                                    de revisión (sobre rojo y negro) en <dir>
+ *   bun run hub:art                  writes public/images/art, art.generated.ts
+ *                                    and the preloads in index.html
+ *   bun run hub:art --preview <dir>  only cuts out the characters and writes
+ *                                    review sheets (on red and black) to <dir>
  *
- * Se ejecuta a mano: el build de Docker/CI no tiene ImageMagick ni avifenc,
- * así que el resultado (imágenes, art.generated.ts e index.html) se versiona.
+ * Run by hand: the Docker/CI build has neither ImageMagick nor avifenc, so the
+ * output (images, art.generated.ts and index.html) is committed.
  *
- * Siempre parte de los originales, se puede repetir y avisa de los archivos
- * que falten sin fallar. Nunca amplía una imagen por encima de su tamaño.
+ * It always starts from the originals, can be re-run, and warns about missing
+ * files without failing. It never upscales an image past its original size.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -34,16 +34,16 @@ const CHARACTERS = ['home', 'about', 'experience', 'contact'] as const;
 type CharacterId = (typeof CHARACTERS)[number];
 
 const BACKGROUND_WIDTHS = [640, 1024, 1344, 1920];
-const CHARACTER_WIDTHS = [480, 800]; // + el ancho original
+const CHARACTER_WIDTHS = [480, 800]; // + the original width
 const PROJECT_WIDTHS = [400, 800];
 
 /**
- * Ajustes por personaje:
- * - `neutralEdge`: en los píxeles semitransparentes del borde, el verde que
- *   queda por debajo de R y B se sube al menor de los dos. Evita el filo
- *   morado que deja quitar el verde en el contorno oscuro del dibujo.
- * - `erode`: píxeles que se recorta el contorno del alfa si aún queda halo.
- *   Adelgaza el contorno negro del dibujo, así que solo como último recurso.
+ * Per-character settings:
+ * - `neutralEdge`: on semi-transparent edge pixels, green that ends up below
+ *   both R and B is raised to the smaller of the two. Avoids the purple fringe
+ *   that removing green leaves on the drawing's dark outline.
+ * - `erode`: pixels trimmed off the alpha edge if a halo remains. It thins
+ *   the drawing's black outline, so use it only as a last resort.
  */
 interface CharacterOptions {
   neutralEdge: boolean;
@@ -68,7 +68,7 @@ interface GeneratedImage {
   hash: string;
 }
 
-// ── Utilidades ──────────────────────────────────────────────────────────
+// ── Utilities ───────────────────────────────────────────────────────────
 
 function run(cmd: string[], stdin?: Uint8Array): Buffer {
   const result = Bun.spawnSync(cmd, { stdin: stdin ?? 'ignore', stdout: 'pipe', stderr: 'pipe' });
@@ -87,7 +87,7 @@ function requireTools(): void {
   }
 }
 
-/** Primer original con ese nombre en WebP o PNG. */
+/** First original with that name, as WebP or PNG. */
 function findSource(dir: string, name: string): string | null {
   for (const ext of ['.webp', '.png']) {
     const file = join(dir, name + ext);
@@ -105,7 +105,7 @@ function size(file: string): { width: number; height: number } {
   return { width, height };
 }
 
-/** Anchos a generar: los de la lista que no superen el original. */
+/** Widths to generate: those in the list that do not exceed the original. */
 function widthsFor(list: number[], original: number, includeOriginal = false): number[] {
   const widths = list.filter((w) => w <= original);
   if (includeOriginal || widths.length === 0) widths.push(original);
@@ -118,11 +118,11 @@ function shortHash(files: string[]): string {
   return hash.digest('hex').slice(0, 10);
 }
 
-// ── Recorte del fondo verde ─────────────────────────────────────────────
+// ── Green-screen removal ────────────────────────────────────────────────
 
 /**
- * Quita el fondo verde (#00FF00) con alfa suave y elimina el verde mezclado
- * en los bordes (cabello), en lugar de un umbral duro que deja halo.
+ * Removes the green (#00FF00) background with soft alpha and strips the green
+ * blended into the edges (hair), instead of a hard threshold that leaves a halo.
  */
 function removeGreen(source: string, outPng: string, { neutralEdge, erode }: CharacterOptions): void {
   const { width, height } = size(source);
@@ -143,7 +143,7 @@ function removeGreen(source: string, outPng: string, { neutralEdge, erode }: Cha
       continue;
     }
 
-    // color = (pixel − (1 − alfa) × verde) / alfa, con verde = (0, 255, 0)
+    // color = (pixel − (1 − alpha) × green) / alpha, with green = (0, 255, 0)
     const clamp = (v: number) => Math.min(Math.max(Math.round(v), 0), 255);
     const nr = clamp(r / alpha);
     const nb = clamp(b / alpha);
@@ -165,12 +165,12 @@ function removeGreen(source: string, outPng: string, { neutralEdge, erode }: Cha
       ? ['(', '+clone', '-alpha', 'extract', '-morphology', 'Erode', `Disk:${erode}`, ')',
          '-compose', 'CopyOpacity', '-composite']
       : [];
-  // Recorta el espacio vacío alrededor del personaje.
+  // Trims the empty space around the character.
   run(['magick', raw, ...erodeArgs, '-trim', '+repage', `png32:${outPng}`]);
   rmSync(raw, { force: true });
 }
 
-// ── Codificación ────────────────────────────────────────────────────────
+// ── Encoding ────────────────────────────────────────────────────────────
 
 function encode(
   sourcePng: string,
@@ -203,7 +203,7 @@ function publicPath(outBase: string): string {
   return relative(PUBLIC, outBase).split('\\').join('/');
 }
 
-// ── Modo revisión ───────────────────────────────────────────────────────
+// ── Review mode ─────────────────────────────────────────────────────────
 
 function preview(dir: string): void {
   mkdirSync(dir, { recursive: true });
@@ -217,8 +217,8 @@ function preview(dir: string): void {
     removeGreen(source, cut, CHARACTER_OPTIONS[id]);
     const { width, height } = size(cut);
 
-    // Hoja: personaje completo sobre rojo y negro, y el tercio superior
-    // (cabello y cuernos) ampliado al doble para ver el borde.
+    // Sheet: the full character on red and on black, plus the top third
+    // (hair and horns) at 2x to inspect the edge.
     const full = (bg: string) => ['(', '-size', `${width}x${height}`, `xc:${bg}`, cut, '-composite', '-resize', 'x900', ')'];
     const zoom = (bg: string) => ['(', '-size', `${width}x${height}`, `xc:${bg}`, cut, '-composite',
       '-gravity', 'north', '-crop', `100%x34%+0+0`, '+repage', '-resize', '200%', '-resize', '900x', ')'];
@@ -228,7 +228,7 @@ function preview(dir: string): void {
   }
 }
 
-// ── Generación ──────────────────────────────────────────────────────────
+// ── Generation ──────────────────────────────────────────────────────────
 
 function build(): void {
   rmSync(OUT_DIR, { recursive: true, force: true });
@@ -238,7 +238,7 @@ function build(): void {
     { background: null, characters: {}, projects: {} };
   const report: string[] = [];
 
-  // Fondo
+  // Background
   const bgSource = findSource(SRC, 'background');
   if (bgSource) {
     const { width, height } = size(bgSource);
@@ -254,7 +254,7 @@ function build(): void {
     console.warn('⚠ Falta art-src/background.webp|png: las pantallas usarán el fondo provisional.');
   }
 
-  // Personajes
+  // Characters
   for (const id of CHARACTERS) {
     const source = findSource(SRC, id);
     if (!source) {
@@ -272,7 +272,7 @@ function build(): void {
     report.push(...files);
   }
 
-  // Capturas de proyectos: art-src/projects/<slug>.png|webp
+  // Project captures: art-src/projects/<slug>.png|webp
   const projectsDir = join(SRC, 'projects');
   const projectFiles = existsSync(projectsDir)
     ? readdirSync(projectsDir).filter((f) => ['.png', '.webp'].includes(extname(f).toLowerCase()))
@@ -304,19 +304,19 @@ function build(): void {
 function writeGenerated(art: object): void {
   writeFileSync(
     GENERATED_TS,
-    `// Generado por \`bun run hub:art\`. No editar a mano.\n` +
+    `// Generated by \`bun run hub:art\`. Do not edit by hand.\n` +
       `import { GeneratedArt } from './art.model';\n\n` +
       `export const GENERATED_ART: GeneratedArt = ${JSON.stringify(art, null, 2)};\n`,
   );
 }
 
 /**
- * Precargas de index.html, que es el mismo para todas las rutas:
- * - el fondo, con un <link> fijo;
- * - el personaje solo de la ruta que se abre, con un script mínimo que lee
- *   la URL (es el LCP de cada pantalla y Angular lo pintaría tarde).
- * srcset, tipo y `sizes` son idénticos a los de la página, con el mismo ?v=,
- * para que nada se descargue dos veces.
+ * Preloads in index.html, which is the same for every route:
+ * - the background, with a static <link>;
+ * - only the opened route's character, through a tiny script that reads the
+ *   URL (it is each screen's LCP and Angular would request it late).
+ * srcset, type and `sizes` match the page exactly, same ?v= included, so
+ * nothing is downloaded twice.
  */
 function writePreload(
   background: GeneratedImage | null,
@@ -338,7 +338,7 @@ function writePreload(
     ? `\n    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="${srcset}" imagesizes="${BACKGROUND_SIZES}" />`
     : '';
 
-  // Home solo usa su personaje aparte si también existe el fondo compartido.
+  // Home only uses its separate character when the shared background exists too.
   const routes: Record<string, { s: string; z: string }> = {};
   for (const [id, frame] of Object.entries(CHARACTER_FRAMES)) {
     const image = characters[id];
@@ -355,7 +355,7 @@ function writePreload(
   writeFileSync(INDEX_HTML, html.slice(0, from + start.length) + link + script + '\n    ' + html.slice(to));
 }
 
-// ── Entrada ─────────────────────────────────────────────────────────────
+// ── Entry point ─────────────────────────────────────────────────────────
 
 requireTools();
 const previewAt = process.argv.indexOf('--preview');

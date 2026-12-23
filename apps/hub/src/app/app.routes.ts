@@ -3,10 +3,10 @@ import { legacyAnchorGuard } from './core/legacy-anchor.guard';
 import { screenLeaveGuard } from './core/screen-transition.service';
 import { Home } from './screens/home/home';
 
-// Home se carga de inmediato; el resto de pantallas, bajo demanda (y se
-// precargan cuando el navegador queda libre). El `title` de cada ruta lo
-// completa HubTitleStrategy. Todas cuelgan de una ruta sin componente cuyo
-// guard deja salir la pantalla actual antes de mostrar la siguiente.
+// Home loads eagerly; the other screens load on demand (and are preloaded
+// once the browser is idle). HubTitleStrategy completes each route's `title`.
+// All of them hang from a componentless route whose guard lets the current
+// screen exit before the next one shows.
 export const appRoutes: Route[] = [
   {
     path: '',
@@ -36,8 +36,8 @@ export const appRoutes: Route[] = [
           ),
       },
       {
-        // Con hijos para poder añadir después `registry/:slug` (página por
-        // proyecto) sin reorganizar las rutas.
+        // Has children so `registry/:slug` (a page per project) can be added
+        // later without reorganising the routes.
         path: 'registry',
         data: { screen: 'registry' },
         children: [

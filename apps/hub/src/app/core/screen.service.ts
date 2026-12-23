@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, tap } from 'rxjs';
 import { MENU_SCREENS, ScreenId, screenFromPath } from './screens';
 
-/** Pantalla activa y última opción visitada del menú. */
+/** Active screen and the last visited menu option. */
 @Injectable({ providedIn: 'root' })
 export class ScreenService {
   private readonly router = inject(Router);
@@ -13,13 +13,13 @@ export class ScreenService {
     this.initialScreen() === 'home' ? MENU_SCREENS[0] : this.initialScreen(),
   );
 
-  /** Índice en el menú de la última pantalla visitada (0 si ninguna). */
+  /** Menu index of the last visited screen (0 if none). */
   readonly lastMenuIndex = computed(() =>
     Math.max(0, MENU_SCREENS.indexOf(this.lastVisited())),
   );
 
-  // El valor inicial sale de la URL: así el fondo no muestra Home un instante
-  // al abrir directamente /about.
+  // The initial value comes from the URL, so the background does not flash
+  // Home when /about is opened directly.
   readonly current = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),

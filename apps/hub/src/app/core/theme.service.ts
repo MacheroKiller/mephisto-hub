@@ -1,10 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 
-// Misma clave que la Navbar compartida: la preferencia guardada se conserva.
+// Same key as the shared Navbar, so the saved preference carries over.
 const THEME_STORAGE_KEY = 'mephisto-hub-theme';
 type ThemePreference = 'dark' | 'light';
 
-/** Tema claro/oscuro del Hub (antes vivía en la Navbar de libs/). */
+/** Hub light/dark theme (it used to live in the libs/ Navbar). */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   readonly isDark = signal(this.readInitialPreference() === 'dark');
@@ -13,7 +13,7 @@ export class ThemeService {
     this.applyToDocument(this.isDark() ? 'dark' : 'light');
   }
 
-  /** Cambia de tema con un círculo que se expande desde el clic. */
+  /** Switches theme with a circle that grows from the click. */
   toggle(event: MouseEvent): void {
     const next: ThemePreference = this.isDark() ? 'light' : 'dark';
 
@@ -29,8 +29,8 @@ export class ThemeService {
       Math.max(y, window.innerHeight - y),
     );
 
-    // Las rutas usan animaciones CSS, no View Transitions: esta es la única
-    // View Transition del Hub y no se mezcla con la de las pantallas.
+    // Routes use CSS animations, not View Transitions: this is the Hub's only
+    // View Transition and it never mixes with the screen transitions.
     const root = document.documentElement;
     const transition = document.startViewTransition(() => this.apply(next));
 
