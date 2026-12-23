@@ -66,6 +66,10 @@
       --cutout-size: min(2.5rem, 9vw);
     }
 
+    @media (min-width: 1024px) and (max-height: 820px) {
+      --cutout-size: 2.75rem;
+    }
+
     width: fit-content;
     margin: 0;
     font-weight: 400;

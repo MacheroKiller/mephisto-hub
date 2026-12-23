@@ -26,6 +26,12 @@
     overscroll-behavior: contain;
   }
 
+  // Short desktop viewports (1366×768, 1280×720): tighter spacing.
+  @media (min-width: 1024px) and (max-height: 820px) {
+    gap: 18px;
+    padding-top: 12px;
+  }
+
   &--wide {
     --content-w: calc(var(--hub-max-width) + var(--hub-gutter) * 2);
   }

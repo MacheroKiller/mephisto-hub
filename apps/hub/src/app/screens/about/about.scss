@@ -1,0 +1,161 @@
+// About: one readable panel. Keyword plates and the name plate use the fixed
+// brand colours; the panel uses theme surfaces.
+
+.about {
+  &__panel {
+    display: grid;
+    grid-template-areas:
+      'name'
+      'lead'
+      'copy'
+      'side';
+    gap: 18px;
+    padding: 24px 28px 28px;
+    color: var(--mat-sys-on-surface);
+    background-color: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
+    box-shadow: 8px 8px 0 var(--hub-ink);
+
+    @media (max-width: 720px) {
+      padding: 20px;
+    }
+
+    // Wide desktop: copy on the left, note, stack and contact on the right.
+    @media (min-width: 1280px) {
+      grid-template-areas:
+        'name name'
+        'lead lead'
+        'copy side';
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: 16px 28px;
+    }
+  }
+
+  &__copy {
+    grid-area: copy;
+    display: grid;
+    align-content: start;
+    gap: 14px;
+  }
+
+  &__side {
+    grid-area: side;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 18px;
+  }
+
+  &__name {
+    grid-area: name;
+    justify-self: start;
+    margin-top: -38px;
+    padding: 3px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hub-paper);
+
+    @media (max-width: 720px) {
+      letter-spacing: 0.06em;
+    }
+    background-color: var(--hub-ink);
+    box-shadow: 4px 4px 0 var(--hub-red);
+    transform: rotate(-1.5deg);
+  }
+
+  &__lead {
+    grid-area: lead;
+    font-size: var(--fs-lead);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  &__text {
+    display: block;
+    max-width: 66ch;
+    line-height: 1.6;
+  }
+
+  &__key {
+    padding: 0 6px;
+    font-weight: 700;
+    color: var(--hub-on-red);
+    background-color: var(--hub-red);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  &__note {
+    display: grid;
+    gap: 8px;
+    padding: 18px 22px;
+    color: var(--hub-paper);
+    background-color: var(--hub-ink);
+    border-left: 6px solid var(--hub-red);
+  }
+
+  &__note-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: 0.08em;
+    color: var(--hub-amber);
+  }
+
+  &__note-text {
+    line-height: 1.5;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__tag {
+    padding: 3px 12px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border: 2px solid var(--mat-sys-outline);
+  }
+
+  &__cta {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 26px 8px 20px;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hub-ink);
+    text-decoration: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--hub-paper);
+      box-shadow: 5px 5px 0 var(--hub-red);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+
+    &:hover::before {
+      background-color: var(--hub-amber);
+    }
+  }
+
+  &__cta-icon {
+    width: 20px;
+    height: 20px;
+  }
+}

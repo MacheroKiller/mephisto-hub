@@ -1,0 +1,236 @@
+// ARSENAL: technologies grouped by tier, with a detail for the selected one.
+
+:host {
+  display: block;
+
+  // Desktop: list and detail side by side; the detail column has its own
+  // width, so opening one never moves the list.
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+
+  // Wide desktop: the list takes two columns (MAIN and TRAINING, SUPPORT)
+  // so the whole arsenal fits without scrolling.
+  @media (min-width: 1280px) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.arsenal {
+  &__list {
+    @media (min-width: 1280px) {
+      display: grid;
+      grid-template-areas:
+        'main support'
+        'training support';
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-content: start;
+      gap: 16px 20px;
+    }
+  }
+
+  &__group {
+    margin-top: 16px;
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    @media (min-width: 1280px) {
+      margin-top: 0;
+
+      &--main {
+        grid-area: main;
+      }
+
+      &--support {
+        grid-area: support;
+      }
+
+      &--training {
+        grid-area: training;
+      }
+    }
+  }
+
+  &__tier {
+    margin: 0 0 4px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mat-sys-primary);
+  }
+
+  &__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: 100%;
+    padding: 3px 16px 3px 34px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    text-align: left;
+    text-transform: uppercase;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    @media (min-width: 1280px) {
+      font-size: 1.125rem;
+    }
+
+    &:hover {
+      color: var(--mat-sys-primary);
+    }
+
+    // The ▶ band, same language as the Home menu.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--hub-red);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+      opacity: 0;
+    }
+
+    &--active,
+    &--active:hover {
+      color: var(--hub-on-red);
+
+      &::before {
+        opacity: 1;
+      }
+    }
+  }
+
+  &__cursor {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 11px;
+    height: 13px;
+    background-color: var(--hub-paper);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+
+  &__row--active &__cursor {
+    opacity: 1;
+  }
+
+  &__detail {
+    &--side {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: start;
+      padding: 20px 24px 24px;
+      background-color: var(--mat-sys-surface-container);
+      border-left: 6px solid var(--hub-red);
+
+      @media (max-width: 1023px) {
+        display: none;
+      }
+    }
+
+    &--inline {
+      display: grid;
+      align-content: start;
+      margin: 4px 0 10px;
+      padding: 14px 16px 16px 34px;
+      background-color: var(--mat-sys-surface-container);
+      border-left: 6px solid var(--hub-red);
+
+      @media (min-width: 1024px) {
+        display: none;
+      }
+    }
+  }
+
+  &__name {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  &__label {
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mat-sys-primary);
+  }
+
+  &__usage {
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  &__places {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 12px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--mat-sys-on-surface);
+    border: 2px solid var(--mat-sys-outline);
+
+    &--link {
+      color: var(--hub-ink);
+      text-decoration: none;
+      background-color: var(--hub-paper);
+      border-color: var(--hub-ink);
+      box-shadow: 3px 3px 0 var(--hub-red);
+
+      &:hover {
+        color: var(--hub-on-red);
+        background-color: var(--hub-red);
+      }
+    }
+  }
+
+  &__place-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

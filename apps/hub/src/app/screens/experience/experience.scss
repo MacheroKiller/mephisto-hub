@@ -1,0 +1,83 @@
+// Tabs, MISSIONS and ARSENAL. Panels use theme surfaces; plates keep the
+// fixed ink/paper/red brand colours in both themes.
+
+.experience {
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__tab {
+    position: relative;
+    isolation: isolate;
+    padding: 4px 24px 6px;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hub-paper);
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    // Skewed plate behind the label (a clip-path on the button itself would
+    // also clip its focus outline).
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--hub-ink);
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    &--active {
+      color: var(--hub-ink);
+
+      &::before {
+        background-color: var(--hub-paper);
+        box-shadow: inset 0 -6px 0 var(--hub-red-bright);
+      }
+    }
+  }
+
+  &__keys {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hub-paper);
+    background-color: var(--hub-ink);
+
+    @media (max-width: 1023px) {
+      display: none;
+    }
+  }
+
+  &__key {
+    padding: 0 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--hub-ink);
+    background-color: var(--hub-paper);
+  }
+
+  &__panel {
+    padding: 24px 28px;
+    color: var(--mat-sys-on-surface);
+    background-color: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
+    box-shadow: 8px 8px 0 var(--hub-ink);
+
+    @media (max-width: 720px) {
+      padding: 20px;
+    }
+  }
+}
