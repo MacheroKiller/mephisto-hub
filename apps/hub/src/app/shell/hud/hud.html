@@ -1,0 +1,36 @@
+<footer class="hud">
+  <p class="hud__legend" aria-hidden="true">
+    <span class="hud__hint"><kbd class="hud__key">↑↓</kbd> Select</span>
+    <span class="hud__hint"><kbd class="hud__key">Enter</kbd> Confirm</span>
+    @if (!isHome()) {
+      <span class="hud__hint"><kbd class="hud__key hud__key--red">Esc</kbd> Back</span>
+    }
+  </p>
+
+  @if (!isHome()) {
+    <a class="hud__menu" routerLink="/">
+      <span class="material-icons hud__menu-icon" aria-hidden="true">arrow_back</span>
+      Menu
+    </a>
+  }
+
+  <div class="hud__status">
+    <button
+      type="button"
+      class="hud__theme"
+      [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      [attr.aria-pressed]="!theme.isDark()"
+      (click)="theme.toggle($event)"
+    >
+      <span class="material-icons" aria-hidden="true">{{
+        theme.isDark() ? 'light_mode' : 'dark_mode'
+      }}</span>
+    </button>
+
+    <p class="hud__clock">
+      <span class="hud__visually-hidden">Local time in Colombia:</span>
+      <time class="hud__time">{{ time() }}</time>
+      <span aria-hidden="true">· COLOMBIA</span>
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 10;
+
+  // Tablet y móvil: la barra queda pegada abajo mientras se hace scroll.
+  @media (max-width: 1023px) {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+.hud {
+  --hub-focus: var(--hub-amber);
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 6px var(--hub-gutter);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hub-paper);
+  background-color: var(--hub-ink);
+  border-top: 3px solid var(--hub-red);
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+
+    @media (max-width: 1023px) {
+      display: none;
+    }
+  }
+
+  &__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__key {
+    padding: 2px 8px;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--hub-ink);
+    background-color: var(--hub-paper);
+
+    &--red {
+      color: var(--hub-on-red);
+      background-color: var(--hub-red);
+    }
+  }
+
+  &__menu {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px 8px 10px;
+    font-weight: 700;
+    color: var(--hub-ink);
+    text-decoration: none;
+    background-color: var(--hub-paper);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+
+    @media (max-width: 1023px) {
+      display: inline-flex;
+    }
+  }
+
+  &__menu-icon {
+    font-size: 1.125rem;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+  }
+
+  &__theme {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 36px;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--hub-amber);
+    }
+  }
+
+  &__clock {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &__time {
+    color: var(--hub-amber);
+  }
+
+  &__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

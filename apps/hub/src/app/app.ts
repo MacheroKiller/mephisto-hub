@@ -1,66 +1,74 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
+  ElementRef,
+  Injector,
+  afterNextRender,
   inject,
+  viewChild,
 } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { About } from './features/about/about';
-import { Contact } from './features/contact/contact';
-import { Experience } from './features/experience/experience';
-import { Footer } from './features/footer/footer';
-import { Hero } from './features/hero/hero';
-import { Registry } from './features/registry/registry';
-import { Navbar, NavLink } from '@mephisto-hub/design-system-ui';
-import { ProjectRegistryService } from './features/registry/service/project-registry.service';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
-import { mapManifestToRegistryEntry } from './features/registry/mapper/project-manifest.mapper';
-
-const HUB_LINKS: NavLink[] = [
-  { label: 'REGISTRY', href: '#registry', type: 'anchor' },
-  { label: 'ABOUT', href: '#about', type: 'anchor' },
-  { label: 'EXPERIENCE', href: '#experience', type: 'anchor' },
-  { label: 'CONTACT', href: '#contact', type: 'anchor' },
-];
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, skip } from 'rxjs';
+import { isForeignShortcut } from './core/keyboard';
+import { ScreenService } from './core/screen.service';
+import { ThemeService } from './core/theme.service';
+import { BackgroundLayer } from './shell/background-layer/background-layer';
+import { Hud } from './shell/hud/hud';
+import { TopPlates } from './shell/top-plates/top-plates';
 
 @Component({
-  imports: [
-    RouterModule,
-    Navbar,
-    Hero,
-    Registry,
-    About,
-    Experience,
-    Contact,
-    Footer,
-  ],
+  imports: [RouterOutlet, BackgroundLayer, TopPlates, Hud],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'onEscape($event)',
+  },
 })
 export class App {
-  private readonly projectRegistry = inject(ProjectRegistryService);
+  private readonly router = inject(Router);
+  private readonly screens = inject(ScreenService);
+  private readonly injector = inject(Injector);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
-  protected title = 'hub';
-  protected readonly hubLinks = HUB_LINKS;
+  constructor() {
+    // Aplica el tema guardado antes del primer render.
+    inject(ThemeService);
 
-  // Si la API falla, el Registry queda vacío. Sin este catchError el signal
-  // queda en error y cada detección de cambios lanza una excepción: la app
-  // entera deja de actualizarse (menú, tema...).
-  projectRegistryList = toSignal(
-    this.projectRegistry.listAll().pipe(
-      catchError((error: unknown) => {
-        console.error('Project registry unavailable', error);
-        return of([]);
-      }),
-    ),
-    {
-      initialValue: [],
-    },
-  );
-  projectRegistryComputed = computed(() =>
-    this.projectRegistryList().map(mapManifestToRegistryEntry),
-  );
+    // Al cambiar de pantalla (no en la carga inicial), el contenido vuelve
+    // arriba y el foco pasa al h1 de la nueva pantalla.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        skip(1),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() =>
+        afterNextRender({ write: () => this.focusHeading() }, { injector: this.injector }),
+      );
+  }
+
+  /** Esc vuelve al menú desde cualquier pantalla. */
+  protected onEscape(event: Event): void {
+    const keyEvent = event as KeyboardEvent;
+    if (this.screens.current() === 'home' || isForeignShortcut(keyEvent)) return;
+    keyEvent.preventDefault();
+    this.router.navigateByUrl('/');
+  }
+
+  // Un href="#main" navegaría a "/#main" (Home) desde otra ruta: se enfoca
+  // el contenido sin tocar la URL.
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
+
+  private focusHeading(): void {
+    const main = this.main().nativeElement;
+    main.scrollTop = 0;
+    window.scrollTo({ top: 0 });
+    main.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+  }
 }

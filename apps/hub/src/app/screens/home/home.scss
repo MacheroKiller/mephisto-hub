@@ -1,0 +1,80 @@
+:host {
+  display: block;
+}
+
+.home {
+  max-width: min(54vw, 760px);
+  padding: clamp(16px, 5vh, 56px) var(--hub-gutter) 32px;
+  color: var(--hub-paper);
+
+  &__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin: 0 0 28px;
+    font-weight: 400;
+    outline-offset: 8px;
+  }
+
+  &__word {
+    --cutout-size: clamp(2.75rem, 0.5rem + 3.6vw, 5rem);
+  }
+
+  &__slab {
+    display: inline-block;
+    padding: 6px 24px 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 0.5rem + 3.6vw, 5rem);
+    line-height: 1;
+    color: var(--hub-ink);
+    background-color: var(--hub-paper);
+    box-shadow: 8px 8px 0 var(--hub-ink);
+    transform: skewX(-10deg) rotate(-3deg);
+  }
+
+  &__tagline {
+    max-width: 34ch;
+    margin: 0;
+    padding: 18px 48px 18px 20px;
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    background-color: var(--hub-ink);
+    border-left: 6px solid var(--hub-red-bright);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+    transform: rotate(-1deg);
+  }
+
+  &__menu {
+    display: block;
+    margin-top: 32px;
+  }
+
+  // Tablet y móvil: la ilustración ocupa la parte superior y el texto
+  // empieza por debajo del rostro.
+  @media (max-width: 1023px) {
+    --menu-band: var(--hub-red);
+    --menu-band-shadow: var(--hub-red-deep);
+
+    max-width: none;
+    padding-top: 34svh;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &__title,
+    &__tagline {
+      animation: home-cut-in 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+    }
+
+    &__tagline {
+      animation-delay: 0.1s;
+    }
+  }
+}
+
+@keyframes home-cut-in {
+  from {
+    opacity: 0;
+    transform: translateX(-72px) skewX(-24deg);
+  }
+}

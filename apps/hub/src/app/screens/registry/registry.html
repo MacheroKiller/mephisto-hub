@@ -1,0 +1,6 @@
+<section class="screen screen--wide" aria-labelledby="screen-title">
+  <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="3" />
+  <div class="screen__panel">
+    <app-registry [entries]="entries()" />
+  </div>
+</section>

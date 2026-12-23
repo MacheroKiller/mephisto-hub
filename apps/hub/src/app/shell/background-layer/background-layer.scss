@@ -1,0 +1,135 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  // Tablet y móvil: el documento hace scroll, así que el fondo cubre toda
+  // su altura en lugar de quedar fijo al viewport.
+  @media (max-width: 1023px) {
+    position: absolute;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--hub-red);
+
+  &__media,
+  &__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__image {
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+
+  &__media--legacy &__image {
+    object-position: 68% 28%;
+  }
+
+  &__halftone {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--hub-red-bright) 2px, transparent 2.5px);
+    background-size: 14px 14px;
+    mask-image: linear-gradient(115deg, black 0%, transparent 55%);
+  }
+
+  &__band {
+    position: absolute;
+    left: 46vw;
+    bottom: 16vh;
+    width: 80vw;
+    transform: rotate(-14deg);
+    transform-origin: left center;
+  }
+
+  // Estrella de contorno: su posición la da cada pantalla (screens.ts).
+  &__star {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(78vh, 62vw);
+    aspect-ratio: 1;
+    fill: none;
+    stroke: var(--hub-red-deep);
+    stroke-width: 2.4;
+    stroke-linejoin: miter;
+    opacity: 0.85;
+    transform: translate(-50%, -50%) translate(var(--star-x, 0), var(--star-y, 0))
+      rotate(var(--star-rotate, 0deg)) scale(var(--star-scale, 1));
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  &__star-inner {
+    stroke-width: 1.2;
+    transform: scale(0.84);
+    transform-origin: 50px 54px;
+  }
+
+  // main.webp ya trae sus propias estrellas.
+  &--legacy &__star {
+    display: none;
+  }
+
+  &__scrim {
+    position: absolute;
+    inset: 0;
+
+    &--left {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--hub-ink) 62%, transparent) 0%,
+        color-mix(in srgb, var(--hub-ink) 24%, transparent) 40%,
+        transparent 58%
+      );
+    }
+
+    &--full {
+      background-color: color-mix(in srgb, var(--hub-ink) 46%, transparent);
+    }
+  }
+
+  // Tablet y móvil con main.webp: la imagen ocupa la parte superior (rostro
+  // visible) y funde a negro donde empieza el texto.
+  @media (max-width: 1023px) {
+    &--legacy {
+      background-color: var(--hub-ink);
+    }
+
+    &__media--legacy {
+      bottom: auto;
+      height: 62svh;
+    }
+
+    &__media--legacy &__image {
+      object-position: 80% 0;
+    }
+
+    &--legacy &__scrim {
+      background: linear-gradient(
+        to bottom,
+        transparent 36svh,
+        color-mix(in srgb, var(--hub-ink) 70%, transparent) 50svh,
+        var(--hub-ink) 62svh
+      );
+    }
+
+    &__scrim--left {
+      background: color-mix(in srgb, var(--hub-ink) 40%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__star {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,58 @@
+// Maqueta común de las pantallas del Hub (todas menos Home).
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: min(60vw, 820px);
+  padding: clamp(16px, 4vh, 40px) var(--hub-gutter) 40px;
+
+  &--wide {
+    max-width: calc(var(--hub-max-width) + var(--hub-gutter) * 2);
+  }
+
+  @media (max-width: 1023px) {
+    max-width: none;
+  }
+
+  // Provisional (etapa 1): las secciones de la página anterior se muestran
+  // dentro de un panel legible en los dos temas hasta su rediseño.
+  &__panel {
+    padding: 28px 32px;
+    color: var(--mat-sys-on-surface);
+    background-color: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
+    box-shadow: 8px 8px 0 var(--hub-ink);
+
+    .section {
+      --section-bg: transparent;
+      --section-fg: var(--mat-sys-on-surface);
+      --section-muted: var(--mat-sys-on-surface-variant);
+      --section-accent: var(--mat-sys-primary);
+      --section-panel: var(--mat-sys-surface-container);
+      --section-line: var(--mat-sys-outline-variant);
+      --cut-color: var(--hub-red);
+      --cut-fg: var(--hub-on-red);
+      --hub-focus: inherit;
+
+      margin: 0;
+      padding: 0;
+      clip-path: none;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .section__header {
+      display: none;
+    }
+
+    // La nota de About usa texto claro fijo: su panel queda negro.
+    .about {
+      --section-panel: var(--hub-ink);
+    }
+
+    .section__inner {
+      max-width: none;
+    }
+  }
+}

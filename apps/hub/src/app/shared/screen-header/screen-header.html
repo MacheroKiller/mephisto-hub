@@ -1,0 +1,15 @@
+<header class="screen-header">
+  <div class="screen-header__heading">
+    <p class="screen-header__kicker">{{ kicker() }}</p>
+    <h1 class="screen-header__title" [id]="titleId()" tabindex="-1">
+      <app-cutout-word [text]="title()" [seed]="seed()" />
+    </h1>
+  </div>
+
+  <a class="screen-header__back" routerLink="/">
+    <span aria-hidden="true">ESC ·</span> BACK
+    <span class="screen-header__sr">to the main menu</span>
+  </a>
+
+  <span class="screen-header__rule" aria-hidden="true"></span>
+</header>

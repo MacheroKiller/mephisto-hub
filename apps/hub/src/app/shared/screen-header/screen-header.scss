@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.screen-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 12px 24px;
+  color: var(--hub-paper);
+
+  &__kicker {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+  }
+
+  &__title {
+    --cutout-size: clamp(2.5rem, 1rem + 3vw, 4.25rem);
+
+    margin: 0;
+    font-weight: 400;
+    outline-offset: 8px;
+  }
+
+  &__back {
+    align-self: center;
+    padding: 8px 18px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--hub-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    background-color: var(--hub-paper);
+    box-shadow: 4px 4px 0 var(--hub-ink);
+    transform: skewX(-12deg) rotate(-2deg);
+
+    &:hover {
+      color: var(--hub-on-red);
+      background-color: var(--hub-red);
+    }
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__rule {
+    grid-column: 1 / -1;
+    height: 8px;
+    background-color: var(--hub-ink);
+    clip-path: polygon(0 0, 100% 30%, 100% 100%, 0 100%);
+  }
+}

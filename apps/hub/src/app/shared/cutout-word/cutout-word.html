@@ -1,0 +1,17 @@
+<span class="cutout__label">{{ text() }}</span>
+<span class="cutout__word" aria-hidden="true">
+  @for (letter of letters(); track $index) {
+    @if (letter.space) {
+      <span class="cutout__space"></span>
+    } @else {
+      <span
+        class="cutout__letter cutout__letter--{{ letter.variant }}"
+        [class.cutout__letter--alt]="letter.alt"
+        [style.--tilt]="letter.tilt"
+        [style.--scale]="letter.scale"
+        [style.--i]="$index"
+        >{{ letter.char }}</span
+      >
+    }
+  }
+</span>
