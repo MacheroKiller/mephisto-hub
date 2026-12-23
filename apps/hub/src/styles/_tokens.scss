@@ -75,3 +75,10 @@ body {
   outline: 3px solid var(--hub-focus);
   outline-offset: 3px;
 }
+
+// Destinos de foco programático (el h1 de cada pantalla al navegar, <main>
+// con el enlace de salto): reciben el foco para que el lector de pantalla
+// anuncie la pantalla nueva, pero no son controles y no llevan contorno.
+[tabindex='-1']:focus {
+  outline: none;
+}
