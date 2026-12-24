@@ -93,4 +93,38 @@
 
     max-width: none;
   }
+
+  // Phones: title on one line and a shorter tagline, so the whole menu shows
+  // under a 34vh character without scrolling at 360×800.
+  @media (max-width: 599px) {
+    padding-top: 8px;
+
+    &__title {
+      gap: 8px 12px;
+      margin-bottom: 14px;
+    }
+
+    &__word,
+    &__slab {
+      --cutout-size: 2.125rem;
+
+      font-size: 2.125rem;
+    }
+
+    &__slab {
+      padding: 4px 16px 0 10px;
+      box-shadow: 6px 6px 0 var(--hub-ink);
+    }
+
+    &__tagline {
+      max-width: none;
+      padding: 10px 32px 10px 14px;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    &__menu {
+      margin-top: 8px;
+    }
+  }
 }
