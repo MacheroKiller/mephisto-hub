@@ -27,10 +27,12 @@
   }
 }
 
+// Red canvas: on phones the scroll bounce shows the body, which must match
+// the screens' red, never the light theme's surface.
 body {
   margin: 0;
   color: var(--mat-sys-on-surface);
-  background-color: var(--mat-sys-surface);
+  background-color: var(--hub-red);
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: 1.65;
