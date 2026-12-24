@@ -1,6 +1,12 @@
+@use 'ds' as *;
+
 // Loading placeholder: the real card's layout, its text drawn as blocks.
 :host(.project-card--skeleton) {
-  --skeleton-block: color-mix(in srgb, var(--hub-on-panel) 14%, var(--hub-panel));
+  --skeleton-block: color-mix(
+    in srgb,
+    var(--hub-on-panel) 14%,
+    var(--hub-panel)
+  );
 
   .project-card__capture {
     background: var(--skeleton-block);
@@ -18,7 +24,7 @@
     box-shadow: none;
     animation: project-card-pulse 1.2s ease-in-out infinite alternate;
 
-    @media (prefers-reduced-motion: reduce) {
+    @include reduced-motion {
       animation: none;
     }
   }

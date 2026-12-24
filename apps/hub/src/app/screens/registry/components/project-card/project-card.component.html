@@ -14,9 +14,9 @@
   }
 </div>
 
-<div class="project-card__body">
+<div class="project-card__body ds-column">
   @if (data.categories.length) {
-    <ul class="project-card__categories" aria-label="Categories">
+    <ul class="project-card__categories ds-row ds-wrap ds-gap-1-5" aria-label="Categories">
       @for (category of data.categories; track category) {
         <li><app-tag class="project-card__category" variant="solid">{{ category }}</app-tag></li>
       }
@@ -30,7 +30,7 @@
   }
 
   @if (data.stack.length) {
-    <ul class="project-card__stack" aria-label="Stack">
+    <ul class="project-card__stack ds-row ds-wrap ds-gap-1-5" aria-label="Stack">
       @for (tech of data.stack; track tech) {
         <li><app-tag class="project-card__tech" variant="quiet">{{ tech }}</app-tag></li>
       }
@@ -38,20 +38,20 @@
   }
 
   @if (data.status || data.links.length) {
-    <div class="project-card__footer">
+    <div class="project-card__footer ds-row ds-wrap ds-align-center ds-gap-2-5">
       @if (data.status) {
         <span class="project-card__status project-card__status--{{ data.status }}">
-          <span class="visually-hidden">Status:</span>
+          <span class="ds-visually-hidden">Status:</span>
           {{ data.status }}
         </span>
       }
       @if (data.links.length) {
-        <ul class="project-card__links">
+        <ul class="project-card__links ds-row ds-wrap ds-gap-1-5">
           @for (link of data.links; track link.url) {
             <li>
               <a class="project-card__link" [href]="link.url" target="_blank" rel="noopener">
                 {{ link.label }}
-                <span class="visually-hidden">of {{ data.name }}, opens in a new tab</span>
+                <span class="ds-visually-hidden">of {{ data.name }}, opens in a new tab</span>
                 <app-icon class="project-card__link-icon" name="open-in-new" [size]="14" />
               </a>
             </li>

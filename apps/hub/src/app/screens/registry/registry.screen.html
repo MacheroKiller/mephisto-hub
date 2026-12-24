@@ -1,11 +1,11 @@
 <section #area class="screen-enter screen screen--wide registry" aria-labelledby="screen-title">
   <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="3" />
 
-  <span class="visually-hidden" aria-live="polite">{{ announcement() }}</span>
+  <span class="ds-visually-hidden" aria-live="polite">{{ announcement() }}</span>
 
   @switch (status()) {
     @case ('loading') {
-      <div #stateBox class="registry__track registry__track--fits" tabindex="-1" aria-busy="true">
+      <div #stateBox class="registry__track registry__track--fits ds-row ds-gap-6" tabindex="-1" aria-busy="true">
         @for (placeholder of [1, 2]; track placeholder) {
           <app-project-card
             class="registry__slide registry__skeleton"
@@ -29,7 +29,7 @@
       @if (cards().length) {
         <section class="registry__carousel" aria-roledescription="carousel" aria-label="Projects">
           @if (!fits()) {
-            <div class="registry__controls">
+            <div class="registry__controls ds-row ds-align-center ds-gap-2">
               <span class="registry__counter" aria-hidden="true">
                 [ {{ active() + 1 }} / {{ cards().length }} ]
               </span>
@@ -59,7 +59,7 @@
           <div
             #track
             id="registry-track"
-            class="registry__track"
+            class="registry__track ds-row ds-gap-6"
             [class.registry__track--fits]="fits()"
           >
             @for (card of cards(); track card.id; let i = $index) {
