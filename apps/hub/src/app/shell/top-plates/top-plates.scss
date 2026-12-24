@@ -40,5 +40,21 @@
     background-color: var(--hub-paper);
     box-shadow: 4px 4px 0 var(--hub-ink);
     transform: skewX(-12deg) rotate(-1.5deg);
+
+    // Phones: on one line, and only on Home (other screens need the room).
+    @media (max-width: 1023px) {
+      padding-inline: 12px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+
+      :host(:not(.plates--home)) & {
+        display: none;
+      }
+    }
+
+    // Below 360 px the line does not fit at 0.875rem: it may wrap.
+    @media (max-width: 359px) {
+      white-space: normal;
+    }
   }
 }

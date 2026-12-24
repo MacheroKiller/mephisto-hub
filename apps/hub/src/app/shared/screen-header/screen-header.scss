@@ -16,15 +16,14 @@
     grid-area: heading;
   }
 
-  // Mobile: the title takes the full width and ESC · BACK moves up next to the kicker.
+  // Mobile: no ESC · BACK (the HUD has MENU); kicker, title and rule stack.
   @media (max-width: 1023px) {
     grid-template-areas:
-      'kicker back'
-      'title title'
-      'rule rule';
-    grid-template-columns: minmax(0, 1fr) auto;
+      'kicker'
+      'title'
+      'rule';
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    column-gap: 12px;
 
     &__heading {
       display: contents;
@@ -37,7 +36,7 @@
     }
 
     &__back {
-      padding: 8px 14px;
+      display: none;
     }
 
     &__title {

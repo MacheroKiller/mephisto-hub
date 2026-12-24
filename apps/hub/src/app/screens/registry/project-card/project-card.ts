@@ -23,6 +23,7 @@ const CAPTURE_SIZES = '(min-width: 1024px) 380px, 82vw';
     '[class.project-card--active]': 'active()',
     '[class.project-card--dimmed]': 'dimmed()',
     '[class.project-card--skeleton]': 'skeleton()',
+    '[class.project-card--initials]': '!card().capture',
     '[attr.inert]': 'skeleton() ? "" : null',
     '[attr.aria-hidden]': 'skeleton() ? "true" : null',
   },
