@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { onScrollEnd } from '../../core/scroll-end';
 import { Icon } from '../icon/icon';
 
 /**
@@ -55,7 +56,7 @@ export class ScrollHint {
       const release = () => (this.pendingTop = null);
       const manual = ['wheel', 'touchstart', 'pointerdown'] as const;
       area.addEventListener('scroll', update, { passive: true });
-      area.addEventListener('scrollend', settle);
+      const stopSettle = onScrollEnd(area, settle);
       for (const type of manual) area.addEventListener(type, release, { passive: true });
       window.addEventListener('resize', update);
       // Content changes (tabs, loaded data, fonts, images) change the
@@ -70,7 +71,7 @@ export class ScrollHint {
 
       destroyRef.onDestroy(() => {
         area.removeEventListener('scroll', update);
-        area.removeEventListener('scrollend', settle);
+        stopSettle();
         for (const type of manual) area.removeEventListener(type, release);
         window.removeEventListener('resize', update);
         area.removeEventListener('load', update, true);

@@ -15,6 +15,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { isForeignShortcut } from '../../core/keyboard';
+import { onScrollEnd } from '../../core/scroll-end';
 import { ProjectsService } from '../../core/projects.service';
 import { SCREENS } from '../../core/screens';
 import { Icon } from '../../shared/icon/icon';
@@ -104,8 +105,12 @@ export class RegistryScreen {
   constructor() {
     const destroyRef = inject(DestroyRef);
     let observed: HTMLElement | null = null;
+    let stopSettled: (() => void) | null = null;
     const sizes = new ResizeObserver(() => this.layoutTick.update((tick) => tick + 1));
-    destroyRef.onDestroy(() => sizes.disconnect());
+    destroyRef.onDestroy(() => {
+      sizes.disconnect();
+      stopSettled?.();
+    });
 
     afterRenderEffect({
       // Do all cards fit? Measured without the side padding the scrolling
@@ -118,7 +123,8 @@ export class RegistryScreen {
         if (observed !== track) {
           if (observed) sizes.unobserve(observed);
           sizes.observe(track);
-          track.addEventListener('scrollend', () => this.onTrackSettled());
+          stopSettled?.();
+          stopSettled = onScrollEnd(track, () => this.onTrackSettled());
           // The user takes over: their scroll decides the active card.
           for (const type of ['wheel', 'touchstart', 'pointerdown']) {
             track.addEventListener(type, () => (this.targetLeft = null), { passive: true });
