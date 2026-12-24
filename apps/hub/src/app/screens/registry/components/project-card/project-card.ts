@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { DESKTOP_QUERY } from '../../../../core/constants/breakpoints.constant';
 import { ArtPicture } from '../../../../shared/components/art-picture/art-picture';
-import { Icon } from '../../../../shared/components/icon/icon';
+import { Icon } from '@mephisto-hub/design-system-ui';
 import { ProjectCardData } from '../../project-card.model';
 import { Tag } from '../../../../shared/components/tag/tag';
 

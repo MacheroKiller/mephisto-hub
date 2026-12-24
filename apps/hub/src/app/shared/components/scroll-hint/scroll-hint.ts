@@ -9,7 +9,7 @@ import {
 import { shouldIgnoreShortcut } from '../../../core/utils/keyboard-shortcuts.util';
 import { onScrollEnd } from '../../../core/utils/on-scroll-end.util';
 import { prefersReducedMotion } from '../../../core/utils/prefers-reduced-motion.util';
-import { Icon } from '../icon/icon';
+import { Icon } from '@mephisto-hub/design-system-ui';
 
 /**
  * "More below" cue for a screen's scrolling content column (desktop only):

@@ -64,6 +64,32 @@ each app. It lives in `tokens/src/lib/`:
 - **Utilities:** `.ds-row`, `.ds-column`, `.ds-wrap`, `.ds-align-center`,
   `.ds-gap-*`, `.ds-p-*` and `.ds-visually-hidden`.
 
+## Icons
+
+`app-icon`, in `libs/design-system/ui`, draws inline SVGs that travel in the
+bundle: no icon font, no request and no flicker. It has no icons of its own.
+
+1. Each app lists the ones it uses, copied as they are from the official
+   [Material Symbols](https://github.com/google/material-design-icons) SVGs,
+   and declares their names so a typo does not compile:
+
+   ```ts
+   export const MY_ICONS = {
+     'arrow-back': { path: 'm313-440 224 224…' },
+     github: { path: 'M12 .297c…', viewBox: '0 0 24 24' },
+   } as const satisfies Record<string, IconDefinition>;
+
+   declare module '@mephisto-hub/design-system-ui' {
+     interface IconRegistry {
+       names: keyof typeof MY_ICONS;
+     }
+   }
+   ```
+
+2. It registers them once, in `app.config.ts`: `provideIcons(MY_ICONS)`.
+3. In a template: `<app-icon name="arrow-back" [size]="18" />`. The icon is
+   decorative: the accessible name goes on its button or link.
+
 ## Adapting it
 
 - Override `--ds-*` in the app's `:root`; never copy the files.

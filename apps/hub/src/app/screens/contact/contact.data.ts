@@ -1,4 +1,4 @@
-import { IconName } from '../../shared/components/icon/icon-paths.constant';
+import { IconName } from '@mephisto-hub/design-system-ui';
 
 export interface ContactChannel {
   id: 'email' | 'linkedin' | 'github';

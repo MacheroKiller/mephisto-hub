@@ -4,7 +4,7 @@ import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
 import { HudLegendService } from '../../core/services/hud-legend.service';
 import { SCREENS } from '../../core/config/screens.config';
-import { Icon } from '../../shared/components/icon/icon';
+import { Icon } from '@mephisto-hub/design-system-ui';
 import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
 import { ScrollHint } from '../../shared/components/scroll-hint/scroll-hint';
 import { ARSENAL } from '../../shared/data/arsenal.data';

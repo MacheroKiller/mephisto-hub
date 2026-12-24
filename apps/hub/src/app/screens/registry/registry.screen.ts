@@ -20,7 +20,7 @@ import { onScrollEnd } from '../../core/utils/on-scroll-end.util';
 import { prefersReducedMotion } from '../../core/utils/prefers-reduced-motion.util';
 import { ProjectsService } from '../../core/services/projects.service';
 import { SCREENS } from '../../core/config/screens.config';
-import { Icon } from '../../shared/components/icon/icon';
+import { Icon } from '@mephisto-hub/design-system-ui';
 import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
 import { ScrollHint } from '../../shared/components/scroll-hint/scroll-hint';
 import { ProjectCard } from './components/project-card/project-card';

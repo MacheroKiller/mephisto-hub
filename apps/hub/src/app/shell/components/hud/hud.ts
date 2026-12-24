@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Icon } from '../../../shared/components/icon/icon';
+import { Icon } from '@mephisto-hub/design-system-ui';
 import { HudLegendService } from '../../../core/services/hud-legend.service';
 import { CurrentScreenService } from '../../../core/services/current-screen.service';
 import { ThemeService } from '../../../core/services/theme.service';
