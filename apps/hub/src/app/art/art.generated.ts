@@ -57,5 +57,16 @@ export const GENERATED_ART: GeneratedArt = {
       "hash": "a40dbe6624"
     }
   },
-  "projects": {}
+  "projects": {
+    "mephisto-hub": {
+      "base": "images/art/projects/mephisto-hub",
+      "width": 1280,
+      "height": 800,
+      "widths": [
+        400,
+        800
+      ],
+      "hash": "73440f3bf2"
+    }
+  }
 };
