@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrentScreenService } from '../../../core/services/current-screen.service';
 
@@ -17,5 +17,5 @@ import { CurrentScreenService } from '../../../core/services/current-screen.serv
 })
 export class TopPlatesComponent {
   private readonly screens = inject(CurrentScreenService);
-  protected readonly isHome = computed(() => this.screens.current() === 'home');
+  protected readonly isHome = this.screens.isHome;
 }

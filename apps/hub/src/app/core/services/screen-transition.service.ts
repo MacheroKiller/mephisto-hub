@@ -9,6 +9,7 @@ import {
   Router,
 } from '@angular/router';
 import { Subject } from 'rxjs';
+import { prefersReducedMotion } from '../utils/prefers-reduced-motion.util';
 
 /** Exit duration; must match `screen-leave` in _screens.scss. */
 export const SCREEN_LEAVE_MS = 200;
@@ -28,7 +29,6 @@ export const SCREEN_LEAVE_MS = 200;
 @Service()
 export class ScreenTransitionService {
   private readonly router = inject(Router);
-  private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   readonly leaving = signal(false);
 
@@ -60,7 +60,7 @@ export class ScreenTransitionService {
   /** Waits for the current content to exit before activating the new route. */
   leave(): Promise<boolean> | boolean {
     // Initial load (nothing to take out) or reduced motion.
-    if (!this.router.navigated || this.reducedMotion.matches) return true;
+    if (!this.router.navigated || prefersReducedMotion()) return true;
 
     const id = this.router.currentNavigation()?.id ?? -1;
     if (this.pending?.id === id) return this.pending.done;

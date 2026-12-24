@@ -1,3 +1,4 @@
+import { DESKTOP_QUERY } from '../core/constants/breakpoints.constant';
 import { STAGE_HEIGHT } from './art.config';
 import { CharacterFrame, GeneratedImage } from './art.model';
 import { artSrcset } from './art-srcset.util';
@@ -21,7 +22,7 @@ export function characterSources(
   const aspect = image.width / image.height;
   const desktopFraction = (parseFloat(frame.height) / 100) * frame.scale;
   const sizes =
-    `(min-width: 1024px) calc(${STAGE_HEIGHT} * ${round(desktopFraction * aspect)}), ` +
+    `${DESKTOP_QUERY} calc(${STAGE_HEIGHT} * ${round(desktopFraction * aspect)}), ` +
     `calc(${frame.mobileHeight} * ${round(aspect)})`;
   return { avif: artSrcset(image, 'avif'), sizes };
 }

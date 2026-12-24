@@ -40,6 +40,9 @@ const HOME_AND_END = new Set(['Home', 'End']);
  * Create it in an injection context and send it the document's keydown.
  */
 export class SelectionNav {
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly selected = signal(0);
   /** Index of the selected option. */
   readonly active = this.selected.asReadonly();
@@ -62,7 +65,7 @@ export class SelectionNav {
     );
     this.keys = new FocusKeyManager<FocusableOption>(
       focusables,
-      inject(Injector),
+      this.injector,
     )
       .withWrap()
       .withHomeAndEnd(!!options.homeAndEnd);
@@ -70,7 +73,7 @@ export class SelectionNav {
       this.selected.set(index),
     );
 
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       changes.unsubscribe();
       this.keys.destroy();
     });

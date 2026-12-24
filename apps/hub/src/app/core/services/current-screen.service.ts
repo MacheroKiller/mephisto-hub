@@ -39,6 +39,8 @@ export class CurrentScreenService {
     { initialValue: this.initialScreen() },
   );
 
+  readonly isHome = computed(() => this.current() === 'home');
+
   private initialScreen(): ScreenId {
     return screenFromPath(location.pathname);
   }

@@ -88,11 +88,6 @@
     opacity: 1;
   }
 
-  &__icon {
-    width: 24px;
-    height: 24px;
-  }
-
   &__name {
     font-family: var(--font-display);
     font-size: 1.5rem;
@@ -123,11 +118,6 @@
     text-transform: uppercase;
   }
 
-  &__action-icon {
-    width: 16px;
-    height: 16px;
-  }
-
   &__copy {
     gap: 8px;
     padding: 4px 20px 4px 14px;
@@ -137,11 +127,6 @@
     @media (max-width: 720px) {
       margin-left: 40px;
     }
-  }
-
-  &__copy-icon {
-    width: 18px;
-    height: 18px;
   }
 
   &__footer {

@@ -8,5 +8,8 @@ import { MISSIONS } from './missions.data';
   styleUrl: './missions.component.scss',
 })
 export class MissionsComponent {
-  protected readonly missions = MISSIONS;
+  protected readonly missions = MISSIONS.map((mission, index) => ({
+    ...mission,
+    code: `Mission ${String(index + 1).padStart(2, '0')}`,
+  }));
 }

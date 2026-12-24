@@ -10,7 +10,7 @@
 
   @if (!isHome()) {
     <a class="hud__menu" routerLink="/">
-      <app-icon class="hud__icon hud__icon--small" name="arrow-back" />
+      <app-icon name="arrow-back" [size]="18" />
       Menu
     </a>
   }
@@ -22,7 +22,7 @@
       [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
       (click)="theme.toggle($event)"
     >
-      <app-icon class="hud__icon" [name]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
+      <app-icon [name]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
     </button>
 
     <span class="hud__clock">

@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { DESKTOP_QUERY } from '../../../../core/constants/breakpoints.constant';
 import { ArtPictureComponent } from '../../../../shared/components/art-picture/art-picture.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { ProjectCardData } from '../../project-card.model';
@@ -10,8 +11,8 @@ import { TagComponent } from '../../../../shared/components/tag/tag.component';
  * clamp(280px, 27vw, 520px) on desktop and min(82vw, 360px) below.
  */
 const CAPTURE_SIZES =
-  '(min-width: 1024px) and (max-height: 960px) 180px, (min-width: 1926px) 520px, ' +
-  '(min-width: 1024px) 27vw, (max-width: 439px) 82vw, 360px';
+  `${DESKTOP_QUERY} and (max-height: 960px) 180px, (min-width: 1926px) 520px, ` +
+  `${DESKTOP_QUERY} 27vw, (max-width: 439px) 82vw, 360px`;
 
 /**
  * A project card. "Dimmed" cards (not the active one, when the carousel

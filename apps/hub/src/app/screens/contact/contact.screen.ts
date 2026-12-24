@@ -2,6 +2,7 @@ import { Component, DestroyRef, ElementRef, inject, signal, viewChildren } from 
 import { CharacterArtComponent } from '../../art/components/character-art/character-art.component';
 import { HINT } from '../../core/constants/key-hints.constant';
 import { HudLegendService } from '../../core/services/hud-legend.service';
+import { isInViewport } from '../../core/utils/is-in-viewport.util';
 import { SCREENS } from '../../core/config/screens.config';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ScreenHeaderComponent } from '../../shared/components/screen-header/screen-header.component';
@@ -30,12 +31,13 @@ const ANNOUNCE_GAP_MS = 100;
   host: { '(document:keydown)': 'nav.onKeydown($event)' },
 })
 export class ContactScreen {
+  private readonly legend = inject(HudLegendService);
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly screen = SCREENS.contact;
   protected readonly channels = CHANNELS;
   protected readonly year = new Date().getFullYear();
 
-  private readonly legend = inject(HudLegendService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('channelLink');
 
   protected readonly nav = new SelectionNav({
@@ -81,12 +83,8 @@ export class ContactScreen {
     this.announceTimer = setTimeout(() => this.announcement.set(message), ANNOUNCE_GAP_MS);
   }
 
-  // On phones the list can be scrolled out of view: arrows then scroll the
-  // page as usual.
   private isListOnScreen(): boolean {
     const first = this.links()[0]?.nativeElement.closest('ul');
-    if (!first) return false;
-    const box = first.getBoundingClientRect();
-    return box.bottom > 0 && box.top < window.innerHeight;
+    return !!first && isInViewport(first);
   }
 }

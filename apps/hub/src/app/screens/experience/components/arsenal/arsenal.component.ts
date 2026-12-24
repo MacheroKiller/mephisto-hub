@@ -11,13 +11,15 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { DESKTOP_QUERY } from '../../../../core/constants/breakpoints.constant';
+import { isInViewport } from '../../../../core/utils/is-in-viewport.util';
 import { ProjectsService } from '../../../../core/services/projects.service';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { SelectionNav } from '../../../../shared/utils/selection-nav.util';
 import { TagComponent } from '../../../../shared/components/tag/tag.component';
 import { ARSENAL, ARSENAL_TIERS } from '../../../../shared/data/arsenal.data';
 
-const isDesktop = () => matchMedia('(min-width: 1024px)').matches;
+const isDesktop = () => matchMedia(DESKTOP_QUERY).matches;
 
 /** Height of the fade at a scrolled edge; must match $edge-fade in arsenal.component.scss. */
 const EDGE_FADE_PX = 32;
@@ -40,6 +42,7 @@ const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
 })
 export class ArsenalComponent {
   private readonly projects = inject(ProjectsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly groups = ARSENAL_TIERS.map(({ tier, label }) => ({
     tier,
@@ -54,7 +57,7 @@ export class ArsenalComponent {
 
   protected readonly nav = new SelectionNav({
     items: this.rowButtons,
-    enabled: () => this.isListOnScreen(),
+    enabled: () => isInViewport(this.list().nativeElement),
     // Desktop: the list scrolls on its own and nothing else may move.
     // Phones: the page scrolls to the row as usual.
     preventScroll: () => isDesktop(),
@@ -69,11 +72,10 @@ export class ArsenalComponent {
   protected readonly moreBelow = signal(false);
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const observer = new ResizeObserver(() => this.updateEdges());
       observer.observe(this.list().nativeElement);
-      destroyRef.onDestroy(() => observer.disconnect());
+      this.destroyRef.onDestroy(() => observer.disconnect());
     });
   }
 
@@ -109,12 +111,5 @@ export class ArsenalComponent {
     const bottom = view.bottom - EDGE_FADE_PX;
     if (box.top < top) list.scrollTop -= top - box.top;
     else if (box.bottom > bottom) list.scrollTop += box.bottom - bottom;
-  }
-
-  // On mobile the list can be scrolled out of view: arrows then scroll the
-  // page as usual instead of changing a row nobody can see.
-  private isListOnScreen(): boolean {
-    const box = this.list().nativeElement.getBoundingClientRect();
-    return box.bottom > 0 && box.top < window.innerHeight;
   }
 }

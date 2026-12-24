@@ -17,6 +17,7 @@ export class HudLegendService {
 
   show(hints: () => KeyHint[]): void {
     this.source.set(hints);
+    // Not a field: it must be the calling screen's DestroyRef, not this service's.
     inject(DestroyRef).onDestroy(() => {
       // The next screen may already have registered its own.
       if (this.source() === hints) this.source.set(NONE);

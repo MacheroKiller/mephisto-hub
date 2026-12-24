@@ -33,15 +33,14 @@ export class AppComponent {
   protected readonly transition = inject(ScreenTransitionService);
   private readonly screens = inject(CurrentScreenService);
   private readonly injector = inject(Injector);
+  // Injected only to apply the saved theme before the first render.
+  private readonly theme = inject(ThemeService);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
-    // Applies the saved theme before the first render.
-    inject(ThemeService);
-
     // A visit that starts on Registry asks for the projects now, while that
     // screen's code is still loading.
-    if (/^\/registry(\/|$)/.test(location.pathname)) inject(ProjectsService);
+    if (/^\/registry(\/|$)/.test(location.pathname)) this.injector.get(ProjectsService);
 
     // After the first screen, the rest of the art downloads at idle.
     afterNextRender(() => preloadOtherCharacters(this.screens.current()));
@@ -80,7 +79,7 @@ export class AppComponent {
     const keyEvent = event as KeyboardEvent;
     if (shouldIgnoreShortcut(keyEvent)) return;
     const navigating = this.router.currentNavigation() !== null;
-    if (this.screens.current() === 'home' && !navigating) return;
+    if (this.screens.isHome() && !navigating) return;
     keyEvent.preventDefault();
     this.router.navigateByUrl('/');
   }

@@ -22,12 +22,12 @@
             (focus)="nav.select(i)"
           >
             <span class="contact__cursor" aria-hidden="true"></span>
-            <app-icon class="contact__icon" [name]="channel.icon" />
+            <app-icon [name]="channel.icon" />
             <span class="contact__name">{{ channel.name }}</span>
             <span #value class="contact__value">{{ channel.value }}</span>
             <span class="contact__action">
               {{ channel.action }}
-              <app-icon class="contact__action-icon" [name]="channel.external ? 'open-in-new' : 'arrow-forward'" />
+              <app-icon [name]="channel.external ? 'open-in-new' : 'arrow-forward'" [size]="16" />
             </span>
             @if (channel.external) {
               <span class="visually-hidden">(opens in a new tab)</span>
@@ -36,7 +36,7 @@
 
           @if (channel.id === 'email') {
             <button type="button" class="cut-button contact__copy" (click)="copyEmail(value)">
-              <app-icon class="contact__copy-icon" [name]="copied() ? 'check' : 'content-copy'" />
+              <app-icon [name]="copied() ? 'check' : 'content-copy'" [size]="18" />
               @if (copied()) {
                 Copied
               } @else {

@@ -42,14 +42,14 @@ const TABS: readonly { id: TabId; label: string }[] = [
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
 })
 export class ExperienceScreen {
+  private readonly legend = inject(HudLegendService);
+
   protected readonly screen = SCREENS.experience;
   protected readonly tabs = TABS;
   protected readonly tab = signal<TabId>('missions');
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLElement>>('tabButton');
   private readonly scrollHint = viewChild.required(ScrollHintComponent);
-
-  private readonly legend = inject(HudLegendService);
 
   constructor() {
     this.legend.show(() => {

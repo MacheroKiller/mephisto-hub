@@ -31,12 +31,12 @@ const ITEMS = MENU_SCREENS.map((id) => ({
   },
 })
 export class HeroMenuComponent {
-  protected readonly items = ITEMS;
-
   private readonly screens = inject(CurrentScreenService);
   private readonly destroyRef = inject(DestroyRef);
-
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected readonly items = ITEMS;
+
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
 
   // ↑ ↓ (and Home/End) change the option and Enter opens it, without tabbing

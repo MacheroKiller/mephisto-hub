@@ -25,6 +25,8 @@ import { TagComponent } from '../../shared/components/tag/tag.component';
   styleUrl: './about.screen.scss',
 })
 export class AboutScreen {
+  private readonly legend = inject(HudLegendService);
+
   protected readonly screen = SCREENS.about;
 
   // Tech tags come from ARSENAL's MAIN tier, so both screens stay in sync.
@@ -33,8 +35,6 @@ export class AboutScreen {
   );
 
   private readonly scrollHint = viewChild.required(ScrollHintComponent);
-
-  private readonly legend = inject(HudLegendService);
 
   constructor() {
     this.legend.show(() => (this.scrollHint().scrollable() ? [HINT.scroll] : []));

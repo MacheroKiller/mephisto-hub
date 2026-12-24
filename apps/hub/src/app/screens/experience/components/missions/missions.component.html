@@ -1,7 +1,7 @@
-@for (mission of missions; track mission.company + mission.dateRange; let n = $index) {
+@for (mission of missions; track mission.company + mission.dateRange) {
   <article class="missions">
     <div class="missions__meta">
-      <span class="missions__code">Mission {{ (n + 1).toString().padStart(2, '0') }}</span>
+      <span class="missions__code">{{ mission.code }}</span>
       <span class="missions__dates">{{ mission.dateRange }}</span>
       @if (mission.current) {
         <span class="missions__status">Active</span>

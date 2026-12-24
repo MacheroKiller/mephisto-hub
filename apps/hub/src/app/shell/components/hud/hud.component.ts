@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { HudLegendService } from '../../../core/services/hud-legend.service';
@@ -25,7 +25,7 @@ export class HudComponent {
   private readonly screens = inject(CurrentScreenService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly isHome = computed(() => this.screens.current() === 'home');
+  protected readonly isHome = this.screens.isHome;
   protected readonly time = signal(BOGOTA_TIME.format(new Date()));
 
   constructor() {

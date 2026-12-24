@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { shouldIgnoreShortcut } from '../../../core/utils/keyboard-shortcuts.util';
 import { onScrollEnd } from '../../../core/utils/on-scroll-end.util';
+import { prefersReducedMotion } from '../../../core/utils/prefers-reduced-motion.util';
 import { IconComponent } from '../icon/icon.component';
 
 /**
@@ -97,7 +98,7 @@ export class ScrollHintComponent {
   private scrollStep(direction: 1 | -1): boolean {
     if (!this.scrollable()) return false;
     const area = this.target();
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const smooth = !prefersReducedMotion();
     const max = area.scrollHeight - area.clientHeight;
     const from = this.pendingTop ?? area.scrollTop;
     const top = Math.min(max, Math.max(0, from + direction * Math.round(area.clientHeight * 0.3)));

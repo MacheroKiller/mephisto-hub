@@ -17,6 +17,7 @@ import { HINT } from '../../core/constants/key-hints.constant';
 import { HudLegendService } from '../../core/services/hud-legend.service';
 import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
 import { onScrollEnd } from '../../core/utils/on-scroll-end.util';
+import { prefersReducedMotion } from '../../core/utils/prefers-reduced-motion.util';
 import { ProjectsService } from '../../core/services/projects.service';
 import { SCREENS } from '../../core/config/screens.config';
 import { IconComponent } from '../../shared/components/icon/icon.component';
@@ -100,7 +101,10 @@ export class RegistryScreen {
   });
 
   private readonly track = viewChild<ElementRef<HTMLElement>>('track');
-  private readonly slides = viewChildren(ProjectCardComponent, { read: ElementRef });
+  private readonly slides = viewChildren<ProjectCardComponent, ElementRef<HTMLElement>>(
+    ProjectCardComponent,
+    { read: ElementRef },
+  );
   private readonly stateBox = viewChild<ElementRef<HTMLElement>>('stateBox');
   private readonly layoutTick = signal(0);
   private placed = false;
@@ -124,7 +128,7 @@ export class RegistryScreen {
       earlyRead: () => {
         this.layoutTick();
         const track = this.track()?.nativeElement;
-        const slides = this.slides().map((slide) => slide.nativeElement as HTMLElement);
+        const slides = this.slides().map((slide) => slide.nativeElement);
         if (!track || !slides.length) return null;
         if (observed !== track) {
           if (observed) sizes.unobserve(observed);
@@ -157,11 +161,10 @@ export class RegistryScreen {
         this.fits();
         this.layoutTick();
         const track = this.track()?.nativeElement;
-        const slide = this.slides()[index]?.nativeElement as HTMLElement | undefined;
+        const slide = this.slides()[index]?.nativeElement;
         if (!track || !slide) return;
         const left = centredLeft(track, slide);
-        const smooth =
-          this.placed && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const smooth = this.placed && !prefersReducedMotion();
         if (Math.abs(track.scrollLeft - left) > 1) {
           this.targetLeft = left;
           track.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
@@ -202,7 +205,7 @@ export class RegistryScreen {
     // Focus inside the old card (a link) moves to the new card.
     const focused = document.activeElement;
     if (this.active() !== before && this.track()?.nativeElement.contains(focused)) {
-      (this.slides()[this.active()].nativeElement as HTMLElement).focus({ preventScroll: true });
+      this.slides()[this.active()].nativeElement.focus({ preventScroll: true });
     }
   }
 
