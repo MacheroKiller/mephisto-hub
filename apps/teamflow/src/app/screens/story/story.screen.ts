@@ -1,0 +1,231 @@
+import {
+  HttpErrorResponse,
+  httpResource,
+  HttpStatusCode,
+} from '@angular/common/http';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { Icon } from '@mephisto-hub/design-system-ui';
+import { firstValueFrom } from 'rxjs';
+import { COLUMNS } from '../../core/constants/columns.constant';
+import { CanLeave } from '../../core/guards/unsaved-changes.guard';
+import { StoryDetail } from '../../core/models/project-stories.model';
+import { Story, StoryStatus } from '../../core/models/story.model';
+import { ProjectService } from '../../core/services/project.service';
+import { StoryListService } from '../../core/services/story-list.service';
+import { StoryService } from '../../core/services/story.service';
+import { focusFirst } from '../../core/utils/focus-first.util';
+import { formatMoment } from '../../core/utils/format-date.util';
+import { Avatar } from '../../shared/components/avatar/avatar';
+import { ConfirmModal } from '../../shared/modals/confirm/confirm.modal';
+import { StoryEditForm } from './components/story-edit-form/story-edit-form';
+
+/** One story, over the list it was opened from. Closing it goes back there. */
+@Component({
+  selector: 'app-story',
+  imports: [Avatar, ConfirmModal, Icon, StoryEditForm],
+  templateUrl: './story.screen.html',
+  styleUrl: './story.screen.scss',
+  host: {
+    '(keydown.escape)': 'onEscape($event)',
+    '(window:beforeunload)': 'onUnload($event)',
+  },
+})
+export class StoryScreen implements CanLeave {
+  private readonly router = inject(Router);
+  private readonly title = inject(Title);
+  private readonly injector = inject(Injector);
+  private readonly projectService = inject(ProjectService);
+  private readonly storyService = inject(StoryService);
+  private readonly list = inject(StoryListService);
+
+  /** From the route. */
+  readonly storyId = input.required<string>();
+
+  private readonly dialog =
+    viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly editForm = viewChild(StoryEditForm);
+  private readonly archiveConfirm =
+    viewChild.required<ConfirmModal>('archiveConfirm');
+  private readonly discardConfirm =
+    viewChild.required<ConfirmModal>('discardConfirm');
+
+  protected readonly columns = COLUMNS;
+  protected readonly isEditing = signal(false);
+  protected readonly isMoving = signal(false);
+  protected readonly failure = signal<string | null>(null);
+
+  protected readonly resource = httpResource<StoryDetail>(() =>
+    this.storyService.detailUrl(encodeURIComponent(this.storyId())),
+  );
+  protected readonly detail = computed(() =>
+    this.resource.hasValue() ? this.resource.value() : undefined,
+  );
+
+  /** 400 when the address does not even have a number. */
+  protected readonly isMissing = computed(() => {
+    const error = this.resource.error();
+    return (
+      error instanceof HttpErrorResponse &&
+      (error.status === HttpStatusCode.NotFound ||
+        error.status === HttpStatusCode.BadRequest)
+    );
+  });
+
+  protected readonly place = computed<StoryStatus | 'BACKLOG' | undefined>(
+    () => {
+      const story = this.detail()?.story;
+      return story && (story.sprintId === null ? 'BACKLOG' : story.status);
+    },
+  );
+  protected readonly assignee = computed(() => {
+    const detail = this.detail();
+    return detail?.members.find((m) => m.id === detail.story.assigneeId);
+  });
+  protected readonly createdAt = computed(() =>
+    formatMoment(this.detail()?.story.createdAt ?? ''),
+  );
+  protected readonly updatedAt = computed(() =>
+    formatMoment(this.detail()?.story.updatedAt ?? ''),
+  );
+
+  protected readonly hasChanges = computed(
+    () => this.editForm()?.hasChanges() ?? false,
+  );
+
+  constructor() {
+    afterNextRender(() => this.dialog().nativeElement.showModal());
+
+    effect(() => {
+      const detail = this.detail();
+      if (!detail) return;
+      const { ref, title } = detail.story;
+      this.title.setTitle(`#${ref} ${title} · TeamFlow`);
+      // A link can open a story of another project: the list follows it.
+      untracked(() => {
+        if (this.projectService.current()?.id !== detail.project.id) {
+          this.projectService.select(detail.project.id);
+        }
+      });
+    });
+
+    inject(DestroyRef).onDestroy(() => {
+      const id = `story-${this.storyId()}`;
+      // Once the dialog is gone; before, the page behind cannot take the focus.
+      queueMicrotask(() => focusFirst(id, 'screen-title'));
+    });
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.hasChanges() ? this.discardConfirm().ask() : true;
+  }
+
+  protected async leave(): Promise<void> {
+    const dialog = this.dialog().nativeElement;
+    const hasLeft = await this.router.navigateByUrl(this.list.homeUrl(), {
+      replaceUrl: true,
+    });
+    // The browser can close it on its own, even if the user decides to stay.
+    if (!hasLeft && dialog.isConnected && !dialog.open) dialog.showModal();
+  }
+
+  /**
+   * With unsaved changes the browser must not close the dialog: one Escape can
+   * close both this dialog and the question over it.
+   */
+  protected onEscape(event: Event): void {
+    const isHere = this.dialog().nativeElement.contains(event.target as Node);
+    if (!isHere || !this.hasChanges()) return;
+    event.preventDefault();
+    this.leave();
+  }
+
+  protected onCancel(event: Event): void {
+    event.preventDefault();
+    this.leave();
+  }
+
+  protected onUnload(event: Event): void {
+    if (this.hasChanges()) event.preventDefault();
+  }
+
+  protected onSaved(story: Story): void {
+    this.show(story);
+    this.closeForm();
+  }
+
+  protected async stopEditing(): Promise<void> {
+    if (await this.canLeave()) this.closeForm();
+  }
+
+  protected async onPlaceChange(event: Event): Promise<void> {
+    const detail = this.detail();
+    if (!detail) return;
+    const select = event.target as HTMLSelectElement;
+    const isBacklog = select.value === 'BACKLOG';
+
+    this.failure.set(null);
+    this.isMoving.set(true);
+    try {
+      this.show(
+        await firstValueFrom(
+          this.storyService.place(
+            detail.story.id,
+            isBacklog ? null : (detail.sprint?.id ?? null),
+            isBacklog ? 'TODO' : (select.value as StoryStatus),
+          ),
+        ),
+      );
+    } catch {
+      select.value = this.place() ?? '';
+      this.failure.set('Could not move the story. Try again.');
+    } finally {
+      this.isMoving.set(false);
+    }
+  }
+
+  protected async archive(): Promise<void> {
+    const story = this.detail()?.story;
+    if (!story || !(await this.archiveConfirm().ask())) return;
+
+    this.failure.set(null);
+    try {
+      await firstValueFrom(this.storyService.archive(story.id));
+      this.list.remove(story.id);
+      this.list.notice.set({
+        text: `#${story.ref} was archived`,
+        isError: false,
+      });
+      await this.leave();
+    } catch {
+      this.failure.set('Could not archive the story. Try again.');
+    }
+  }
+
+  /** The new version, here and in the list behind. */
+  private show(story: Story): void {
+    this.resource.update((detail) => detail && { ...detail, story });
+    this.list.apply(story);
+  }
+
+  private closeForm(): void {
+    this.isEditing.set(false);
+    afterNextRender(() => focusFirst('story-edit'), {
+      injector: this.injector,
+    });
+  }
+}

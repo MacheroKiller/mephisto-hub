@@ -1,0 +1,46 @@
+<header class="screen-header">
+  <div class="screen-header__heading">
+    <div class="screen-header__project tf-label">
+      @if (project(); as project) {
+      <span class="screen-header__project-name">{{ project.name }}</span>
+      } @else {
+      <span class="screen-header__bar tf-skeleton"></span>
+      } @if (projects().length > 1) {
+      <app-icon name="keyboard-arrow-down" [size]="20" />
+      <select
+        class="screen-header__project-select"
+        aria-label="Project"
+        (change)="onProjectChange($event)"
+      >
+        @for (project of projects(); track project.id) {
+        <option [value]="project.id" [selected]="project.id === selectedId()">
+          {{ project.name }}
+        </option>
+        }
+      </select>
+      }
+    </div>
+    <h1 class="screen-header__title" id="screen-title" tabindex="-1">
+      @if (heading(); as heading) { {{ heading }} } @else {
+      <span class="ds-visually-hidden">Loading…</span>
+      <span class="screen-header__bar tf-skeleton"></span>
+      }
+    </h1>
+    <!-- Its line stays without a note, so the list never changes place. -->
+    <span class="screen-header__note tf-label"
+      >@if (list.state() === 'loading') {
+      <span class="screen-header__bar tf-skeleton"></span>
+      } @else { {{ note() }} }&nbsp;</span
+    >
+  </div>
+  <button
+    class="screen-header__new tf-button tf-button--primary"
+    type="button"
+    aria-label="New story"
+    [disabled]="!list.data()"
+    (click)="create.emit()"
+  >
+    <app-icon name="add" [size]="20" />
+    <span class="screen-header__new-text">New story</span>
+  </button>
+</header>

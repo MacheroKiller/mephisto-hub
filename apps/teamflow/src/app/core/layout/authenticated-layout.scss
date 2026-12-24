@@ -1,19 +1,30 @@
+@use 'ds' as *;
+
+// The screen fills the window and scrolls inside, so the header and the top of
+// a screen stay in place. On phones the page itself scrolls.
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+
+  @include phone {
+    height: auto;
+    min-height: 100dvh;
+  }
+}
+
 .layout {
   &__header {
-    // The shared navbar has no slot for actions: leave room at its right.
-    --navbar-padding: var(--ds-space-4) calc(var(--ds-space-8) + 96px)
-      var(--ds-space-4) var(--ds-space-8);
-
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 1;
   }
 
-  &__logout {
-    position: absolute;
-    top: 50%;
-    right: var(--ds-space-4);
-    z-index: 101;
-    translate: 0 -50%;
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: var(--tf-bottom-nav-height);
   }
 }

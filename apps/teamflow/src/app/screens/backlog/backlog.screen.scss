@@ -1,0 +1,77 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  // The rows and what stands for them while they load.
+  --backlog-row-height: 56px;
+
+  // The number and two lines of title, even if the title needs only one.
+  @include phone {
+    --backlog-row-height: 105px;
+  }
+}
+
+.backlog {
+  &__content {
+    flex: 1;
+    min-height: 0;
+    padding: var(--ds-space-1) var(--tf-page-padding) var(--ds-space-8);
+    overflow-y: auto;
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+
+    @include phone {
+      overflow: visible;
+    }
+  }
+
+  &__list {
+    @include list-reset;
+
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__item:not(:first-child) {
+    border-top: 1px solid var(--tf-line);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-10) var(--ds-space-4);
+    color: var(--tf-text-muted);
+    text-align: center;
+  }
+
+  &__skeleton {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    box-sizing: content-box;
+    height: var(--backlog-row-height);
+    padding: 0 var(--ds-space-4);
+
+    > :first-child {
+      width: 5ch;
+    }
+
+    @include phone {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--ds-space-5);
+    }
+  }
+
+  &__skeleton-title {
+    width: min(360px, 80%);
+  }
+}

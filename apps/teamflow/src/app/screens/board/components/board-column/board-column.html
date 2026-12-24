@@ -1,0 +1,50 @@
+<header class="board-column__header">
+  <h2 class="board-column__label tf-label" [id]="'column-' + column().status">
+    {{ column().label }}
+  </h2>
+  <span class="board-column__count tf-label"
+    >@if (isLoading()) { &nbsp; } @else { {{ column().stories.length }} }</span
+  >
+</header>
+
+<ul
+  class="board-column__list"
+  cdkDropList
+  [attr.aria-labelledby]="'column-' + column().status"
+  [cdkDropListData]="column().status"
+  (cdkDropListDropped)="onDrop($event)"
+>
+  @for (story of column().stories; track story.id) {
+  <li
+    class="board-column__item"
+    cdkDrag
+    [class.board-column__item--grabbed]="mover.grabbed()?.id === story.id"
+    [class.board-column__item--arrived]="mover.arrivedId() === story.id"
+    [cdkDragData]="story"
+    [cdkDragStartDelay]="dragDelay"
+  >
+    <app-story-card
+      (keydown)="mover.onKeydown($event, story)"
+      (focusout)="mover.onFocusout()"
+      [story]="story"
+      [url]="board.storyUrl(story.id)"
+      [assignee]="members().get(story.assigneeId ?? 0)"
+      [isFirst]="$first"
+      [isLast]="$last"
+      (sendTo)="mover.sendTo(story, $event)"
+      (sendToBacklog)="mover.sendToBacklog(story)"
+      (shift)="mover.shift(story, $event)"
+    />
+  </li>
+  } @empty { @if (isLoading()) { @for (card of skeletonCards; track $index) {
+  <li class="board-column__skeleton" aria-hidden="true">
+    <span class="tf-skeleton"></span>
+    <span class="tf-skeleton"></span>
+    <span class="tf-skeleton"></span>
+  </li>
+  } } @else {
+  <li class="board-column__empty">
+    <ng-content>// nothing here yet</ng-content>
+  </li>
+  } }
+</ul>

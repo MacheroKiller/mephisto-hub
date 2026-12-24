@@ -1,0 +1,18 @@
+@use 'ds' as *;
+
+:root {
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --tf-fs-small: 0.875rem;
+  --tf-radius: 4px;
+  --tf-header-height: 56px;
+  // Only phones have it.
+  --tf-bottom-nav-height: 0px;
+  --tf-page-padding: var(--ds-space-8);
+  --tf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @include phone {
+    --tf-page-padding: var(--ds-space-4);
+    --tf-bottom-nav-height: 56px;
+  }
+}

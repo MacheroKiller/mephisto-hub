@@ -1,0 +1,61 @@
+import { CdkDropListGroup } from '@angular/cdk/drag-drop';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { Story } from '../../core/models/story.model';
+import { StoryListService } from '../../core/services/story-list.service';
+import { formatDay } from '../../core/utils/format-date.util';
+import { ListNotice } from '../../shared/components/list-notice/list-notice';
+import { ListProblem } from '../../shared/components/list-problem/list-problem';
+import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
+import { Toast } from '../../shared/components/toast/toast';
+import { CreateStoryModal } from '../../shared/modals/create-story/create-story.modal';
+import { BoardColumn } from './components/board-column/board-column';
+import { BoardService } from './services/board.service';
+import { StoryMoverService } from './services/story-mover.service';
+
+@Component({
+  selector: 'app-board',
+  imports: [
+    BoardColumn,
+    CdkDropListGroup,
+    CreateStoryModal,
+    ListNotice,
+    ListProblem,
+    RouterOutlet,
+    ScreenHeader,
+    Toast,
+  ],
+  providers: [
+    BoardService,
+    { provide: StoryListService, useExisting: BoardService },
+    StoryMoverService,
+  ],
+  templateUrl: './board.screen.html',
+  styleUrl: './board.screen.scss',
+})
+export class BoardScreen {
+  protected readonly board = inject(BoardService);
+  protected readonly mover = inject(StoryMoverService);
+
+  protected readonly creating = signal(false);
+
+  /** Null while it loads. */
+  protected readonly title = computed(() => {
+    const data = this.board.data();
+    return data ? (data.sprint?.name ?? 'No active sprint') : null;
+  });
+
+  protected readonly sprintDates = computed(() => {
+    const { startsOn, endsOn } = this.board.data()?.sprint ?? {};
+    return startsOn && endsOn
+      ? `${formatDay(startsOn)} – ${formatDay(endsOn)}`
+      : null;
+  });
+
+  protected onCreated(story: Story): void {
+    this.mover.announcement.set(`Story ${story.ref} created`);
+    if (!this.board.columnOf(story.id)) return;
+    this.mover.shownColumn.set(story.status);
+    this.mover.arrivedId.set(story.id);
+  }
+}

@@ -1,16 +1,19 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { appRoutes } from './app.routes';
-import { authInterceptor } from './core/auth/interceptor/auth.interceptor';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { TEAMFLOW_ICONS } from './core/constants/icons.constant';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(appRoutes),
+    provideRouter(appRoutes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([authInterceptor])),
+    provideIcons(TEAMFLOW_ICONS),
   ],
 };

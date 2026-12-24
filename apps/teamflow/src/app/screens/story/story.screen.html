@@ -1,0 +1,150 @@
+<dialog
+  #dialog
+  class="story"
+  [attr.closedby]="hasChanges() ? 'none' : 'any'"
+  aria-labelledby="story-heading"
+  (cancel)="onCancel($event)"
+  (close)="leave()"
+>
+  <header class="story__top">
+    <button
+      class="story__close tf-icon-button"
+      type="button"
+      aria-label="Close story"
+      (click)="leave()"
+    >
+      <app-icon class="story__close-icon" name="close" />
+      <app-icon class="story__back-icon" name="arrow-back" />
+    </button>
+    @if (detail(); as detail) {
+    <span class="story__ref tf-label">#{{ detail.story.ref }}</span>
+    <span class="story__project tf-label">{{ detail.project.name }}</span>
+    }
+  </header>
+
+  @if (detail(); as detail) { @if (isEditing()) {
+  <h2 class="ds-visually-hidden" id="story-heading">
+    Edit story {{ detail.story.ref }}
+  </h2>
+  <app-story-edit-form
+    class="story__form"
+    [story]="detail.story"
+    [members]="detail.members"
+    (saved)="onSaved($event)"
+    (cancelled)="stopEditing()"
+  />
+  } @else {
+  <div class="story__body">
+    <h2 class="story__title" id="story-heading">{{ detail.story.title }}</h2>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="story-place">Place</label>
+      <div class="tf-select">
+        <select
+          class="tf-field__control tf-select__control"
+          id="story-place"
+          [disabled]="isMoving()"
+          (change)="onPlaceChange($event)"
+        >
+          @if (detail.sprint; as sprint) {
+          <optgroup [label]="sprint.name">
+            @for (column of columns; track column.status) {
+            <option
+              [value]="column.status"
+              [selected]="column.status === place()"
+            >
+              {{ column.label }}
+            </option>
+            }
+          </optgroup>
+          }
+          <option value="BACKLOG" [selected]="place() === 'BACKLOG'">
+            Backlog
+          </option>
+        </select>
+        <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
+      </div>
+    </div>
+
+    <div class="story__fact">
+      <span class="story__label">Assignee</span>
+      <span class="story__person">
+        <app-avatar aria-hidden="true" [user]="assignee()" />
+        {{ assignee()?.displayName ?? 'Unassigned' }}
+      </span>
+    </div>
+
+    <div class="story__fact">
+      <span class="story__label">Description</span>
+      @if (detail.story.description; as description) {
+      <span class="story__description">{{ description }}</span>
+      } @else {
+      <span class="story__empty">No description</span>
+      }
+    </div>
+
+    <span class="story__dates">
+      Created {{ createdAt() }} · Updated {{ updatedAt() }}
+    </span>
+
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+  </div>
+
+  <footer class="story__actions">
+    <button class="tf-button" type="button" (click)="archive()">
+      <app-icon name="archive" [size]="20" />
+      Archive
+    </button>
+    <button
+      class="tf-button tf-button--primary"
+      id="story-edit"
+      type="button"
+      (click)="isEditing.set(true)"
+    >
+      <app-icon name="edit" [size]="20" />
+      Edit
+    </button>
+  </footer>
+  } } @else if (resource.error()) {
+  <div class="story__problem" role="alert">
+    <h2 class="story__title" id="story-heading">
+      {{ isMissing() ? 'Story not found' : 'Could not load the story' }}
+    </h2>
+    @if (isMissing()) {
+    <span class="story__empty"
+      >It was archived, or you do not belong to its workspace.</span
+    >
+    } @else {
+    <span class="story__empty">Check your connection and try again.</span>
+    <button class="tf-button" type="button" (click)="resource.reload()">
+      Retry
+    </button>
+    }
+  </div>
+  } @else {
+  <h2 class="ds-visually-hidden" id="story-heading">Story</h2>
+  <span class="ds-visually-hidden" role="status">Loading the story…</span>
+  <div class="story__skeleton" aria-hidden="true">
+    <span class="story__line story__line--title"></span>
+    <span class="story__line"></span>
+    <span class="story__line"></span>
+    <span class="story__line story__line--short"></span>
+  </div>
+  }
+</dialog>
+
+<app-confirm-modal
+  #archiveConfirm
+  confirmLabel="Archive"
+  [heading]="'Archive story #' + (detail()?.story?.ref ?? '') + '?'"
+  >It leaves the board and the backlog. Nothing is deleted, but for now TeamFlow
+  has no screen to bring it back.</app-confirm-modal
+>
+<app-confirm-modal
+  #discardConfirm
+  heading="Discard your changes?"
+  confirmLabel="Discard"
+  >What you wrote in this story has not been saved.</app-confirm-modal
+>

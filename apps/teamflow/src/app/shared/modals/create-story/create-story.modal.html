@@ -1,0 +1,62 @@
+<dialog
+  #dialog
+  class="create-story"
+  aria-labelledby="create-story-title"
+  (close)="open.set(false)"
+>
+  <form class="create-story__form" novalidate (submit)="onSubmit($event)">
+    <header class="create-story__header">
+      <h2 class="create-story__title" id="create-story-title">New story</h2>
+      <button
+        class="tf-icon-button"
+        type="button"
+        aria-label="Close"
+        (click)="open.set(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    </header>
+
+    <app-story-fields
+      idPrefix="new-story"
+      [fields]="storyForm.story"
+      [members]="list.data()?.members ?? []"
+    />
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="new-story-view">Place</label>
+      <div class="tf-select">
+        <select
+          class="tf-field__control tf-select__control"
+          id="new-story-view"
+          [formField]="storyForm.view"
+        >
+          @if (list.data()?.sprint; as sprint) {
+          <option value="board">Current sprint: {{ sprint.name }}</option>
+          }
+          <option value="backlog">Backlog</option>
+        </select>
+        <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
+      </div>
+    </div>
+
+    @if (failed()) {
+    <span class="tf-field__error" role="alert"
+      >Could not create the story. Try again.</span
+    >
+    }
+
+    <footer class="create-story__footer">
+      <button class="tf-button" type="button" (click)="open.set(false)">
+        Cancel
+      </button>
+      <button
+        class="tf-button tf-button--primary"
+        type="submit"
+        [disabled]="storyForm().submitting()"
+      >
+        {{ storyForm().submitting() ? 'Creating…' : 'Create story' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

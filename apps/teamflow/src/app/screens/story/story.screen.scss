@@ -1,0 +1,187 @@
+@use 'ds' as *;
+
+.story {
+  width: min(520px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--tf-line);
+  background-color: var(--tf-surface);
+  color: var(--tf-text);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    animation: slide-in 200ms var(--tf-ease);
+  }
+
+  &::backdrop {
+    background-color: var(--tf-backdrop);
+  }
+
+  @include phone {
+    width: 100vw;
+    border: 0;
+    background-color: var(--tf-background);
+  }
+
+  @include reduced-motion {
+    animation: none;
+  }
+
+  &__top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-3);
+    height: var(--tf-header-height);
+    padding: 0 var(--ds-space-2) 0 var(--ds-space-6);
+    border-bottom: 1px solid var(--tf-line);
+
+    @include phone {
+      padding: 0 var(--tf-page-padding) 0 var(--ds-space-2);
+    }
+  }
+
+  // First for the keyboard; on the right for the eye, except on phones.
+  &__close {
+    order: 1;
+    margin-left: auto;
+
+    @include phone {
+      order: 0;
+      margin: 0;
+    }
+  }
+
+  &__close-icon {
+    @include phone {
+      display: none;
+    }
+  }
+
+  &__back-icon {
+    display: none;
+
+    @include phone {
+      display: block;
+    }
+  }
+
+  &__ref {
+    color: var(--tf-accent);
+  }
+
+  &__project {
+    overflow: hidden;
+    color: var(--tf-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__body,
+  &__problem,
+  &__skeleton {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ds-space-5);
+    min-height: 0;
+    padding: var(--ds-space-6);
+    overflow-y: auto;
+
+    @include phone {
+      padding: var(--ds-space-5) var(--tf-page-padding);
+    }
+  }
+
+  &__form {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__problem {
+    align-items: flex-start;
+    gap: var(--ds-space-3);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  &__fact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1-5);
+  }
+
+  &__label {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+    font-weight: 500;
+  }
+
+  &__person {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+  }
+
+  &__description {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__empty,
+  &__dates {
+    color: var(--tf-text-muted);
+  }
+
+  &__dates {
+    font-size: var(--tf-fs-small);
+  }
+
+  &__actions {
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-4) var(--ds-space-6);
+    border-top: 1px solid var(--tf-line);
+
+    @include phone {
+      padding: var(--ds-space-3) var(--tf-page-padding);
+    }
+  }
+
+  &__line {
+    flex: none;
+    height: 16px;
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface-high);
+
+    &--title {
+      width: 70%;
+      height: 28px;
+    }
+
+    &--short {
+      width: 45%;
+    }
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}

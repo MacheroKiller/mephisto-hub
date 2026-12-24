@@ -1,0 +1,60 @@
+@let state = backlog.state(); @if (state === 'loading' || state === 'ready') {
+@let data = backlog.data();
+<app-screen-header
+  heading="Backlog"
+  [note]="count()"
+  (create)="creating.set(true)"
+/>
+
+<div class="backlog__content">
+  @if (data) {
+  <ul class="backlog__list" aria-labelledby="screen-title">
+    @for (story of data.stories; track story.id) {
+    <li class="backlog__item">
+      <app-backlog-row
+        [story]="story"
+        [url]="backlog.storyUrl(story.id)"
+        [assignee]="backlog.members().get(story.assigneeId ?? 0)"
+        [sprintName]="data.sprint?.name"
+        [isFirst]="$first"
+        [isLast]="$last"
+        (addToSprint)="onAddToSprint(story)"
+        (shift)="onShift(story, $event)"
+      />
+    </li>
+    } @empty {
+    <li class="backlog__empty">
+      The backlog is empty. Keep here what is not for this sprint yet.
+      <button class="tf-button" type="button" (click)="creating.set(true)">
+        Create a story
+      </button>
+    </li>
+    }
+  </ul>
+  } @else {
+  <span class="ds-visually-hidden" role="status">Loading the backlog…</span>
+  <div class="backlog__list" aria-hidden="true">
+    @for (row of skeletonRows; track $index) {
+    <div class="backlog__item backlog__skeleton">
+      <span class="tf-skeleton"></span>
+      <span class="backlog__skeleton-title tf-skeleton"></span>
+    </div>
+    }
+  </div>
+  }
+</div>
+
+@defer (when creating(); prefetch on idle) {
+<app-create-story-modal [(open)]="creating" />
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} } @else {
+<app-list-problem listName="backlog" />
+}
+
+<app-list-notice />
+
+<!-- The open story. Outside the states: reloading the list must not close it. -->
+<router-outlet />
