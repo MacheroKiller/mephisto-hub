@@ -3,17 +3,18 @@ import {
   ElementRef,
   computed,
   inject,
-  signal,
   viewChild,
   viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { isForeignShortcut } from '../../../core/keyboard';
 import { ProjectsService } from '../../../core/projects.service';
 import { Icon } from '../../../shared/icon/icon';
-import { ARSENAL, ARSENAL_TIERS } from './arsenal.data';
+import { SelectionNav } from '../../../shared/selection-nav/selection-nav';
 import { Tag } from '../../../shared/tag/tag';
+import { ARSENAL, ARSENAL_TIERS } from './arsenal.data';
+
+const isDesktop = () => matchMedia('(min-width: 1024px)').matches;
 
 /** Rows in display order (grouped by tier). */
 const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
@@ -21,21 +22,18 @@ const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
 );
 
 /**
- * ARSENAL tab. ↑ ↓ move the selected row wherever focus is (except in text
- * fields or with modifier keys); the detail shows what the technology is
- * used for and where. Only projects the API returns link to Registry.
+ * ARSENAL tab. ↑ ↓ move the selected row (SelectionNav); the detail shows
+ * what the technology is used for and where. Only projects the API returns link to Registry.
  */
 @Component({
   selector: 'app-arsenal',
   imports: [NgTemplateOutlet, RouterLink, Icon, Tag],
   templateUrl: './arsenal.html',
   styleUrl: './arsenal.scss',
-  host: { '(document:keydown)': 'onDocumentKeydown($event)' },
+  host: { '(document:keydown)': 'nav.onKeydown($event)' },
 })
 export class Arsenal {
   private readonly projects = inject(ProjectsService);
-
-  protected readonly selected = signal(0);
 
   protected readonly groups = ARSENAL_TIERS.map(({ tier, label }) => ({
     tier,
@@ -44,6 +42,21 @@ export class Arsenal {
       ({ item }) => item.tier === tier,
     ),
   }));
+
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('arsenalList');
+  private readonly rowButtons = viewChildren<ElementRef<HTMLElement>>('rowButton');
+
+  protected readonly nav = new SelectionNav({
+    items: this.rowButtons,
+    enabled: () => this.isListOnScreen(),
+    // Desktop: the list scrolls on its own and nothing else may move.
+    // Phones: the page scrolls to the row as usual.
+    preventScroll: () => isDesktop(),
+    reveal: (row, index) => {
+      if (isDesktop()) this.revealRow(index, row);
+    },
+  });
+  protected readonly selected = this.nav.active;
 
   protected readonly detail = computed(() => {
     const item = ROWS[this.selected()];
@@ -55,31 +68,6 @@ export class Arsenal {
       })),
     };
   });
-
-  private readonly list = viewChild.required<ElementRef<HTMLElement>>('arsenalList');
-  private readonly rowButtons = viewChildren<ElementRef<HTMLElement>>('rowButton');
-
-  protected selectRow(index: number): void {
-    this.selected.set(index);
-  }
-
-  protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-    if (isForeignShortcut(event) || !this.isListOnScreen()) return;
-
-    event.preventDefault();
-    const step = event.key === 'ArrowDown' ? 1 : -1;
-    const next = (this.selected() + step + ROWS.length) % ROWS.length;
-    this.selected.set(next);
-
-    const row = this.rowButtons()[next]?.nativeElement;
-    if (!row) return;
-    // Desktop: the list scrolls on its own; nothing else may move. Phones:
-    // the page scrolls to the row as usual.
-    const desktop = matchMedia('(min-width: 1024px)').matches;
-    row.focus({ preventScroll: desktop });
-    if (desktop) this.revealRow(next, row);
-  }
 
   /** Scrolls the list just enough to show the row (and its tier heading). */
   private revealRow(index: number, row: HTMLElement): void {

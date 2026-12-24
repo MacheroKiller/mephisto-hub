@@ -10,10 +10,11 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { isForeignShortcut, isInteractive } from '../../../core/keyboard';
 import { ScreenService } from '../../../core/screen.service';
 import { MENU_SCREENS, SCREENS } from '../../../core/screens';
 import { CutoutWord } from '../../../shared/cutout-word/cutout-word';
+import { SelectionNav } from '../../../shared/selection-nav/selection-nav';
+
 /** Menu options, in order. */
 const ITEMS = MENU_SCREENS.map((id) => ({
   label: SCREENS[id].label,
@@ -26,7 +27,7 @@ const ITEMS = MENU_SCREENS.map((id) => ({
   styleUrl: './hero-menu.scss',
   imports: [RouterLink, CutoutWord],
   host: {
-    '(document:keydown)': 'onDocumentKeydown($event)',
+    '(document:keydown)': 'nav.onKeydown($event)',
   },
 })
 export class HeroMenu {
@@ -35,11 +36,20 @@ export class HeroMenu {
   private readonly screens = inject(ScreenService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Coming back from a screen, the visited option stays selected.
-  protected readonly active = signal(this.screens.lastMenuIndex());
-
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
+
+  // ↑ ↓ (and Home/End) change the option and Enter opens it, without tabbing
+  // to the menu first. Coming back from a screen, the visited option stays
+  // selected.
+  protected readonly nav = new SelectionNav({
+    items: this.links,
+    initial: this.screens.lastMenuIndex(),
+    enabled: () => this.isOnScreen(),
+    homeAndEnd: true,
+  });
+  protected readonly active = this.nav.active;
+
   private readonly band = viewChild<ElementRef<HTMLElement>>('band');
 
   // Bumped whenever the menu size changes (fonts loading, resize) so the
@@ -86,43 +96,6 @@ export class HeroMenu {
         }
       },
     });
-  }
-
-  protected select(index: number): void {
-    this.active.set(index);
-  }
-
-  // Game-style controls: ↑/↓ (and Home/End) change the active option and
-  // Enter opens it, without tabbing to the menu first.
-  protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (!this.isOnScreen() || isForeignShortcut(event)) return;
-
-    const count = this.links().length;
-    if (!count) return;
-
-    if (event.key === 'Enter') {
-      // Enter on another button or link (or on the menu link itself) keeps
-      // its native behaviour; otherwise it opens the active option.
-      if (isInteractive(event.target)) return;
-      event.preventDefault();
-      this.links()[this.active()].nativeElement.click();
-      return;
-    }
-
-    const moves: Record<string, number> = {
-      ArrowDown: (this.active() + 1) % count,
-      ArrowUp: (this.active() - 1 + count) % count,
-      Home: 0,
-      End: count - 1,
-    };
-    const next = moves[event.key];
-    if (next === undefined) return;
-
-    // Arrows move the selection wherever focus is (plates, theme button...),
-    // except in text fields.
-    event.preventDefault();
-    this.active.set(next);
-    this.links()[next].nativeElement.focus({ preventScroll: true });
   }
 
   // The menu only takes the keyboard while at least half of it is on screen;

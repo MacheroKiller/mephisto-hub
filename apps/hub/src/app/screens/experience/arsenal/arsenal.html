@@ -16,8 +16,8 @@
               [attr.aria-expanded]="active"
               aria-controls="arsenal-detail arsenal-detail-inline"
               [attr.tabindex]="active ? 0 : -1"
-              (click)="selectRow(row.index)"
-              (focus)="selectRow(row.index)"
+              (click)="nav.select(row.index)"
+              (focus)="nav.select(row.index)"
             >
               <span class="arsenal__cursor" aria-hidden="true"></span>
               {{ row.item.name }}

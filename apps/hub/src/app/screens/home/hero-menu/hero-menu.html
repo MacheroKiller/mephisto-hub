@@ -13,8 +13,8 @@
             class="hero-menu__link"
             [routerLink]="item.path"
             [attr.data-resume-focus]="i === active() ? '' : null"
-            (mouseenter)="select(i)"
-            (focus)="select(i)"
+            (mouseenter)="nav.select(i)"
+            (focus)="nav.select(i)"
           >
             <app-cutout-word
               class="hero-menu__word"
