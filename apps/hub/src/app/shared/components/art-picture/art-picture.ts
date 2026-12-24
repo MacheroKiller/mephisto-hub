@@ -9,10 +9,10 @@ import { artSrc, artSrcset } from '../../../art/art-srcset.util';
  */
 @Component({
   selector: 'app-art-picture',
-  templateUrl: './art-picture.component.html',
-  styleUrl: './art-picture.component.scss',
+  templateUrl: './art-picture.html',
+  styleUrl: './art-picture.scss',
 })
-export class ArtPictureComponent {
+export class ArtPicture {
   readonly image = input.required<GeneratedImage>();
   readonly sizes = input.required<string>();
   /** The screen's main image (LCP): fetched with high priority. */

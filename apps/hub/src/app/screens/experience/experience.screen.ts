@@ -6,15 +6,15 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { CharacterArtComponent } from '../../art/components/character-art/character-art.component';
+import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
 import { HudLegendService } from '../../core/services/hud-legend.service';
 import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
 import { SCREENS } from '../../core/config/screens.config';
-import { ScreenHeaderComponent } from '../../shared/components/screen-header/screen-header.component';
-import { ScrollHintComponent } from '../../shared/components/scroll-hint/scroll-hint.component';
-import { ArsenalComponent } from './components/arsenal/arsenal.component';
-import { MissionsComponent } from './components/missions/missions.component';
+import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
+import { ScrollHint } from '../../shared/components/scroll-hint/scroll-hint';
+import { Arsenal } from './components/arsenal/arsenal';
+import { Missions } from './components/missions/missions';
 
 type TabId = 'missions' | 'arsenal';
 
@@ -31,11 +31,11 @@ const TABS: readonly { id: TabId; label: string }[] = [
 @Component({
   selector: 'app-experience-screen',
   imports: [
-    CharacterArtComponent,
-    ScreenHeaderComponent,
-    MissionsComponent,
-    ArsenalComponent,
-    ScrollHintComponent,
+    CharacterArt,
+    ScreenHeader,
+    Missions,
+    Arsenal,
+    ScrollHint,
   ],
   templateUrl: './experience.screen.html',
   styleUrl: './experience.screen.scss',
@@ -49,7 +49,7 @@ export class ExperienceScreen {
   protected readonly tab = signal<TabId>('missions');
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLElement>>('tabButton');
-  private readonly scrollHint = viewChild.required(ScrollHintComponent);
+  private readonly scrollHint = viewChild.required(ScrollHint);
 
   constructor() {
     this.legend.show(() => {

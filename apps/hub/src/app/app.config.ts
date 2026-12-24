@@ -8,7 +8,9 @@ import {
   withEnabledBlockingInitialNavigation,
   withPreloading,
 } from '@angular/router';
+import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { appRoutes } from './app.routes';
+import { HUB_ICONS } from './core/constants/icons.constant';
 import { IdlePreloadingStrategy } from './core/strategies/idle-preloading.strategy';
 import { provideHttpClient } from '@angular/common/http';
 import { HubTitleStrategy } from './core/strategies/hub-title.strategy';
@@ -26,5 +28,6 @@ export const appConfig: ApplicationConfig = {
     ),
     { provide: TitleStrategy, useClass: HubTitleStrategy },
     provideHttpClient(),
+    provideIcons(HUB_ICONS),
   ],
 };

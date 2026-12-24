@@ -15,20 +15,20 @@ import { CurrentScreenService } from './core/services/current-screen.service';
 import { ScreenTransitionService } from './core/services/screen-transition.service';
 import { ProjectsService } from './core/services/projects.service';
 import { ThemeService } from './core/services/theme.service';
-import { BackgroundLayerComponent } from './shell/components/background-layer/background-layer.component';
-import { HudComponent } from './shell/components/hud/hud.component';
-import { TopPlatesComponent } from './shell/components/top-plates/top-plates.component';
+import { BackgroundLayer } from './shell/components/background-layer/background-layer';
+import { Hud } from './shell/components/hud/hud';
+import { TopPlates } from './shell/components/top-plates/top-plates';
 
 @Component({
-  imports: [RouterOutlet, BackgroundLayerComponent, TopPlatesComponent, HudComponent],
+  imports: [RouterOutlet, BackgroundLayer, TopPlates, Hud],
   selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
   host: {
     '(document:keydown.escape)': 'onEscape($event)',
   },
 })
-export class AppComponent {
+export class App {
   private readonly router = inject(Router);
   protected readonly transition = inject(ScreenTransitionService);
   private readonly screens = inject(CurrentScreenService);

@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { Icon } from '@mephisto-hub/design-system-ui';
 import { HudLegendService } from '../../../core/services/hud-legend.service';
 import { CurrentScreenService } from '../../../core/services/current-screen.service';
 import { ThemeService } from '../../../core/services/theme.service';
@@ -15,11 +15,11 @@ const BOGOTA_TIME = new Intl.DateTimeFormat('en-GB', {
 /** Bottom bar: the current screen's key legend, theme and Colombia's local time. */
 @Component({
   selector: 'app-hud',
-  imports: [RouterLink, IconComponent],
-  templateUrl: './hud.component.html',
-  styleUrl: './hud.component.scss',
+  imports: [RouterLink, Icon],
+  templateUrl: './hud.html',
+  styleUrl: './hud.scss',
 })
-export class HudComponent {
+export class Hud {
   protected readonly theme = inject(ThemeService);
   protected readonly legend = inject(HudLegendService);
   private readonly screens = inject(CurrentScreenService);

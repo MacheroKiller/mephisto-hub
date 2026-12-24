@@ -20,10 +20,10 @@ import { onScrollEnd } from '../../core/utils/on-scroll-end.util';
 import { prefersReducedMotion } from '../../core/utils/prefers-reduced-motion.util';
 import { ProjectsService } from '../../core/services/projects.service';
 import { SCREENS } from '../../core/config/screens.config';
-import { IconComponent } from '../../shared/components/icon/icon.component';
-import { ScreenHeaderComponent } from '../../shared/components/screen-header/screen-header.component';
-import { ScrollHintComponent } from '../../shared/components/scroll-hint/scroll-hint.component';
-import { ProjectCardComponent } from './components/project-card/project-card.component';
+import { Icon } from '@mephisto-hub/design-system-ui';
+import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
+import { ScrollHint } from '../../shared/components/scroll-hint/scroll-hint';
+import { ProjectCard } from './components/project-card/project-card';
 import { ProjectCardData } from './project-card.model';
 import { SKELETON_CARD } from './skeleton-card.constant';
 import { toProjectCard } from './to-project-card.util';
@@ -52,7 +52,7 @@ function centredLeft(track: HTMLElement, slide: HTMLElement): number {
  */
 @Component({
   selector: 'app-registry-screen',
-  imports: [ScreenHeaderComponent, ProjectCardComponent, IconComponent, ScrollHintComponent],
+  imports: [ScreenHeader, ProjectCard, Icon, ScrollHint],
   templateUrl: './registry.screen.html',
   styleUrl: './registry.screen.scss',
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
@@ -101,8 +101,8 @@ export class RegistryScreen {
   });
 
   private readonly track = viewChild<ElementRef<HTMLElement>>('track');
-  private readonly slides = viewChildren<ProjectCardComponent, ElementRef<HTMLElement>>(
-    ProjectCardComponent,
+  private readonly slides = viewChildren<ProjectCard, ElementRef<HTMLElement>>(
+    ProjectCard,
     { read: ElementRef },
   );
   private readonly stateBox = viewChild<ElementRef<HTMLElement>>('stateBox');

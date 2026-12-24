@@ -12,7 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { CurrentScreenService } from '../../../../core/services/current-screen.service';
 import { MENU_SCREENS, SCREENS } from '../../../../core/config/screens.config';
-import { CutoutWordComponent } from '../../../../shared/components/cutout-word/cutout-word.component';
+import { CutoutWord } from '../../../../shared/components/cutout-word/cutout-word';
 import { SelectionNav } from '../../../../shared/utils/selection-nav.util';
 
 /** Menu options, in order. */
@@ -23,14 +23,14 @@ const ITEMS = MENU_SCREENS.map((id) => ({
 
 @Component({
   selector: 'app-hero-menu',
-  templateUrl: './hero-menu.component.html',
-  styleUrl: './hero-menu.component.scss',
-  imports: [RouterLink, CutoutWordComponent],
+  templateUrl: './hero-menu.html',
+  styleUrl: './hero-menu.scss',
+  imports: [RouterLink, CutoutWord],
   host: {
     '(document:keydown)': 'nav.onKeydown($event)',
   },
 })
-export class HeroMenuComponent {
+export class HeroMenu {
   private readonly screens = inject(CurrentScreenService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

@@ -12,10 +12,10 @@ import { CurrentScreenService } from '../../../core/services/current-screen.serv
     </a>
     <span class="top-plates__role">SOFTWARE DEVELOPER · BUCARAMANGA</span>
   `,
-  styleUrl: './top-plates.component.scss',
+  styleUrl: './top-plates.scss',
   host: { class: 'top-plates', '[class.top-plates--home]': 'isHome()' },
 })
-export class TopPlatesComponent {
+export class TopPlates {
   private readonly screens = inject(CurrentScreenService);
   protected readonly isHome = this.screens.isHome;
 }
