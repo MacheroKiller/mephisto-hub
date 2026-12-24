@@ -21,6 +21,27 @@ export interface ProjectCardData {
   capture: GeneratedImage | null;
 }
 
+/**
+ * Stand-in for the loading skeleton: never shown as text (the card is inert
+ * and its text transparent), it only gives the placeholder the size and
+ * layout of a typical card at each viewport.
+ */
+export const SKELETON_CARD: ProjectCardData = {
+  id: 'skeleton',
+  name: 'Loading',
+  initials: '',
+  tagline: 'Loading the project details for this card, one moment please.',
+  status: 'loading',
+  categories: ['loading', 'loading'],
+  stack: ['Loading', 'Loading', 'Loading', 'Loading', 'Loading', 'Loading', 'Loading'],
+  links: [
+    { label: 'Loading', url: '#' },
+    { label: 'Loading', url: '#' },
+    { label: 'Loading more', url: '#' },
+  ],
+  capture: null,
+};
+
 const text = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value.trim() : null;
 

@@ -1,8 +1,9 @@
 // Registry: full width, no character. The track scrolls horizontally with
-// snap points; when every card fits it just centres them.
+// snap points and runs to the screen edges; when every card fits it just
+// centres them on the screen.
 
 .registry {
-  --card-w: clamp(280px, 27vw, 380px);
+  --card-w: clamp(280px, 27vw, 520px);
 
   @media (max-width: 720px) {
     --card-w: min(82vw, 360px);
@@ -10,7 +11,7 @@
 
   // Desktop up to 960px tall uses horizontal cards (see ProjectCard).
   @media (min-width: 1024px) and (max-height: 960px) {
-    --card-w: clamp(420px, min(42vw, (var(--hub-max-width) - 40px) / 2), 600px);
+    --card-w: clamp(420px, 42vw, 640px);
 
     padding-bottom: 16px;
 
@@ -76,7 +77,10 @@
     gap: 24px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    padding: 8px calc((100% - var(--card-w)) / 2) 20px;
+    // Out to the screen edges (the column has the gutter as padding); the
+    // side padding lets the first and last cards reach the centre.
+    margin-inline: calc(var(--hub-gutter) * -1);
+    padding: 8px calc((100% + var(--hub-gutter) * 2 - var(--card-w)) / 2) 20px;
     scroll-snap-type: x mandatory;
     scrollbar-color: var(--hub-paper) transparent;
     scrollbar-width: thin;
@@ -84,7 +88,7 @@
     &--fits {
       // "safe": if the loading placeholders overflow, start at the left.
       justify-content: safe center;
-      padding-inline: 4px 12px;
+      padding-inline: var(--hub-gutter);
     }
 
     &:focus {
@@ -98,43 +102,11 @@
     scroll-snap-align: center;
   }
 
-  // Loading placeholders: same size as a card, so nothing jumps.
-  &__skeleton {
-    display: grid;
-    align-content: start;
-    gap: 12px;
-    padding-bottom: 20px;
-    background-color: var(--hub-panel);
-    border: 3px solid var(--hub-panel-line);
-  }
-
-  &__skeleton-capture,
-  &__skeleton-line {
-    display: block;
-    background-color: color-mix(in srgb, var(--hub-on-panel) 14%, var(--hub-panel));
-    animation: registry-pulse 1.2s ease-in-out infinite alternate;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-  }
-
-  &__skeleton-capture {
-    height: clamp(88px, 19vh, 210px);
-  }
-
-  &__skeleton-line {
-    width: 70%;
-    height: 12px;
-    margin-inline: 18px;
-
-    &--title {
-      width: 50%;
-      height: 26px;
-    }
-
-    &--short {
-      width: 35%;
+  // Loading placeholders (ProjectCard in skeleton mode): on phones one is
+  // enough, a second would only peek in from the edge.
+  &__skeleton + &__skeleton {
+    @media (max-width: 720px) {
+      display: none;
     }
   }
 
@@ -187,11 +159,5 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-}
-
-@keyframes registry-pulse {
-  to {
-    opacity: 0.45;
   }
 }

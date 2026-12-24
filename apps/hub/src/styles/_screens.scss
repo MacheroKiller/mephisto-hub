@@ -38,8 +38,10 @@
     padding-top: 12px;
   }
 
+  // Full width (Registry): the rule, the back plate and the content end at
+  // the same right margin as the role plate.
   &--wide {
-    --content-w: calc(var(--hub-max-width) + var(--hub-gutter) * 2);
+    --content-w: 100%;
   }
 
   @media (max-width: 1023px) {

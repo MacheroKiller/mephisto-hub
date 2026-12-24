@@ -1,0 +1,43 @@
+// Loading placeholder: the real card's layout, its text drawn as blocks.
+:host(.project-card--skeleton) {
+  --skeleton-block: color-mix(in srgb, var(--hub-on-panel) 14%, var(--hub-panel));
+
+  .project-card__capture {
+    background: var(--skeleton-block);
+  }
+
+  .project-card__category,
+  .project-card__name,
+  .project-card__tagline,
+  .project-card__tech,
+  .project-card__status,
+  .project-card__link {
+    color: transparent;
+    background-color: var(--skeleton-block);
+    border-color: transparent;
+    box-shadow: none;
+    animation: project-card-pulse 1.2s ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  // Inline text: one block per line, not one per word.
+  .project-card__name,
+  .project-card__tagline {
+    width: fit-content;
+    box-decoration-break: clone;
+  }
+
+  .project-card__status::before,
+  .project-card__link-icon {
+    visibility: hidden;
+  }
+}
+
+@keyframes project-card-pulse {
+  to {
+    opacity: 0.45;
+  }
+}

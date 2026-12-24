@@ -22,7 +22,11 @@ import { Icon } from '../../shared/icon/icon';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
 import { ProjectCard } from './project-card/project-card';
-import { ProjectCardData, toProjectCard } from './project-card/project-card.model';
+import {
+  ProjectCardData,
+  SKELETON_CARD,
+  toProjectCard,
+} from './project-card/project-card.model';
 
 /** scrollLeft that puts `slide` in the middle of `track`. */
 function centredLeft(track: HTMLElement, slide: HTMLElement): number {
@@ -61,6 +65,7 @@ export class RegistryScreen {
 
   protected readonly screen = SCREENS.registry;
   protected readonly status = this.projects.status;
+  protected readonly skeletonCard = SKELETON_CARD;
 
   protected readonly cards = computed(() =>
     (this.projects.projects() ?? [])
@@ -134,7 +139,9 @@ export class RegistryScreen {
         const first = slides[0];
         const last = slides[slides.length - 1];
         const used = last.offsetLeft + last.offsetWidth - first.offsetLeft;
-        return used <= track.clientWidth - 16;
+        // The track runs edge to edge; cards "fit" inside the side margins.
+        const gutter = parseFloat(getComputedStyle(track).getPropertyValue('--hub-gutter')) || 0;
+        return used <= track.clientWidth - gutter * 2;
       },
       write: (fits) => {
         const value = fits();

@@ -6,14 +6,13 @@
   @switch (status()) {
     @case ('loading') {
       <div #stateBox class="registry__track registry__track--fits" tabindex="-1" aria-busy="true">
-        @for (placeholder of [1, 2, 3]; track placeholder) {
-          <div class="registry__slide registry__skeleton" aria-hidden="true">
-            <span class="registry__skeleton-capture"></span>
-            <span class="registry__skeleton-line"></span>
-            <span class="registry__skeleton-line registry__skeleton-line--title"></span>
-            <span class="registry__skeleton-line"></span>
-            <span class="registry__skeleton-line registry__skeleton-line--short"></span>
-          </div>
+        @for (placeholder of [1, 2]; track placeholder) {
+          <app-project-card
+            class="registry__slide registry__skeleton"
+            [card]="skeletonCard"
+            [headingId]="'skeleton-' + placeholder"
+            [skeleton]="true"
+          />
         }
       </div>
     }

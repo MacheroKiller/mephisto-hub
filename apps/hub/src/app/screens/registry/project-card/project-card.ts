@@ -15,18 +15,24 @@ const CAPTURE_SIZES = '(min-width: 1024px) 380px, 82vw';
   selector: 'app-project-card',
   imports: [Icon],
   templateUrl: './project-card.html',
-  styleUrl: './project-card.scss',
+  // The loading skeleton's rules live apart: same card, separate concern.
+  styleUrls: ['./project-card.scss', './project-card-skeleton.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'project-card',
     '[class.project-card--active]': 'active()',
     '[class.project-card--dimmed]': 'dimmed()',
+    '[class.project-card--skeleton]': 'skeleton()',
+    '[attr.inert]': 'skeleton() ? "" : null',
+    '[attr.aria-hidden]': 'skeleton() ? "true" : null',
   },
 })
 export class ProjectCard {
   readonly card = input.required<ProjectCardData>();
   readonly active = input(false);
   readonly dimmed = input(false);
+  /** Loading placeholder: same layout, text drawn as grey blocks. */
+  readonly skeleton = input(false);
   /** Heading id, so the slide can be labelled by it. */
   readonly headingId = input.required<string>();
 
