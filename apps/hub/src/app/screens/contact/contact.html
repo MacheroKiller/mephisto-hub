@@ -1,9 +1,59 @@
 <app-character-art class="screen-enter-end" character="contact" />
 
-<section #area class="screen-enter screen" aria-labelledby="screen-title">
+<section #area class="screen-enter screen contact" aria-labelledby="screen-title">
   <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="4" />
-  <div class="screen__panel">
-    <app-contact />
+
+  <div class="panel contact__panel">
+    <span class="contact__lead">
+      Open to conversations about roles, collaborations, or the systems behind this hub.
+    </span>
+
+    <ul class="contact__channels" aria-label="Channels">
+      @for (channel of channels; track channel.id; let i = $index) {
+        @let active = i === nav.active();
+        <li class="contact__channel" [class.contact__channel--active]="active">
+          <a
+            #channelLink
+            class="contact__row"
+            [href]="channel.href"
+            [attr.target]="channel.external ? '_blank' : null"
+            [attr.rel]="channel.external ? 'noopener' : null"
+            (mouseenter)="nav.select(i)"
+            (focus)="nav.select(i)"
+          >
+            <span class="contact__cursor" aria-hidden="true"></span>
+            <app-icon class="contact__icon" [name]="channel.icon" />
+            <span class="contact__name">{{ channel.name }}</span>
+            <span #value class="contact__value">{{ channel.value }}</span>
+            <span class="contact__action">
+              {{ channel.action }}
+              <app-icon class="contact__action-icon" [name]="channel.external ? 'open-in-new' : 'arrow-forward'" />
+            </span>
+            @if (channel.external) {
+              <span class="visually-hidden">(opens in a new tab)</span>
+            }
+          </a>
+
+          @if (channel.id === 'email') {
+            <button type="button" class="cut-button contact__copy" (click)="copyEmail(value)">
+              <app-icon class="contact__copy-icon" [name]="copied() ? 'check' : 'content-copy'" />
+              @if (copied()) {
+                Copied
+              } @else {
+                Copy<span class="visually-hidden"> email address</span>
+              }
+            </button>
+          }
+        </li>
+      }
+    </ul>
+
+    <span class="visually-hidden" role="status">{{ announcement() }}</span>
+
+    <footer class="contact__footer">
+      <span>© {{ year }} Amin Esteban Barbosa Vargas</span>
+      <span>Built with Angular · Nx · Bun</span>
+    </footer>
   </div>
 </section>
 
