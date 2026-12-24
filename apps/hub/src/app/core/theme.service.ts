@@ -54,12 +54,20 @@ export class ThemeService {
   private apply(preference: ThemePreference): void {
     this.isDark.set(preference === 'dark');
     this.applyToDocument(preference);
-    localStorage.setItem(THEME_STORAGE_KEY, preference);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, preference);
+    } catch {
+      // Storage blocked or full: the theme applies for this visit only.
+    }
   }
 
+  /** Saved preference; dark when there is none or storage is unavailable. */
   private readInitialPreference(): ThemePreference {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    return stored === 'light' ? 'light' : 'dark';
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
   }
 
   private applyToDocument(preference: ThemePreference): void {
