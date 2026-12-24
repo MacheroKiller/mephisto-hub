@@ -1,18 +1,6 @@
-import {
-  Component,
-  signal,
-  computed,
-  inject,
-  OnInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
-import {
-  CdkDropList,
-  CdkDrag,
-  CdkDragDrop,
-  moveItemInArray,
-  transferArrayItem,
-} from '@angular/cdk/drag-drop';
+import { Component, computed, inject } from '@angular/core';
+import { CdkDropList, CdkDrag, CdkDragDrop } from '@angular/cdk/drag-drop';
+import { MatButtonModule } from '@angular/material/button';
 import { Story, StoryStatus } from './model/story.model';
 import { StoryService } from './service/story.service';
 
@@ -29,29 +17,27 @@ const COLUMNS: ColumnDef[] = [
 
 @Component({
   selector: 'app-board',
-  standalone: true,
-  imports: [CdkDropList, CdkDrag],
+  imports: [CdkDropList, CdkDrag, MatButtonModule],
   templateUrl: './board.html',
   styleUrl: './board.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Board implements OnInit {
+export class Board {
   private readonly storyService = inject(StoryService);
 
-  protected readonly columns = COLUMNS;
-  protected readonly stories = signal<Story[]>([]);
-
-  // Un projectId fijo por ahora — lo resolvemos con selector de proyecto en una fase futura
+  // Fixed for now: the redesign replaces it with the user's project.
   private readonly projectId = 1;
 
-  ngOnInit(): void {
-    this.storyService.listByProject(this.projectId).subscribe((stories) => {
-      this.stories.set(stories);
-    });
-  }
+  protected readonly columns = COLUMNS;
+  protected readonly storiesResource = this.storyService.storiesOf(
+    this.projectId,
+  );
 
   protected storiesByStatus(status: StoryStatus) {
-    return computed(() => this.stories().filter((s) => s.status === status));
+    return computed(() =>
+      this.storiesResource.hasValue()
+        ? this.storiesResource.value().filter((s) => s.status === status)
+        : [],
+    );
   }
 
   protected connectedLists(): string[] {
@@ -66,24 +52,26 @@ export class Board implements OnInit {
     const story = event.item.data as Story;
 
     if (event.previousContainer === event.container) {
-      // Reordenar dentro de la misma columna — solo afecta el orden visual local
+      // Reordering inside a column is not saved yet.
       return;
     }
 
-    // Actualización optimista: cambia el estado local antes de confirmar con el backend
-    this.stories.update((stories) =>
-      stories.map((s) => (s.id === story.id ? { ...s, status: newStatus } : s)),
-    );
+    // Optimistic update: change it here before the backend confirms.
+    this.setStatus(story.id, newStatus);
 
     this.storyService.updateStatus(story.id, newStatus).subscribe({
       error: () => {
-        // Si falla, revertimos el cambio optimista
-        this.stories.update((stories) =>
-          stories.map((s) =>
-            s.id === story.id ? { ...s, status: story.status } : s,
-          ),
-        );
+        this.setStatus(story.id, story.status);
       },
     });
+  }
+
+  private setStatus(storyId: number, status: StoryStatus): void {
+    // The session may have ended, or the list failed, while the request ran.
+    if (!this.storiesResource.hasValue()) return;
+
+    this.storiesResource.update((stories) =>
+      stories?.map((s) => (s.id === storyId ? { ...s, status } : s)),
+    );
   }
 }

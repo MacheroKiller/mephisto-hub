@@ -1,16 +1,12 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import {
-  form,
-  FormField,
-  required,
-  submit,
-  validate,
-} from '@angular/forms/signals';
+import { ActivatedRoute, Router } from '@angular/router';
+import { form, FormField, required, submit } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { firstValueFrom } from 'rxjs';
+import { safeReturnUrl } from '../../core/auth/safe-return-url.util';
 import { AuthService } from '../../core/auth/service/auth.service';
 
 interface Credentials {
@@ -20,7 +16,6 @@ interface Credentials {
 
 @Component({
   selector: 'app-login',
-  standalone: true,
   imports: [MatButtonModule, MatFormFieldModule, MatInputModule, FormField],
   templateUrl: './login.html',
   styleUrl: './login.scss',
@@ -28,7 +23,9 @@ interface Credentials {
 export class Login {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
+  protected readonly sessionExpired = this.authService.sessionExpired;
   protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly credentials = signal<Credentials>({
@@ -49,10 +46,16 @@ export class Login {
       try {
         const { username, password } = this.credentials();
         await firstValueFrom(this.authService.login(username, password));
-        this.router.navigate(['/']);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        await this.router.navigateByUrl(safeReturnUrl(returnUrl));
         return undefined;
-      } catch {
-        this.errorMessage.set('Usuario o contraseña incorrectos');
+      } catch (error) {
+        this.errorMessage.set(
+          error instanceof HttpErrorResponse &&
+            error.status === HttpStatusCode.Unauthorized
+            ? 'Incorrect username or password'
+            : 'Could not log in. Try again.',
+        );
         return undefined;
       }
     });

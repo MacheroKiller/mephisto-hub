@@ -1,3 +1,15 @@
+@if (storiesResource.error()) {
+<div class="board-status" role="alert">
+  <span class="board-status__message">Could not load the board.</span>
+  <button mat-stroked-button type="button" (click)="storiesResource.reload()">
+    Retry
+  </button>
+</div>
+} @else if (!storiesResource.hasValue()) {
+<div class="board-status" role="status">
+  <span class="board-status__message">Loading the board…</span>
+</div>
+} @else {
 <section class="board">
   @for (column of columns; track column.status) {
   <div class="board__column">
@@ -41,3 +53,4 @@
   </div>
   }
 </section>
+}
