@@ -5,7 +5,7 @@
       <span class="hero-menu__cursor"></span>
     </span>
 
-    <ul class="hero-menu__list">
+    <ul class="hero-menu__list ds-column ds-gap-1-5">
       @for (item of items; track item.path; let i = $index) {
         <li class="hero-menu__item" [class.hero-menu__item--active]="i === active()">
           <a
