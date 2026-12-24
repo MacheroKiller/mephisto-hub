@@ -9,11 +9,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, skip } from 'rxjs';
+import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 import { preloadOtherCharacters } from './art/art-preload';
 import { isForeignShortcut } from './core/keyboard';
 import { ScreenService } from './core/screen.service';
 import { ScreenTransitionService } from './core/screen-transition.service';
+import { ProjectsService } from './core/projects.service';
 import { ThemeService } from './core/theme.service';
 import { BackgroundLayer } from './shell/background-layer/background-layer';
 import { Hud } from './shell/hud/hud';
@@ -40,14 +41,21 @@ export class App {
     // Applies the saved theme before the first render.
     inject(ThemeService);
 
+    // A visit that starts on Registry asks for the projects now, while that
+    // screen's code is still loading.
+    if (/^\/registry(\/|$)/.test(location.pathname)) inject(ProjectsService);
+
     // After the first screen, the rest of the art downloads at idle.
     afterNextRender(() => preloadOtherCharacters(this.screens.current()));
 
     // On a screen change (not on initial load), the content scrolls back to
-    // the top and focus moves to the new screen's h1.
+    // the top and focus moves to the new screen's h1. Query-only changes
+    // (Registry's ?project=) keep the screen, its scroll and its focus.
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
+        map((event) => event.urlAfterRedirects.split(/[?#]/)[0]),
+        distinctUntilChanged(),
         skip(1),
         takeUntilDestroyed(),
       )
