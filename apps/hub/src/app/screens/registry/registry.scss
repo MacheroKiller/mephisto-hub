@@ -17,6 +17,10 @@
 
     .registry__track {
       padding-bottom: 12px;
+
+      @media (max-height: 700px) {
+        padding-bottom: 6px;
+      }
     }
 
     .registry__carousel {
