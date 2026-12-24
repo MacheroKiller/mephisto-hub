@@ -1,0 +1,26 @@
+<section class="created-token" aria-labelledby="created-token-title">
+  <h2
+    class="created-token__title"
+    id="created-token-title"
+    tabindex="-1"
+    #title
+  >
+    Copy “{{ created().details.name }}” now
+  </h2>
+  <span class="created-token__text"
+    >For your safety, TeamFlow does not keep it: once you leave, nobody can see
+    it again.</span
+  >
+  <app-copy-box label="Your token" [text]="created().token" />
+  <app-copy-box
+    label="Try it: the stories assigned to you"
+    [text]="example()"
+  />
+  <button
+    class="created-token__done tf-button"
+    type="button"
+    (click)="done.emit()"
+  >
+    I have copied it
+  </button>
+</section>

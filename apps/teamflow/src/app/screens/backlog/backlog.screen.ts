@@ -6,7 +6,7 @@ import {
   Injector,
   signal,
 } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { Story } from '../../core/models/story.model';
 import { StoryListService } from '../../core/services/story-list.service';
 import { focusFirst } from '../../core/utils/focus-first.util';
@@ -25,6 +25,7 @@ import { BacklogService } from './services/backlog.service';
     CreateStoryModal,
     ListNotice,
     ListProblem,
+    RouterLink,
     RouterOutlet,
     ScreenHeader,
     Toast,

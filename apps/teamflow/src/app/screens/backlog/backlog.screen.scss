@@ -29,6 +29,13 @@
     }
   }
 
+  // Its margin gives back the space that makes it easy to touch.
+  &__archived {
+    margin: calc(-1 * var(--ds-space-3)) 0;
+    padding: var(--ds-space-3) var(--ds-space-2);
+    color: var(--tf-accent);
+  }
+
   &__list {
     @include list-reset;
 

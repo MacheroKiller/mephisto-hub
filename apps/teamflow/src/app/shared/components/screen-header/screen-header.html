@@ -1,5 +1,5 @@
-<header class="screen-header">
-  <div class="screen-header__heading">
+<header class="tf-screen-header">
+  <div class="tf-screen-header__heading">
     <div class="screen-header__project tf-label">
       @if (project(); as project) {
       <span class="screen-header__project-name">{{ project.name }}</span>
@@ -20,27 +20,27 @@
       </select>
       }
     </div>
-    <h1 class="screen-header__title" id="screen-title" tabindex="-1">
+    <h1 class="tf-screen-header__title" id="screen-title" tabindex="-1">
       @if (heading(); as heading) { {{ heading }} } @else {
       <span class="ds-visually-hidden">Loading…</span>
       <span class="screen-header__bar tf-skeleton"></span>
       }
     </h1>
     <!-- Its line stays without a note, so the list never changes place. -->
-    <span class="screen-header__note tf-label"
+    <span class="tf-screen-header__note tf-label"
       >@if (list.state() === 'loading') {
       <span class="screen-header__bar tf-skeleton"></span>
-      } @else { {{ note() }} }&nbsp;</span
+      } @else { {{ note() }}&nbsp;<ng-content /> }&nbsp;</span
     >
   </div>
   <button
-    class="screen-header__new tf-button tf-button--primary"
+    class="tf-screen-header__action tf-button tf-button--primary"
     type="button"
     aria-label="New story"
     [disabled]="!list.data()"
     (click)="create.emit()"
   >
     <app-icon name="add" [size]="20" />
-    <span class="screen-header__new-text">New story</span>
+    <span class="tf-screen-header__action-text">New story</span>
   </button>
 </header>

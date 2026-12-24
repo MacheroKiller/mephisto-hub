@@ -14,6 +14,16 @@ interface Credentials {
   password: string;
 }
 
+function describe(error: unknown): string {
+  const status = error instanceof HttpErrorResponse && error.status;
+  if (status === HttpStatusCode.Unauthorized) {
+    return 'Incorrect username or password';
+  }
+  return status === HttpStatusCode.TooManyRequests
+    ? 'Too many failed attempts. Wait a minute and try again.'
+    : 'Could not log in. Try again.';
+}
+
 @Component({
   selector: 'app-login',
   imports: [FormField, Icon, ThemeToggle],
@@ -59,12 +69,7 @@ export class LoginScreen {
           const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
           await this.router.navigateByUrl(safeReturnUrl(returnUrl));
         } catch (error) {
-          this.errorMessage.set(
-            error instanceof HttpErrorResponse &&
-              error.status === HttpStatusCode.Unauthorized
-              ? 'Incorrect username or password'
-              : 'Could not log in. Try again.',
-          );
+          this.errorMessage.set(describe(error));
         }
         return undefined;
       },

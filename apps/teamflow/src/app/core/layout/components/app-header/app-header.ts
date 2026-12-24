@@ -33,9 +33,13 @@ export class AppHeader {
 
   protected readonly links = LINKS;
 
-  /** A story opened over a list keeps the link of that list active. */
+  /**
+   * A story opened over a list keeps the link of that list active. Null in a
+   * screen that is not in the navigation.
+   */
   protected readonly activePath = computed(() => {
     const url = this.router.lastSuccessfulNavigation()?.finalUrl?.toString();
+    if (url?.startsWith('/tokens')) return null;
     return url?.startsWith('/backlog') ? '/backlog' : '/';
   });
 
@@ -43,4 +47,8 @@ export class AppHeader {
   protected readonly me = computed(() =>
     this.userService.me.hasValue() ? this.userService.me.value() : undefined,
   );
+
+  protected openTokens(): void {
+    this.router.navigateByUrl('/tokens');
+  }
 }

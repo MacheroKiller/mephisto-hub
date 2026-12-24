@@ -1,13 +1,13 @@
 import { Component, inject, input } from '@angular/core';
-import { Icon } from '@mephisto-hub/design-system-ui';
 import { StoryListService } from '../../../core/services/story-list.service';
+import { Problem } from '../problem/problem';
 
 /** Why a list of stories cannot be shown. */
 @Component({
   selector: 'app-list-problem',
-  imports: [Icon],
+  imports: [Problem],
   templateUrl: './list-problem.html',
-  styleUrl: './list-problem.scss',
+  host: { class: 'list-problem' },
 })
 export class ListProblem {
   protected readonly list = inject(StoryListService);

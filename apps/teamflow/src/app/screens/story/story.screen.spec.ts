@@ -20,6 +20,7 @@ import {
   StoryDetail,
 } from '../../core/models/project-stories.model';
 import { StoryListService } from '../../core/services/story-list.service';
+import { testPage } from '../../core/utils/testing-page.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
 import { BacklogService } from '../backlog/services/backlog.service';
@@ -103,9 +104,9 @@ async function openStory(detail: object | null = DETAIL, status = 200) {
   const harness = await RouterTestingHarness.create();
   // Not awaited: it would wait for the requests that are answered below.
   harness.navigateByUrl('/backlog/stories/42');
-  await answer('GET', '/api/projects', [DETAIL.project]);
-  await answer('GET', '/api/projects/7/backlog', BACKLOG);
-  await answer('GET', '/api/stories/42', detail, status);
+  await answer('GET', '/api/v1/projects?size=100', testPage([DETAIL.project]));
+  await answer('GET', '/api/v1/projects/7/backlog', BACKLOG);
+  await answer('GET', '/api/v1/stories/42', detail, status);
 
   const page = harness.fixture.nativeElement as HTMLElement;
   const button = (name: string) =>
@@ -186,7 +187,7 @@ describe('StoryScreen', () => {
     const { page, write, save, answer, behind } = await openStory();
     await write('  Export the report  ');
     await save();
-    const request = await answer('PUT', '/api/stories/42', {
+    const request = await answer('PUT', '/api/v1/stories/42', {
       ...STORY,
       title: 'Export the report',
       version: 2,
@@ -210,8 +211,8 @@ describe('StoryScreen', () => {
       const story = await openStory();
       const input = await story.write('Export to Excel');
       await story.save();
-      await story.answer('PUT', '/api/stories/42', null, 409);
-      await story.answer('GET', '/api/stories/42', {
+      await story.answer('PUT', '/api/v1/stories/42', null, 409);
+      await story.answer('GET', '/api/v1/stories/42', {
         ...DETAIL,
         story: THEIRS,
       });
@@ -231,7 +232,7 @@ describe('StoryScreen', () => {
     it('can save mine over theirs', async () => {
       const { save, answer, behind } = await conflict();
       await save();
-      const request = await answer('PUT', '/api/stories/42', {
+      const request = await answer('PUT', '/api/v1/stories/42', {
         ...THEIRS,
         title: 'Export to Excel',
         version: 3,
@@ -247,9 +248,9 @@ describe('StoryScreen', () => {
       const { page, write, save, answer } = await openStory();
       await write('Export to Excel');
       await save();
-      await answer('PUT', '/api/stories/42', null, 409);
+      await answer('PUT', '/api/v1/stories/42', null, 409);
       const theirs = { ...THEIRS, assigneeId: 5 };
-      await answer('GET', '/api/stories/42', { ...DETAIL, story: theirs });
+      await answer('GET', '/api/v1/stories/42', { ...DETAIL, story: theirs });
 
       const labels = [...page.querySelectorAll('.story-edit__label')];
       expect(
@@ -259,7 +260,7 @@ describe('StoryScreen', () => {
       expect(assignee?.value).toBe('5');
 
       await save();
-      const request = await answer('PUT', '/api/stories/42', theirs);
+      const request = await answer('PUT', '/api/v1/stories/42', theirs);
       expect(request.body).toEqual({
         version: 2,
         title: 'Export to Excel',
@@ -285,7 +286,7 @@ describe('StoryScreen', () => {
     const { page, write, save, answer } = await openStory();
     const input = await write('Export to Excel');
     await save();
-    await answer('PUT', '/api/stories/42', null, status);
+    await answer('PUT', '/api/v1/stories/42', null, status);
     expect(page.querySelector('[role=alert]')?.textContent).toContain(message);
     expect(input.value).toBe('Export to Excel');
   });
@@ -311,7 +312,7 @@ describe('StoryScreen', () => {
     expect(place.value).toBe('BACKLOG');
     place.value = 'IN_PROGRESS';
     place.dispatchEvent(new Event('change'));
-    const request = await answer('PATCH', '/api/stories/42/place', {
+    const request = await answer('PATCH', '/api/v1/stories/42/place', {
       ...STORY,
       sprintId: 3,
       status: 'IN_PROGRESS',
@@ -325,7 +326,7 @@ describe('StoryScreen', () => {
     const place = page.querySelector('#story-place') as HTMLSelectElement;
     place.value = 'DONE';
     place.dispatchEvent(new Event('change'));
-    await answer('PATCH', '/api/stories/42/place', null, 500);
+    await answer('PATCH', '/api/v1/stories/42/place', null, 500);
     expect(place.value).toBe('BACKLOG');
     expect(page.textContent).toContain('Could not move the story');
   });
@@ -334,11 +335,11 @@ describe('StoryScreen', () => {
     const { click, decide, backend, answer, behind, url } = await openStory();
     await click('Archive');
     await decide('cancel');
-    backend.expectNone('/api/stories/42/archive');
+    backend.expectNone('/api/v1/stories/42/archive');
 
     await click('Archive');
     await decide('confirm');
-    await answer('POST', '/api/stories/42/archive', null, 204);
+    await answer('POST', '/api/v1/stories/42/archive', null, 204);
     expect(url()).toBe('/backlog');
     expect(behind()).toBe('');
   });

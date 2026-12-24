@@ -86,8 +86,8 @@ describe('session', () => {
     const token = testToken(60);
     const { router, auth, http, backend } = await open('/stories/42', token);
 
-    http.get('/api/stories').subscribe({ error: () => undefined });
-    const request = backend.expectOne('/api/stories');
+    http.get('/api/v1/stories').subscribe({ error: () => undefined });
+    const request = backend.expectOne('/api/v1/stories');
     expect(request.request.headers.get('Authorization')).toBe(
       `Bearer ${token}`,
     );
@@ -103,8 +103,10 @@ describe('session', () => {
   it.each([400, 404, 500])('keeps the session on a %i', async (status) => {
     const { router, auth, http, backend } = await open('/', testToken(60));
 
-    http.get('/api/stories').subscribe({ error: () => undefined });
-    backend.expectOne('/api/stories').flush(null, { status, statusText: 'x' });
+    http.get('/api/v1/stories').subscribe({ error: () => undefined });
+    backend
+      .expectOne('/api/v1/stories')
+      .flush(null, { status, statusText: 'x' });
 
     expect(auth.token()).not.toBeNull();
     expect(router.url).toBe('/');
@@ -112,11 +114,11 @@ describe('session', () => {
 
   it('ignores a late 401 from an earlier session', async () => {
     const { auth, http, backend } = await open('/', testToken(60));
-    http.get('/api/stories').subscribe({ error: () => undefined });
-    const late = backend.expectOne('/api/stories');
+    http.get('/api/v1/stories').subscribe({ error: () => undefined });
+    const late = backend.expectOne('/api/v1/stories');
 
     auth.login('alice', 'pw').subscribe();
-    backend.expectOne('/api/auth/login').flush({ token: testToken(120) });
+    backend.expectOne('/api/v1/auth/login').flush({ token: testToken(120) });
     late.flush(null, { status: 401, statusText: 'Unauthorized' });
 
     expect(auth.token()).not.toBeNull();
@@ -129,7 +131,7 @@ describe('session', () => {
     auth.login('alice', 'wrong').subscribe({ error: () => undefined });
 
     const other = backend.expectOne('https://other.example/api/x');
-    const login = backend.expectOne('/api/auth/login');
+    const login = backend.expectOne('/api/v1/auth/login');
     expect(other.request.headers.has('Authorization')).toBe(false);
     expect(login.request.headers.has('Authorization')).toBe(false);
 

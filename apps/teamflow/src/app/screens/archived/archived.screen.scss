@@ -1,0 +1,100 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  // The rows and what stands for them while they load.
+  --archived-row-height: 56px;
+
+  // Number, one line of title and the button.
+  @include phone {
+    --archived-row-height: 113px;
+  }
+}
+
+.archived {
+  &__back {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    width: fit-content;
+    // Its margin gives back the space that makes it easy to touch.
+    margin: calc(-1 * var(--ds-space-3)) 0;
+    padding: var(--ds-space-3) 0;
+    color: var(--tf-text-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--tf-text);
+    }
+  }
+
+  &__bar {
+    width: 14rem;
+  }
+
+  &__content {
+    flex: 1;
+    min-height: 0;
+    padding: var(--ds-space-1) var(--tf-page-padding) var(--ds-space-8);
+    overflow-y: auto;
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+
+    @include phone {
+      overflow: visible;
+    }
+  }
+
+  &__list {
+    @include list-reset;
+
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__item:not(:first-child) {
+    border-top: 1px solid var(--tf-line);
+  }
+
+  &__empty {
+    padding: var(--ds-space-10) var(--ds-space-4);
+    color: var(--tf-text-muted);
+    text-align: center;
+  }
+
+  &__pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-4);
+    margin-top: var(--ds-space-4);
+  }
+
+  &__skeleton {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    box-sizing: content-box;
+    height: var(--archived-row-height);
+    padding: 0 var(--ds-space-4);
+
+    > :first-child {
+      width: 5ch;
+    }
+
+    @include phone {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+  }
+
+  &__skeleton-title {
+    width: min(360px, 80%);
+  }
+}

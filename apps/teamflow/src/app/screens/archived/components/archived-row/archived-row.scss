@@ -1,0 +1,60 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: var(--archived-row-height);
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2)
+    var(--ds-space-4);
+
+  // Number and date above, the title in the middle and the button below.
+  @include phone {
+    flex-wrap: wrap;
+    gap: var(--ds-space-1) var(--ds-space-2);
+    padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-1);
+  }
+}
+
+.archived-row {
+  &__ref {
+    @include text(var(--font-mono), var(--tf-fs-small), 0.05em);
+
+    min-width: 5ch;
+    color: var(--tf-text-muted);
+    font-weight: 500;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    @include phone {
+      flex: 0 0 100%;
+      order: 1;
+    }
+  }
+
+  &__date {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+    white-space: nowrap;
+
+    @include phone {
+      margin-left: auto;
+    }
+  }
+}
+
+.tf-button {
+  // On phones its text lines up with the title.
+  @include phone {
+    order: 2;
+    margin-left: calc(-1 * var(--ds-space-4));
+  }
+}

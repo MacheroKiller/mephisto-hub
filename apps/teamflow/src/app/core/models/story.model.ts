@@ -14,6 +14,8 @@ export interface Story {
   version: number;
   createdAt: string;
   updatedAt: string;
+  /** Null while it is not archived. */
+  archivedAt: string | null;
 }
 
 export type NewStory = StoryContent & Pick<Story, 'projectId' | 'sprintId'>;

@@ -39,6 +39,15 @@
       class="tf-menu__item"
       type="button"
       cdkMenuItem
+      (cdkMenuItemTriggered)="openTokens()"
+    >
+      <app-icon name="key" [size]="18" />
+      API tokens
+    </button>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
       (cdkMenuItemTriggered)="authService.logout()"
     >
       <app-icon name="logout" [size]="18" />

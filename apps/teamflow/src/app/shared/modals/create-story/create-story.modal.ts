@@ -29,7 +29,6 @@ import { StoryFields } from '../../components/story-fields/story-fields';
   selector: 'app-create-story-modal',
   imports: [FormField, Icon, StoryFields],
   templateUrl: './create-story.modal.html',
-  styleUrl: './create-story.modal.scss',
 })
 export class CreateStoryModal {
   protected readonly list = inject(StoryListService);

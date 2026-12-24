@@ -1,0 +1,87 @@
+@if (tokenService.hasFailed()) {
+<app-problem
+  heading="Could not load your tokens"
+  [isError]="true"
+  (retry)="tokenService.retry()"
+  >Check your connection and try again. Your tokens still work.</app-problem
+>
+} @else {
+<header class="tf-screen-header">
+  <div class="tf-screen-header__heading">
+    <h1 class="tf-screen-header__title" id="screen-title" tabindex="-1">
+      API tokens
+    </h1>
+    <!-- Its line stays while it loads, so the list never changes place. -->
+    <span class="tf-screen-header__note tf-label"
+      >@if (count(); as count) { {{ count }} } @else {
+      <span class="tokens__bar tf-skeleton"></span> }&nbsp;</span
+    >
+  </div>
+  <button
+    class="tf-screen-header__action tf-button tf-button--primary"
+    type="button"
+    aria-label="New token"
+    (click)="creating.set(true)"
+  >
+    <app-icon name="add" [size]="20" />
+    <span class="tf-screen-header__action-text">New token</span>
+  </button>
+</header>
+
+<div class="tokens__content">
+  <span class="tokens__intro"
+    >With a token, your scripts and other programs use TeamFlow as you, in your
+    workspaces only. See everything they can do in the
+    <a class="tokens__link" href="/api/docs">API reference</a>.</span
+  >
+
+  @if (created(); as created) {
+  <app-created-token [created]="created" (done)="onDone()" />
+  } @if (tokenService.tokens(); as tokens) {
+  <ul class="tokens__list" aria-labelledby="screen-title">
+    @for (token of tokens; track token.id) {
+    <li class="tokens__item">
+      <app-token-row [token]="token" (revoke)="onRevoke(token)" />
+    </li>
+    } @empty {
+    <li class="tokens__empty">
+      You have no tokens. Create one for each program, so you can revoke it
+      without touching the others.
+      <button class="tf-button" type="button" (click)="creating.set(true)">
+        Create a token
+      </button>
+    </li>
+    }
+  </ul>
+  } @else {
+  <span class="ds-visually-hidden" role="status">Loading your tokens…</span>
+  <div class="tokens__list" aria-hidden="true">
+    @for (row of skeletonRows; track $index) {
+    <div class="tokens__item tokens__skeleton">
+      <span class="tokens__skeleton-name tf-skeleton"></span>
+      <span class="tokens__skeleton-facts tf-skeleton"></span>
+    </div>
+    }
+  </div>
+  }
+</div>
+}
+
+<app-create-token-modal [(open)]="creating" (created)="created.set($event)" />
+
+<app-confirm-modal
+  confirmLabel="Revoke"
+  [heading]="'Revoke ' + (revoking()?.name ?? '') + '?'"
+  >Whatever uses it stops working at once, and it cannot be
+  undone.</app-confirm-modal
+>
+
+@if (notice(); as notice) {
+<app-toast
+  [attr.role]="notice.isError ? 'alert' : 'status'"
+  [isError]="notice.isError"
+  [canDismiss]="true"
+  (dismissed)="this.notice.set(null)"
+  >{{ notice.text }}</app-toast
+>
+}

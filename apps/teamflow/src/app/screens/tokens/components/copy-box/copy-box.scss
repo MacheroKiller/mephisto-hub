@@ -1,0 +1,41 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.copy-box {
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+  }
+
+  &__label {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+    font-weight: 500;
+  }
+
+  &__text {
+    @include text(var(--font-mono), var(--tf-fs-small));
+
+    margin: 0;
+    padding: var(--ds-space-3);
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-background);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__status {
+    margin-top: var(--ds-space-2);
+    color: var(--tf-error);
+    font-size: var(--tf-fs-small);
+  }
+}

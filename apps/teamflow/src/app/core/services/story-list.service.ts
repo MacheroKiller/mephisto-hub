@@ -1,6 +1,8 @@
 import { httpResource } from '@angular/common/http';
 import { computed, inject, signal } from '@angular/core';
 import { firstValueFrom, Observable, tap } from 'rxjs';
+import { API } from '../constants/api.constant';
+import { Notice } from '../models/notice.model';
 import { ProjectStories } from '../models/project-stories.model';
 import { Story, StoryContent, StoryStatus } from '../models/story.model';
 import { placeStory } from '../utils/place-story.util';
@@ -8,11 +10,6 @@ import { ProjectService } from './project.service';
 import { StoryService } from './story.service';
 
 export type StoryListView = 'board' | 'backlog';
-
-interface Notice {
-  text: string;
-  isError: boolean;
-}
 
 /**
  * The stories of the current project that a screen shows, and the changes made
@@ -30,7 +27,7 @@ export abstract class StoryListService {
 
   private readonly list = httpResource<ProjectStories>(() => {
     const project = this.projectService.current();
-    return project && `/api/projects/${project.id}/${this.view}`;
+    return project && `${API}/projects/${project.id}/${this.view}`;
   });
 
   /** Undefined while there is nothing to show. */

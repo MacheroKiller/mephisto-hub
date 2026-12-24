@@ -8,6 +8,7 @@ import { provideRouter } from '@angular/router';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { TEAMFLOW_ICONS } from '../../core/constants/icons.constant';
 import { ProjectStories } from '../../core/models/project-stories.model';
+import { testPage } from '../../core/utils/testing-page.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
 import { BacklogScreen } from './backlog.screen';
@@ -52,8 +53,8 @@ function setUp() {
     settle,
     answer,
     async open(backlog: Partial<ProjectStories> = {}) {
-      await answer('/api/projects', [PROJECT]);
-      await answer('/api/projects/7/backlog', { ...BACKLOG, ...backlog });
+      await answer('/api/v1/projects?size=100', testPage([PROJECT]));
+      await answer('/api/v1/projects/7/backlog', { ...BACKLOG, ...backlog });
     },
     rows: () =>
       [...page.querySelectorAll('.backlog-row__ref')].map((ref) =>
@@ -86,7 +87,7 @@ describe('BacklogScreen', () => {
     expect(rows()).toEqual(['#1', '#3']);
     expect(document.activeElement?.id).toBe('story-3');
 
-    const request = await answer('/api/stories/2/place', {});
+    const request = await answer('/api/v1/stories/2/place', {});
     expect(request.body).toEqual({ sprintId: 3, status: 'TODO' });
     expect(page.querySelector('app-toast')?.textContent).toContain(
       '#2 is now in Sprint 1',
@@ -97,8 +98,8 @@ describe('BacklogScreen', () => {
     const { page, open, rows, click, answer } = setUp();
     await open();
     await click('[aria-label="Add story 2 to Sprint 1"]');
-    await answer('/api/stories/2/place', null, 500);
-    await answer('/api/projects/7/backlog', BACKLOG);
+    await answer('/api/v1/stories/2/place', null, 500);
+    await answer('/api/v1/projects/7/backlog', BACKLOG);
     expect(rows()).toEqual(['#1', '#2', '#3']);
     expect(page.querySelector('[role=alert]')?.textContent).toContain(
       'Could not move #2',
@@ -114,7 +115,7 @@ describe('BacklogScreen', () => {
       ?.click();
     await settle();
     expect(rows()).toEqual(['#1', '#3', '#2']);
-    const request = await answer('/api/stories/3/position', {});
+    const request = await answer('/api/v1/stories/3/position', {});
     expect(request.body).toEqual({ status: 'TODO', afterId: 1 });
   });
 
@@ -127,8 +128,8 @@ describe('BacklogScreen', () => {
 
   it('shows an error instead of an empty list', async () => {
     const { page, answer } = setUp();
-    await answer('/api/projects', [PROJECT]);
-    await answer('/api/projects/7/backlog', null, 500);
+    await answer('/api/v1/projects?size=100', testPage([PROJECT]));
+    await answer('/api/v1/projects/7/backlog', null, 500);
     expect(page.querySelector('[role=alert]')?.textContent).toContain(
       'Could not load the backlog',
     );

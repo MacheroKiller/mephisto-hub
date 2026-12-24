@@ -1,5 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
+import { API } from '../constants/api.constant';
+import { Page } from '../models/page.model';
 import { Project } from '../models/project.model';
 import { AuthService } from './auth.service';
 
@@ -10,8 +12,10 @@ export class ProjectService {
   private readonly authService = inject(AuthService);
 
   /** The projects of the user. It empties when the session ends. */
-  readonly projects = httpResource<Project[]>(() =>
-    this.authService.token() ? '/api/projects' : undefined,
+  readonly projects = httpResource<Project[]>(
+    // The largest page: nobody here comes near a hundred projects.
+    () => (this.authService.token() ? `${API}/projects?size=100` : undefined),
+    { parse: (page) => (page as Page<Project>).items },
   );
 
   private readonly selectedId = signal(this.savedId());

@@ -14,6 +14,17 @@ export interface FakeStory {
   version: number;
   createdAt: string;
   updatedAt: string;
+  archivedAt: string | null;
+}
+
+export interface FakeToken {
+  id: number;
+  name: string;
+  hint: string;
+  scope: 'READ' | 'READ_WRITE';
+  createdAt: string;
+  expiresAt: string;
+  lastUsedAt: string | null;
 }
 
 const PROJECT = { id: 1, workspaceId: 1, name: 'Checkout platform' };
@@ -22,6 +33,7 @@ const SPRINT = {
   name: 'Sprint 14',
   startsOn: '2026-12-14',
   endsOn: '2026-12-28',
+  status: 'ACTIVE',
 };
 const MEMBERS = [
   { id: 1, username: 'maya', displayName: 'Maya Chen' },
@@ -32,9 +44,18 @@ const FAR_FUTURE = 4_000_000_000;
 // Unsigned: the app only reads when it expires.
 const TOKEN = `header.${btoa(JSON.stringify({ exp: FAR_FUTURE }))}.signature`;
 
+export const NEW_TOKEN = 'tf_pat_3nJ0c5kq8Yv2LmR7tWb1ZdXs6HpQf4UgAe9iOoN_x9Qe';
+
+function page<T>(items: T[]) {
+  return { items, page: 1, totalItems: items.length, totalPages: 1 };
+}
+
 /** The backend of TeamFlow, in memory. Each test starts with its own. */
 export class FakeApi {
   readonly stories: FakeStory[] = [];
+  /** The last archived first. */
+  readonly archived: FakeStory[] = [];
+  readonly tokens: FakeToken[] = [];
   private listsAllowed = Promise.resolve();
 
   /** Answers every call of the page, which starts with an open session. */
@@ -61,7 +82,27 @@ export class FakeApi {
     this.add(titles, 'TODO', null);
   }
 
-  /** The board and the backlog keep loading until the returned call. */
+  addArchived(...titles: string[]): void {
+    this.add(titles, 'TODO', null);
+    this.stories.splice(-titles.length).forEach((s) => this.archive(s));
+  }
+
+  addToken(values: Partial<FakeToken> = {}): FakeToken {
+    const token: FakeToken = {
+      id: Math.max(0, ...this.tokens.map((t) => t.id)) + 1,
+      name: 'Weekly report',
+      hint: 'tf_pat_…x9Qe',
+      scope: 'READ',
+      createdAt: '2026-12-15T12:00:00Z',
+      expiresAt: '2099-03-15T12:00:00Z',
+      lastUsedAt: null,
+      ...values,
+    };
+    this.tokens.unshift(token);
+    return token;
+  }
+
+  /** Every list keeps loading until the returned call. */
   holdLists(): () => void {
     let release!: () => void;
     this.listsAllowed = new Promise((resolve) => (release = resolve));
@@ -85,7 +126,8 @@ export class FakeApi {
   }
 
   private create(values: Partial<FakeStory>): FakeStory {
-    const id = Math.max(0, ...this.stories.map((s) => s.id)) + 1;
+    const id =
+      Math.max(0, ...[...this.stories, ...this.archived].map((s) => s.id)) + 1;
     const now = '2026-12-15T09:30:00Z';
     const story: FakeStory = {
       id,
@@ -99,6 +141,7 @@ export class FakeApi {
       version: 0,
       createdAt: now,
       updatedAt: now,
+      archivedAt: null,
       ...values,
     };
     this.stories.push(story);
@@ -107,11 +150,11 @@ export class FakeApi {
 
   private async answer(route: Route): Promise<void> {
     const request = route.request();
-    const path = new URL(request.url()).pathname.replace('/api', '');
+    const path = new URL(request.url()).pathname.replace('/api/v1', '');
     const body = request.postDataJSON() ?? {};
     const call = `${request.method()} ${path.replace(/\/\d+/, '/:id')}`;
     const story = this.find(Number(path.match(/\/stories\/(\d+)/)?.[1]));
-    if (call.includes('/stories/:id') && !story) {
+    if (call.includes('/stories/:id') && !call.endsWith('/restore') && !story) {
       return route.fulfill({ status: 404 });
     }
 
@@ -119,13 +162,43 @@ export class FakeApi {
       case 'GET /me':
         return route.fulfill({ json: MEMBERS[0] });
       case 'GET /projects':
-        return route.fulfill({ json: [PROJECT] });
+        return route.fulfill({ json: page([PROJECT]) });
       case 'GET /projects/:id/board':
         await this.listsAllowed;
         return route.fulfill({ json: this.list(SPRINT.id) });
       case 'GET /projects/:id/backlog':
         await this.listsAllowed;
         return route.fulfill({ json: this.list(null) });
+      case 'GET /stories':
+        await this.listsAllowed;
+        return route.fulfill({ json: page(this.archived) });
+      case 'POST /stories/:id/restore': {
+        const [restored] = this.archived.splice(
+          this.archived.findIndex((s) => path.includes(`/${s.id}/`)),
+          1,
+        );
+        this.stories.push({ ...restored, archivedAt: null });
+        return route.fulfill({ json: restored });
+      }
+      case 'GET /tokens':
+        await this.listsAllowed;
+        return route.fulfill({ json: page(this.tokens) });
+      case 'POST /tokens':
+        return route.fulfill({
+          status: 201,
+          json: {
+            token: NEW_TOKEN,
+            details: this.addToken({ name: body.name, scope: body.scope }),
+          },
+        });
+      case 'DELETE /tokens/:id': {
+        const id = Number(path.split('/')[2]);
+        this.tokens.splice(
+          this.tokens.findIndex((t) => t.id === id),
+          1,
+        );
+        return route.fulfill({ status: 204 });
+      }
       case 'POST /stories':
         return route.fulfill({ status: 201, json: this.create(body) });
     }
@@ -154,6 +227,7 @@ export class FakeApi {
         return route.fulfill({ json: story });
       case 'POST /stories/:id/archive':
         this.remove(story);
+        this.archive(story);
         return route.fulfill({ status: 204 });
       default:
         return route.fulfill({ status: 404 });
@@ -167,6 +241,10 @@ export class FakeApi {
       members: MEMBERS,
       stories: this.stories.filter((s) => s.sprintId === sprintId),
     };
+  }
+
+  private archive(story: FakeStory): void {
+    this.archived.unshift({ ...story, archivedAt: '2026-12-20T12:00:00Z' });
   }
 
   private find(id: number): FakeStory | undefined {
