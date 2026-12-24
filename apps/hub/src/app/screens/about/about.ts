@@ -2,7 +2,6 @@ import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CharacterArt } from '../../art/character-art/character-art';
 import { HINT, HudLegend } from '../../core/hud-legend.service';
-import { isForeignShortcut } from '../../core/keyboard';
 import { SCREENS } from '../../core/screens';
 import { Icon } from '../../shared/icon/icon';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
@@ -16,7 +15,6 @@ import { Tag } from '../../shared/tag/tag';
   imports: [CharacterArt, ScreenHeader, RouterLink, Icon, ScrollHint, Tag],
   templateUrl: './about.html',
   styleUrl: './about.scss',
-  host: { '(document:keydown)': 'onDocumentKeydown($event)' },
 })
 export class AboutScreen {
   protected readonly screen = SCREENS.about;
@@ -32,15 +30,5 @@ export class AboutScreen {
 
   constructor() {
     this.legend.show(() => (this.scrollHint().scrollable() ? [HINT.scroll] : []));
-  }
-
-  // ↑ ↓ scroll the text when it does not fit (desktop); otherwise the keys
-  // keep their default behaviour.
-  protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-    if (isForeignShortcut(event)) return;
-    if (this.scrollHint().scrollStep(event.key === 'ArrowDown' ? 1 : -1)) {
-      event.preventDefault();
-    }
   }
 }

@@ -6,6 +6,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { isForeignShortcut } from '../../core/keyboard';
 import { onScrollEnd } from '../../core/scroll-end';
 import { Icon } from '../icon/icon';
 
@@ -15,7 +16,8 @@ import { Icon } from '../icon/icon';
  * to the column, not inside it, so it never changes the content height.
  *
  * While the column actually scrolls it is made focusable, so it can be
- * scrolled with the keyboard; `scrollStep()` lets screens map ↑ ↓ to it.
+ * scrolled with the keyboard. With `arrowKeys`, ↑ ↓ scroll it from anywhere
+ * on the screen.
  */
 @Component({
   selector: 'app-scroll-hint',
@@ -25,11 +27,15 @@ import { Icon } from '../icon/icon';
   host: {
     'aria-hidden': 'true',
     '[class.scroll-hint--visible]': 'more()',
+    '(document:keydown)': 'onDocumentKeydown($event)',
   },
 })
 export class ScrollHint {
   /** The scrolling element (the screen's content column). */
   readonly target = input.required<HTMLElement>();
+  /** ↑ ↓ scroll the column while it does not fit; otherwise they keep their
+   * default behaviour. */
+  readonly arrowKeys = input(false);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -80,8 +86,15 @@ export class ScrollHint {
     });
   }
 
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.arrowKeys()) return;
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    if (isForeignShortcut(event)) return;
+    if (this.scrollStep(event.key === 'ArrowDown' ? 1 : -1)) event.preventDefault();
+  }
+
   /** Scrolls the column a step up or down; false if it does not scroll. */
-  scrollStep(direction: 1 | -1): boolean {
+  private scrollStep(direction: 1 | -1): boolean {
     if (!this.scrollable()) return false;
     const area = this.target();
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;

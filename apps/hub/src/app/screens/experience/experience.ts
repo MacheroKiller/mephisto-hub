@@ -56,16 +56,8 @@ export class ExperienceScreen {
   }
 
   protected onDocumentKeydown(event: KeyboardEvent): void {
+    // ↑ ↓ belong to the scroll hint (Missions) or to Arsenal's list.
     if (isForeignShortcut(event)) return;
-
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      const direction = event.key === 'ArrowDown' ? 1 : -1;
-      if (this.tab() === 'missions' && this.scrollHint().scrollStep(direction)) {
-        event.preventDefault();
-      }
-      return;
-    }
-
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 
     event.preventDefault();
