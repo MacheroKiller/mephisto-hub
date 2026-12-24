@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { GENERATED_ART } from '../../art/art.generated';
 import { CharacterArt } from '../../art/character-art/character-art';
 import { HINT, HudLegend } from '../../core/hud-legend.service';
@@ -11,7 +11,6 @@ import { HeroMenu } from './hero-menu/hero-menu';
   imports: [CharacterArt, CutoutWord, HeroMenu],
   templateUrl: './home.html',
   styleUrl: './home.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
   // With the shared background and home.webp, the character is separate; if

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { ContactLink } from './model/contact.model';
 
 const DEFAULT_LINKS: ContactLink[] = [
@@ -23,7 +23,6 @@ const DEFAULT_LINKS: ContactLink[] = [
   selector: 'app-contact',
   templateUrl: './contact.html',
   styleUrl: './contact.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Contact {
   readonly links = input<ContactLink[]>(DEFAULT_LINKS);

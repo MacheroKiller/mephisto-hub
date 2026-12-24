@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { GENERATED_ART } from '../../art/art.generated';
 import { BACKGROUND_SIZES, artSrc, artSrcset } from '../../art/art.model';
 import { ScreenService } from '../../core/screen.service';
@@ -17,7 +17,6 @@ type BackdropMode = 'shared' | 'legacy' | 'provisional';
   selector: 'app-background-layer',
   templateUrl: './background-layer.html',
   styleUrl: './background-layer.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true' },
 })
 export class BackgroundLayer {

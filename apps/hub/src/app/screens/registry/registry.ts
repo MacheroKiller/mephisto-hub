@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -56,7 +55,6 @@ function centredLeft(track: HTMLElement, slide: HTMLElement): number {
   imports: [ScreenHeader, ProjectCard, Icon, ScrollHint],
   templateUrl: './registry.html',
   styleUrl: './registry.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
 })
 export class RegistryScreen {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ScreenService } from '../../core/screen.service';
 
@@ -13,7 +13,6 @@ import { ScreenService } from '../../core/screen.service';
     <span class="plates__role">SOFTWARE DEVELOPER · BUCARAMANGA</span>
   `,
   styleUrl: './top-plates.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'plates', '[class.plates--home]': 'isHome()' },
 })
 export class TopPlates {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { MISSIONS } from './missions.data';
 
 /** MISSIONS tab: work history, as already published on the site. */
@@ -6,7 +6,6 @@ import { MISSIONS } from './missions.data';
   selector: 'app-missions',
   templateUrl: './missions.html',
   styleUrl: './missions.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Missions {
   protected readonly missions = MISSIONS;

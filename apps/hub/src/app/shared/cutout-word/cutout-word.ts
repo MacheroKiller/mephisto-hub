@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 type LetterVariant = 'paper' | 'ink' | 'red' | 'paper-red';
 
@@ -38,7 +38,6 @@ const SCALES = [1, 0.88, 1.06, 0.94, 1.1, 0.9];
   selector: 'app-cutout-word',
   templateUrl: './cutout-word.html',
   styleUrl: './cutout-word.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.cutout--active]': 'active()' },
 })
 export class CutoutWord {

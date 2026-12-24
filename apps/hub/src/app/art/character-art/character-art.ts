@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { CHARACTER_FRAMES } from '../art.config';
 import { GENERATED_ART } from '../art.generated';
 import { CharacterId } from '../art.model';
@@ -17,7 +12,6 @@ import { characterSources } from '../character-sources';
   selector: 'app-character-art',
   templateUrl: './character-art.html',
   styleUrl: './character-art.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'aria-hidden': 'true',
     '[style.--art-height]': 'frame().height',

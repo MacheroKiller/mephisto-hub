@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -26,7 +25,6 @@ const ITEMS = MENU_SCREENS.map((id) => ({
   templateUrl: './hero-menu.html',
   styleUrl: './hero-menu.scss',
   imports: [RouterLink, CutoutWord],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown)': 'onDocumentKeydown($event)',
   },

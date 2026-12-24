@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   inject,
@@ -33,7 +32,6 @@ const TABS: readonly { id: TabId; label: string }[] = [
   imports: [CharacterArt, ScreenHeader, Missions, Arsenal, ScrollHint],
   templateUrl: './experience.html',
   styleUrl: './experience.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
 })
 export class ExperienceScreen {

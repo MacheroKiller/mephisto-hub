@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CharacterArt } from '../../art/character-art/character-art';
 import { HINT, HudLegend } from '../../core/hud-legend.service';
@@ -15,7 +15,6 @@ import { ARSENAL } from '../experience/arsenal/arsenal.data';
   imports: [CharacterArt, ScreenHeader, RouterLink, Icon, ScrollHint],
   templateUrl: './about.html',
   styleUrl: './about.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
 })
 export class AboutScreen {

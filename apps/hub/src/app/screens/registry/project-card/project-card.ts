@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { artSrc, artSrcset } from '../../../art/art.model';
 import { Icon } from '../../../shared/icon/icon';
 import { ProjectCardData } from './project-card.model';
@@ -17,7 +17,6 @@ const CAPTURE_SIZES = '(min-width: 1024px) 380px, 82vw';
   templateUrl: './project-card.html',
   // The loading skeleton's rules live apart: same card, separate concern.
   styleUrls: ['./project-card.scss', './project-card-skeleton.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'project-card',
     '[class.project-card--active]': 'active()',

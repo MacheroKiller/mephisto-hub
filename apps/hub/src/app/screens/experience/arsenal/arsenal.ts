@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -30,7 +29,6 @@ const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
   imports: [NgTemplateOutlet, RouterLink, Icon],
   templateUrl: './arsenal.html',
   styleUrl: './arsenal.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
 })
 export class Arsenal {

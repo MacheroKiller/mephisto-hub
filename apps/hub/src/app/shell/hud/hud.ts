@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon/icon';
 import { HudLegend } from '../../core/hud-legend.service';
@@ -25,7 +18,6 @@ const BOGOTA_TIME = new Intl.DateTimeFormat('en-GB', {
   imports: [RouterLink, Icon],
   templateUrl: './hud.html',
   styleUrl: './hud.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Hud {
   protected readonly theme = inject(ThemeService);

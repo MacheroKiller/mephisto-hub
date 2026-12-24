@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CutoutWord } from '../cutout-word/cutout-word';
 
@@ -8,7 +8,6 @@ import { CutoutWord } from '../cutout-word/cutout-word';
   imports: [CutoutWord, RouterLink],
   templateUrl: './screen-header.html',
   styleUrl: './screen-header.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScreenHeader {
   readonly kicker = input.required<string>();

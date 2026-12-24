@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   afterNextRender,
@@ -23,7 +22,6 @@ import { Icon } from '../icon/icon';
   imports: [Icon],
   template: `<span class="scroll-hint__arrow"><app-icon name="arrow-downward" /></span>`,
   styleUrl: './scroll-hint.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'aria-hidden': 'true',
     '[class.scroll-hint--visible]': 'more()',
