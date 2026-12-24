@@ -1,3 +1,5 @@
+@use 'ds' as *;
+
 // Fallback with Roboto's metrics: while the web font loads, text takes almost
 // the same space and the layout does not shift (CLS).
 @font-face {
@@ -20,9 +22,13 @@
   --fs-lead: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem);
   --fs-h3: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
 
+  // Entrances and moves: fast start, soft end.
+  --hub-ease: cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  // In px on purpose: Registry reads it as a number, and a calc() is not one.
   --hub-gutter: 32px;
 
-  @media (max-width: 720px) {
+  @include phone {
     --hub-gutter: 20px;
   }
 }

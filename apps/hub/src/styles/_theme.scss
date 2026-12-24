@@ -86,6 +86,9 @@ html {
   --hub-panel-muted: color-mix(in srgb, var(--hub-on-panel) 78%, var(--hub-panel));
   --hub-panel-line: color-mix(in srgb, var(--hub-on-panel) 18%, var(--hub-panel));
 
+  // Red left border of notes and details.
+  --hub-edge: 6px solid var(--hub-red);
+
   // Status dots on project cards.
   --hub-signal-green: light-dark(#1f8f3f, #4ade80);
 }

@@ -1,3 +1,6 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
 // Shell: background, plates and HUD persist; only <main>'s content changes.
 :host {
   position: relative;
@@ -10,7 +13,7 @@
 
   // Desktop: the screen fills the viewport and content that does not fit
   // scrolls inside its area, never under the HUD.
-  @media (min-width: 1024px) {
+  @include desktop {
     height: 100dvh;
     overflow: hidden;
   }
@@ -27,8 +30,25 @@
 
   // Desktop: each screen fills this area; its content column scrolls inside
   // and the character stays in place.
-  @media (min-width: 1024px) {
+  @include desktop {
     position: relative;
     overflow: hidden;
+  }
+}
+
+// "Skip to content": hidden until it takes keyboard focus.
+.skip-link {
+  @include mono-label(null);
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: var(--ds-space-3) var(--ds-space-5);
+  color: var(--hub-on-red);
+  background-color: var(--hub-ink);
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
   }
 }
