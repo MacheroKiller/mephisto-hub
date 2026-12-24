@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { ArtPicture } from '../../../shared/art-picture/art-picture';
 import { Icon } from '../../../shared/icon/icon';
 import { ProjectCardData } from './project-card.model';
+import { Tag } from '../../../shared/tag/tag';
 
 /** Width the capture is shown at, for `sizes`. */
 const CAPTURE_SIZES = '(min-width: 1024px) 380px, 82vw';
@@ -13,7 +14,7 @@ const CAPTURE_SIZES = '(min-width: 1024px) 380px, 82vw';
  */
 @Component({
   selector: 'app-project-card',
-  imports: [Icon, ArtPicture],
+  imports: [Icon, ArtPicture, Tag],
   templateUrl: './project-card.html',
   // The loading skeleton's rules live apart: same card, separate concern.
   styleUrls: ['./project-card.scss', './project-card-skeleton.scss'],

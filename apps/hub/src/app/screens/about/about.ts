@@ -8,11 +8,12 @@ import { Icon } from '../../shared/icon/icon';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
 import { ARSENAL } from '../experience/arsenal/arsenal.data';
+import { Tag } from '../../shared/tag/tag';
 
 /** About screen: profile text on the left, character on the right. */
 @Component({
   selector: 'app-about-screen',
-  imports: [CharacterArt, ScreenHeader, RouterLink, Icon, ScrollHint],
+  imports: [CharacterArt, ScreenHeader, RouterLink, Icon, ScrollHint, Tag],
   templateUrl: './about.html',
   styleUrl: './about.scss',
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },

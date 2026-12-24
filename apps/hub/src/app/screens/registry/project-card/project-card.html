@@ -12,7 +12,7 @@
   @if (data.categories.length) {
     <ul class="project-card__categories" aria-label="Categories">
       @for (category of data.categories; track category) {
-        <li class="project-card__category">{{ category }}</li>
+        <li><app-tag class="project-card__category" variant="solid">{{ category }}</app-tag></li>
       }
     </ul>
   }
@@ -26,7 +26,7 @@
   @if (data.stack.length) {
     <ul class="project-card__stack" aria-label="Stack">
       @for (tech of data.stack; track tech) {
-        <li class="project-card__tech">{{ tech }}</li>
+        <li><app-tag class="project-card__tech" variant="quiet">{{ tech }}</app-tag></li>
       }
     </ul>
   }

@@ -168,30 +168,10 @@
     list-style: none;
   }
 
-  &__place {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 12px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--mat-sys-on-surface);
-    border: 2px solid var(--mat-sys-outline);
-
-    &--link {
-      color: var(--hub-ink);
-      text-decoration: none;
-      background-color: var(--hub-paper);
-      border-color: var(--hub-ink);
-      box-shadow: 3px 3px 0 var(--hub-red);
-
-      &:hover {
-        color: var(--hub-on-red);
-        background-color: var(--hub-red);
-      }
-    }
+  &__place-link {
+    display: flex;
+    width: fit-content;
+    text-decoration: none;
   }
 
   &__place-icon {

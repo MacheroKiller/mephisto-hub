@@ -75,17 +75,6 @@
     list-style: none;
   }
 
-  &__category {
-    padding: 1px 8px;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--hub-on-red);
-    background-color: var(--hub-red);
-  }
-
   &__name {
     margin: 0;
     font-family: var(--font-display);
@@ -97,14 +86,6 @@
 
   &__tagline {
     line-height: 1.45;
-  }
-
-  &__tech {
-    padding: 0 7px;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    color: var(--card-muted);
-    border: 1px solid color-mix(in srgb, var(--hub-on-panel) 35%, var(--hub-panel));
   }
 
   &__footer {

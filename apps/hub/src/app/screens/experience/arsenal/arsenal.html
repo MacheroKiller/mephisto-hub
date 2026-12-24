@@ -48,17 +48,15 @@
     @for (place of item.places; track place.name) {
       <li class="arsenal__place-item">
         @if (place.registryId; as id) {
-          <a
-            class="arsenal__place arsenal__place--link"
-            routerLink="/registry"
-            [queryParams]="{ project: id }"
-          >
-            {{ place.name }}
-            <span class="visually-hidden">in the registry</span>
-            <app-icon class="arsenal__place-icon" name="arrow-forward" />
+          <a class="arsenal__place-link" routerLink="/registry" [queryParams]="{ project: id }">
+            <app-tag variant="link">
+              {{ place.name }}
+              <span class="visually-hidden">in the registry</span>
+              <app-icon class="arsenal__place-icon" name="arrow-forward" />
+            </app-tag>
           </a>
         } @else {
-          <span class="arsenal__place">{{ place.name }}</span>
+          <app-tag>{{ place.name }}</app-tag>
         }
       </li>
     }

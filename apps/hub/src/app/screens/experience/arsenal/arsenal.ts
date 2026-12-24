@@ -13,6 +13,7 @@ import { isForeignShortcut } from '../../../core/keyboard';
 import { ProjectsService } from '../../../core/projects.service';
 import { Icon } from '../../../shared/icon/icon';
 import { ARSENAL, ARSENAL_TIERS } from './arsenal.data';
+import { Tag } from '../../../shared/tag/tag';
 
 /** Rows in display order (grouped by tier). */
 const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
@@ -26,7 +27,7 @@ const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
  */
 @Component({
   selector: 'app-arsenal',
-  imports: [NgTemplateOutlet, RouterLink, Icon],
+  imports: [NgTemplateOutlet, RouterLink, Icon, Tag],
   templateUrl: './arsenal.html',
   styleUrl: './arsenal.scss',
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
