@@ -1,41 +1,9 @@
-<div class="backdrop backdrop--{{ mode() }}">
-  @switch (mode()) {
+<div class="backdrop">
+  @switch (mode) {
     @case ('shared') {
       @if (background; as image) {
         <app-art-picture class="backdrop__media" [image]="image" [sizes]="sizes" [priority]="true" />
       }
-    }
-    @case ('legacy') {
-      <picture class="backdrop__media backdrop__media--legacy">
-        <source
-          type="image/avif"
-          srcset="
-            images/hero/mephisto-640.avif   640w,
-            images/hero/mephisto-1024.avif 1024w,
-            images/hero/mephisto-1344.avif 1344w,
-            images/hero/mephisto-1920.avif 1920w
-          "
-          sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
-        />
-        <source
-          type="image/webp"
-          srcset="
-            images/hero/mephisto-640.webp   640w,
-            images/hero/mephisto-1024.webp 1024w,
-            images/hero/mephisto-1344.webp 1344w,
-            images/hero/mephisto-1920.webp 1920w
-          "
-          sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
-        />
-        <img
-          class="backdrop__image"
-          src="images/hero/mephisto-1920.webp"
-          width="1920"
-          height="1080"
-          alt=""
-          fetchpriority="high"
-        />
-      </picture>
     }
     @case ('provisional') {
       <div class="backdrop__halftone"></div>

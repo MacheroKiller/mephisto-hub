@@ -93,12 +93,4 @@
 
     max-width: none;
   }
-
-  // Without its own art (main.webp includes the character): the text starts
-  // below the face.
-  &--legacy {
-    @media (max-width: 1023px) {
-      padding-top: 34svh;
-    }
-  }
 }

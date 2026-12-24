@@ -13,22 +13,11 @@
   inset: 0;
   background-color: var(--hub-red);
 
-  &__media,
-  &__image {
+  &__media {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-
-  // Legacy <picture> (the shared mode's app-art-picture covers by default).
-  &__image {
-    object-fit: cover;
-    object-position: 50% 50%;
-  }
-
-  &__media--legacy &__image {
-    object-position: 68% 28%;
   }
 
   &__halftone {
@@ -87,28 +76,6 @@
     stroke-width: 1px;
     transform: scale(0.84);
     transform-origin: 50px 54px;
-  }
-
-  // main.webp already has its own stars.
-  &--legacy &__star {
-    display: none;
-  }
-
-  // Tablet and mobile with main.webp: the image takes the top (face visible)
-  // and fades to black where the text starts.
-  @media (max-width: 1023px) {
-    &--legacy {
-      background-color: var(--hub-ink);
-    }
-
-    &__media--legacy {
-      bottom: auto;
-      height: 62svh;
-    }
-
-    &__media--legacy &__image {
-      object-position: 80% 0;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
