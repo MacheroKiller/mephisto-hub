@@ -1,5 +1,8 @@
 // ARSENAL: technologies grouped by tier, with a detail for the selected one.
 
+// Fade at an edge of the list that has more rows past it (see EDGE_FADE_PX).
+$edge-fade: 32px;
+
 :host {
   display: block;
 
@@ -24,6 +27,21 @@
       // Room for the row's focus outline (3px + 3px offset) inside the scroller.
       padding: 6px;
       scrollbar-width: thin;
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        black var(--fade-top, 0px),
+        black calc(100% - var(--fade-bottom, 0px)),
+        transparent
+      );
+    }
+
+    &--more-above {
+      --fade-top: #{$edge-fade};
+    }
+
+    &--more-below {
+      --fade-bottom: #{$edge-fade};
     }
   }
 

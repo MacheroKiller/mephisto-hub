@@ -1,6 +1,13 @@
 <!-- tabindex -1: Firefox would make the scrolling list a Tab stop of its own;
      the rows (roving tabindex) are the stop. -->
-<div #arsenalList class="arsenal__list" tabindex="-1">
+<div
+  #arsenalList
+  class="arsenal__list"
+  [class.arsenal__list--more-above]="moreAbove()"
+  [class.arsenal__list--more-below]="moreBelow()"
+  tabindex="-1"
+  (scroll)="updateEdges()"
+>
   @for (group of groups; track group.tier) {
     <div class="arsenal__group arsenal__group--{{ group.tier }}">
       <h2 class="arsenal__tier" [id]="'tier-' + group.tier">{{ group.label }}</h2>

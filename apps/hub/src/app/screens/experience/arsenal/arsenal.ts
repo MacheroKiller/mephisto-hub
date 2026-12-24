@@ -1,8 +1,11 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   computed,
   inject,
+  signal,
   viewChild,
   viewChildren,
 } from '@angular/core';
@@ -15,6 +18,9 @@ import { Tag } from '../../../shared/tag/tag';
 import { ARSENAL, ARSENAL_TIERS } from './arsenal.data';
 
 const isDesktop = () => matchMedia('(min-width: 1024px)').matches;
+
+/** Height of the fade at a scrolled edge; must match $edge-fade in arsenal.scss. */
+const EDGE_FADE_PX = 32;
 
 /** Rows in display order (grouped by tier). */
 const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
@@ -58,6 +64,19 @@ export class Arsenal {
   });
   protected readonly selected = this.nav.active;
 
+  /** The list has rows hidden above / below (desktop, where it scrolls). */
+  protected readonly moreAbove = signal(false);
+  protected readonly moreBelow = signal(false);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const observer = new ResizeObserver(() => this.updateEdges());
+      observer.observe(this.list().nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
   protected readonly detail = computed(() => {
     const item = ROWS[this.selected()];
     return {
@@ -69,15 +88,27 @@ export class Arsenal {
     };
   });
 
-  /** Scrolls the list just enough to show the row (and its tier heading). */
+  protected updateEdges(): void {
+    const list = this.list().nativeElement;
+    const bottom = list.scrollHeight - list.clientHeight - list.scrollTop;
+    this.moreAbove.set(list.scrollTop > 1);
+    this.moreBelow.set(bottom > 1);
+  }
+
+  /**
+   * Scrolls the list just enough to show the row (and its tier heading)
+   * clear of the edge fade.
+   */
   private revealRow(index: number, row: HTMLElement): void {
     const list = this.list().nativeElement;
     const firstOfTier = index === 0 || ROWS[index - 1].tier !== ROWS[index].tier;
     const target = firstOfTier ? (row.closest('.arsenal__group') as HTMLElement) : row;
     const view = list.getBoundingClientRect();
     const box = target.getBoundingClientRect();
-    if (box.top < view.top) list.scrollTop -= view.top - box.top;
-    else if (box.bottom > view.bottom) list.scrollTop += box.bottom - view.bottom;
+    const top = view.top + EDGE_FADE_PX;
+    const bottom = view.bottom - EDGE_FADE_PX;
+    if (box.top < top) list.scrollTop -= top - box.top;
+    else if (box.bottom > bottom) list.scrollTop += box.bottom - bottom;
   }
 
   // On mobile the list can be scrolled out of view: arrows then scroll the
