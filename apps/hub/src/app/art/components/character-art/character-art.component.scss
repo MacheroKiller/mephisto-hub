@@ -1,3 +1,5 @@
+@use 'ds' as *;
+
 // Desktop: anchored to the bottom right of the screen, in the space the
 // content leaves (--content-w); it never overlaps it.
 :host {
@@ -5,13 +7,15 @@
   right: var(--art-right, 0%);
   bottom: var(--art-bottom, 0%);
   display: block;
-  width: calc(100% - var(--content-w, 50%) - var(--art-right, 0%) - var(--hub-gutter));
+  width: calc(
+    100% - var(--content-w, 50%) - var(--art-right, 0%) - var(--hub-gutter)
+  );
   height: calc(var(--art-height, 100%) * var(--art-scale, 1));
   pointer-events: none;
 
   // Tablet and mobile: above the content, with a limited height, fading out
   // at the bottom so it does not end abruptly over the text.
-  @media (max-width: 1023px) {
+  @include compact {
     position: relative;
     right: auto;
     bottom: auto;
@@ -33,7 +37,7 @@
     --picture-fit: contain;
     --picture-position: var(--art-focus, 50% 100%);
 
-    @media (max-width: 1023px) {
+    @include compact {
       --picture-position: var(--art-mobile-focus, 50% 0%);
     }
   }
