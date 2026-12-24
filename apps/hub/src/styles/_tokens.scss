@@ -52,15 +52,6 @@
   }
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: var(--hub-nav-height);
-
-  @media (prefers-reduced-motion: reduce) {
-    scroll-behavior: auto;
-  }
-}
-
 body {
   margin: 0;
   color: var(--mat-sys-on-surface);

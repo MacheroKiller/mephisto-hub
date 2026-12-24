@@ -97,7 +97,7 @@ export class App {
   private focusHeading(): void {
     const main = this.main().nativeElement;
     main.scrollTop = 0;
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     main.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
 }
