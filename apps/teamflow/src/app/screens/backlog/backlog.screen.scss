@@ -1,0 +1,72 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.backlog {
+  &__content {
+    flex: 1;
+    min-height: 0;
+    padding: var(--ds-space-1) var(--tf-page-padding) var(--ds-space-8);
+    overflow-y: auto;
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+
+    @include phone {
+      overflow: visible;
+    }
+  }
+
+  &__list {
+    @include list-reset;
+
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__item:not(:first-child) {
+    border-top: 1px solid var(--tf-line);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-10) var(--ds-space-4);
+    color: var(--tf-text-muted);
+    text-align: center;
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    // The height of the header that will come above.
+    margin-top: 116px;
+    padding: 0 var(--tf-page-padding);
+    animation: pulse 1.6s ease-in-out infinite alternate;
+
+    @include reduced-motion {
+      animation: none;
+    }
+  }
+
+  &__skeleton-row {
+    height: 56px;
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}

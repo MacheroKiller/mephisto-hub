@@ -1,8 +1,18 @@
 import { Route } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 import { AuthenticatedLayout } from './core/layout/authenticated-layout';
 import { BoardScreen } from './screens/board/board.screen';
+
+/** A story opens over the list it came from; a plain link, over the board. */
+const STORY_ROUTE: Route = {
+  path: 'stories/:storyId',
+  title: 'Story · TeamFlow',
+  loadComponent: () =>
+    import('./screens/story/story.screen').then((m) => m.StoryScreen),
+  canDeactivate: [unsavedChangesGuard],
+};
 
 export const appRoutes: Route[] = [
   {
@@ -16,7 +26,23 @@ export const appRoutes: Route[] = [
     path: '',
     component: AuthenticatedLayout,
     canActivate: [authGuard],
-    children: [{ path: '', title: 'Board · TeamFlow', component: BoardScreen }],
+    children: [
+      {
+        path: 'backlog',
+        title: 'Backlog · TeamFlow',
+        loadComponent: () =>
+          import('./screens/backlog/backlog.screen').then(
+            (m) => m.BacklogScreen,
+          ),
+        children: [STORY_ROUTE],
+      },
+      {
+        path: '',
+        title: 'Board · TeamFlow',
+        component: BoardScreen,
+        children: [STORY_ROUTE],
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

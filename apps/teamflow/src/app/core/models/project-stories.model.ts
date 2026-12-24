@@ -10,11 +10,17 @@ export interface Sprint {
   endsOn: string | null;
 }
 
-export interface Board {
+/** The board or the backlog of a project. */
+export interface ProjectStories {
   project: Project;
-  /** Null when no sprint is active. */
+  /** The active sprint, or null. */
   sprint: Sprint | null;
-  /** In the order of their column. */
+  /** In order. On the board, the order inside their column. */
   stories: Story[];
   members: User[];
+}
+
+/** A story with what is needed to change it. */
+export interface StoryDetail extends Omit<ProjectStories, 'stories'> {
+  story: Story;
 }

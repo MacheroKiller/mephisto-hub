@@ -1,0 +1,32 @@
+:host {
+  position: fixed;
+  bottom: calc(var(--tf-bottom-nav-height) + var(--ds-space-6));
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  width: max-content;
+  max-width: calc(100vw - var(--ds-space-8));
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border: 1px solid var(--tf-accent);
+  border-radius: var(--tf-radius);
+  background-color: var(--tf-surface);
+  box-shadow: var(--tf-shadow);
+  font-size: var(--tf-fs-small);
+  translate: -50% 0;
+}
+
+:host(.toast--error) {
+  border-color: var(--tf-error);
+}
+
+.toast {
+  &__icon {
+    color: var(--tf-error);
+  }
+
+  &__dismiss {
+    margin-right: calc(-1 * var(--ds-space-2));
+  }
+}

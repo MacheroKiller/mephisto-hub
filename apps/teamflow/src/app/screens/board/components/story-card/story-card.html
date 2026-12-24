@@ -10,7 +10,15 @@
     <app-icon name="more-vert" [size]="20" />
   </button>
 </div>
-<h3 class="story-card__title">{{ story().title }}</h3>
+<h3 class="story-card__title">
+  <a
+    class="story-card__link"
+    aria-describedby="board-hint"
+    [id]="'story-' + story().id"
+    [routerLink]="url()"
+    >{{ story().title }}</a
+  >
+</h3>
 @if (story().description; as description) {
 <span class="story-card__description">{{ description }}</span>
 }
@@ -28,6 +36,15 @@
       Move to {{ column.label }}
     </button>
     }
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="sendToBacklog.emit()"
+    >
+      <app-icon name="list" [size]="18" />
+      Move to Backlog
+    </button>
     <div class="tf-menu__separator" role="separator"></div>
     <button
       class="tf-menu__item"

@@ -1,0 +1,61 @@
+<span class="backlog-row__ref">#{{ story().ref }}</span>
+<h2 class="backlog-row__title">
+  <a class="backlog-row__link" [id]="'story-' + story().id" [routerLink]="url()"
+    >{{ story().title }}</a
+  >
+</h2>
+<app-avatar class="backlog-row__avatar" [user]="assignee()" />
+@if (sprintName(); as sprint) {
+<button
+  class="backlog-row__add tf-button"
+  type="button"
+  [attr.aria-label]="'Add story ' + story().ref + ' to ' + sprint"
+  (click)="addToSprint.emit()"
+>
+  Add to sprint
+</button>
+}
+<button
+  class="backlog-row__menu tf-icon-button"
+  type="button"
+  [attr.aria-label]="'Move story ' + story().ref"
+  [cdkMenuTriggerFor]="moveMenu"
+>
+  <app-icon name="more-vert" [size]="20" />
+</button>
+
+<ng-template #moveMenu>
+  <div class="tf-menu" cdkMenu>
+    @if (sprintName(); as sprint) {
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="addToSprint.emit()"
+    >
+      <app-icon name="view-kanban" [size]="18" />
+      Add to {{ sprint }}
+    </button>
+    }
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isFirst()"
+      (cdkMenuItemTriggered)="shift.emit(-1)"
+    >
+      <app-icon name="arrow-upward" [size]="18" />
+      Move up
+    </button>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isLast()"
+      (cdkMenuItemTriggered)="shift.emit(1)"
+    >
+      <app-icon name="arrow-downward" [size]="18" />
+      Move down
+    </button>
+  </div>
+</ng-template>

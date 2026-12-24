@@ -8,6 +8,7 @@ import { Component, inject, input } from '@angular/core';
 import { Story, StoryStatus } from '../../../../core/models/story.model';
 import { User } from '../../../../core/models/user.model';
 import { Column } from '../../models/column.model';
+import { BoardService } from '../../services/board.service';
 import { StoryMoverService } from '../../services/story-mover.service';
 import { StoryCard } from '../story-card/story-card';
 
@@ -24,6 +25,7 @@ import { StoryCard } from '../story-card/story-card';
   },
 })
 export class BoardColumn {
+  protected readonly board = inject(BoardService);
   protected readonly mover = inject(StoryMoverService);
 
   readonly column = input.required<Column>();

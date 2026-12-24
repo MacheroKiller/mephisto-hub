@@ -7,14 +7,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { provideRouter } from '@angular/router';
 import { TEAMFLOW_ICONS } from '../../core/constants/icons.constant';
-import { Board } from '../../core/models/board.model';
+import { ProjectStories } from '../../core/models/project-stories.model';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
 import { BoardScreen } from './board.screen';
 
 const PROJECT = { id: 7, workspaceId: 1, name: 'Payments' };
 
-const BOARD: Board = {
+const BOARD: ProjectStories = {
   project: PROJECT,
   sprint: { id: 3, name: 'Sprint 1', startsOn: null, endsOn: null },
   stories: [
@@ -58,7 +58,7 @@ function setUp() {
     backend,
     answer,
     settle,
-    async open(board: Partial<Board> = {}) {
+    async open(board: Partial<ProjectStories> = {}) {
       await answer('/api/projects', [PROJECT]);
       await answer('/api/projects/7/board', { ...BOARD, ...board });
     },
@@ -118,7 +118,7 @@ describe('BoardScreen', () => {
       endsOn: '2026-03-28',
     };
     await open({ sprint });
-    expect(page.querySelector('.board__dates')?.textContent).toBe(
+    expect(page.querySelector('.screen-header__note')?.textContent).toBe(
       'Mar 14 – Mar 28',
     );
   });
@@ -147,9 +147,9 @@ describe('BoardScreen', () => {
     select.value = '8';
     select.dispatchEvent(new Event('change'));
     await answer('/api/projects/8/board', { ...BOARD, project: other });
-    expect(page.querySelector('.board__project-name')?.textContent).toBe(
-      'Mobile app',
-    );
+    expect(
+      page.querySelector('.screen-header__project-name')?.textContent,
+    ).toBe('Mobile app');
     expect(localStorage.getItem('teamflow-project')).toBe('8');
   });
 
@@ -170,7 +170,16 @@ describe('BoardScreen', () => {
     const noSprint = setUp();
     await noSprint.open({ sprint: null, stories: [] });
     expect(noSprint.page.textContent).toContain('No active sprint');
-    expect(noSprint.page.querySelector('.board__new')).toBeNull();
+    noSprint.page.querySelector<HTMLElement>('.screen-header__new')?.click();
+    const place = await vi.waitFor(() => {
+      const select =
+        noSprint.page.querySelector<HTMLSelectElement>('#new-story-view');
+      if (!select) throw new Error('The form is still loading');
+      return select;
+    });
+    expect([...place.options].map((option) => option.value)).toEqual([
+      'backlog',
+    ]);
     TestBed.resetTestingModule();
 
     const noStories = setUp();
@@ -187,6 +196,20 @@ describe('BoardScreen', () => {
     const request = await answer('/api/stories/11/position', {});
     expect(request.body).toEqual({ status: 'DONE', afterId: 13 });
     expect(document.activeElement?.id).toBe('story-11');
+  });
+
+  it('sends a story to the backlog, and says where it went', async () => {
+    const { page, open, choose, columns, answer } = setUp();
+    await open();
+    await choose(1, 'Move to Backlog');
+    expect(columns()).toEqual([['#2'], [], ['#3']]);
+    expect(document.activeElement?.id).toBe('story-12');
+
+    const request = await answer('/api/stories/11/place', {});
+    expect(request.body).toEqual({ sprintId: null, status: 'TODO' });
+    expect(page.querySelector('app-toast')?.textContent).toContain(
+      '#1 is now in the backlog',
+    );
   });
 
   it('reorders a story from its menu', async () => {
@@ -268,7 +291,7 @@ describe('BoardScreen', () => {
     async function openForm() {
       const board = setUp();
       await board.open();
-      board.page.querySelector<HTMLElement>('.board__new')?.click();
+      board.page.querySelector<HTMLElement>('.screen-header__new')?.click();
       await board.settle();
       const form = await vi.waitFor(() => {
         const found = board.page.querySelector('form');
@@ -314,6 +337,26 @@ describe('BoardScreen', () => {
       expect(columns()[0]).toEqual(['#1', '#2', '#4']);
       expect(page.querySelector('dialog')?.open).toBe(false);
       expect(title.value).toBe('');
+    });
+
+    it('suggests the sprint, and can go to the backlog instead', async () => {
+      const { page, form, submit, answer, columns } = await openForm();
+      const place = form.querySelector<HTMLSelectElement>('#new-story-view');
+      if (!place) throw new Error('There is no place to choose');
+      expect(place.value).toBe('board');
+
+      place.value = 'backlog';
+      place.dispatchEvent(new Event('input'));
+      await submit('Export report');
+      const request = await answer(
+        '/api/stories',
+        testStory({ id: 14, ref: 4, sprintId: null }),
+      );
+      expect(request.body).toMatchObject({ sprintId: null });
+      expect(columns()[0]).toEqual(['#1', '#2']);
+      expect(page.querySelector('app-toast')?.textContent).toContain(
+        '#4 was created in the backlog',
+      );
     });
 
     it('keeps what was written when it fails', async () => {

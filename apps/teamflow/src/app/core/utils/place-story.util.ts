@@ -1,4 +1,4 @@
-import { Story, StoryStatus } from '../../../core/models/story.model';
+import { Story, StoryStatus } from '../models/story.model';
 
 /** The same stories with one of them at `index` of the column `status`. */
 export function placeStory(

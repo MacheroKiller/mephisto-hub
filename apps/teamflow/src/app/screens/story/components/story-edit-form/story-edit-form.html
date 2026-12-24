@@ -1,0 +1,46 @@
+<form class="story-edit" novalidate (submit)="onSubmit($event)">
+  <div #body class="story-edit__body">
+    @if (theirs(); as theirs) {
+    <div class="story-edit__conflict" role="alert">
+      <strong class="story-edit__conflict-title"
+        >Someone else changed this story</strong
+      >
+      <span>Your text is still below and has not been saved. Now it says:</span>
+      <dl class="story-edit__theirs">
+        @for (change of theirChanges(); track change.label) {
+        <dt class="story-edit__label">{{ change.label }}</dt>
+        <dd class="story-edit__value">{{ change.value }}</dd>
+        }
+      </dl>
+      <button class="tf-button" type="button" (click)="saved.emit(theirs)">
+        Keep theirs and discard mine
+      </button>
+    </div>
+    }
+
+    <app-story-fields
+      idPrefix="story"
+      [fields]="storyForm"
+      [members]="members()"
+      [descriptionRows]="10"
+    />
+
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+  </div>
+
+  <footer class="story-edit__actions">
+    <button class="tf-button" type="button" (click)="cancelled.emit()">
+      Cancel
+    </button>
+    <button
+      class="tf-button tf-button--primary"
+      type="submit"
+      [disabled]="storyForm().submitting()"
+    >
+      @if (storyForm().submitting()) { Saving… } @else if (theirs()) { Save mine
+      } @else { Save }
+    </button>
+  </footer>
+</form>

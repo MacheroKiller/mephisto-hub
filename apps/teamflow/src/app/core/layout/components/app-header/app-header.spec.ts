@@ -3,13 +3,17 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { testToken } from '../../../utils/testing-token.util';
 import { TEAMFLOW_ICONS } from '../../../constants/icons.constant';
 import { AuthService } from '../../../services/auth.service';
 import { AppHeader } from './app-header';
+
+@Component({ template: '' })
+class Page {}
 
 describe('AppHeader', () => {
   it.each([
@@ -48,5 +52,30 @@ describe('AppHeader', () => {
     menu?.querySelector('button')?.click();
 
     expect(logout).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['/', 'Board'],
+    ['/stories/42', 'Board'],
+    ['/backlog', 'Backlog'],
+    ['/backlog/stories/42', 'Backlog'],
+  ])('at %s marks %s as the current screen', async (url, label) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: Page }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideIcons(TEAMFLOW_ICONS),
+      ],
+    });
+    await TestBed.inject(Router).navigateByUrl(url);
+    const fixture = TestBed.createComponent(AppHeader);
+    fixture.detectChanges();
+    const current = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'nav [aria-current=page]',
+    );
+    expect([...current].map((link) => link.textContent?.trim())).toEqual([
+      label,
+    ]);
   });
 });

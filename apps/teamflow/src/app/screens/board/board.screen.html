@@ -1,69 +1,13 @@
 @switch (board.state()) { @case ('loading') {
 <app-board-skeleton />
-} @case ('error') {
-<div class="board__message" role="alert">
-  <app-icon class="board__message-icon" name="error" [size]="32" />
-  <h1 class="board__message-title">Could not load the board</h1>
-  <span class="board__message-text"
-    >Check your connection and try again. Your stories are safe.</span
-  >
-  <button class="tf-button" type="button" (click)="board.retry()">Retry</button>
-</div>
-} @case ('no-project') {
-<div class="board__message">
-  <h1 class="board__message-title">You have no projects yet</h1>
-  <span class="board__message-text"
-    >Projects appear here once you belong to their workspace.</span
-  >
-</div>
-} @default { @let data = board.data()!;
-<header class="board__header">
-  <div class="board__heading">
-    <div class="board__project tf-label">
-      <span class="board__project-name">{{ data.project.name }}</span>
-      @if (projects().length > 1) {
-      <app-icon name="keyboard-arrow-down" [size]="20" />
-      <select
-        class="board__project-select"
-        aria-label="Project"
-        (change)="onProjectChange($event)"
-      >
-        @for (project of projects(); track project.id) {
-        <option
-          [value]="project.id"
-          [selected]="project.id === data.project.id"
-        >
-          {{ project.name }}
-        </option>
-        }
-      </select>
-      }
-    </div>
-    <h1 class="board__title">{{ data.sprint?.name ?? 'No active sprint' }}</h1>
-    @if (sprintDates(); as dates) {
-    <span class="board__dates tf-label">{{ dates }}</span>
-    }
-  </div>
-  @if (data.sprint) {
-  <button
-    class="board__new tf-button tf-button--primary"
-    type="button"
-    aria-label="New story"
-    (click)="creating.set(true)"
-  >
-    <app-icon name="add" [size]="20" />
-    <span class="board__new-text">New story</span>
-  </button>
-  }
-</header>
+} @case ('ready') { @let data = board.data()!;
+<app-screen-header
+  [heading]="data.sprint?.name ?? 'No active sprint'"
+  [note]="sprintDates()"
+  (create)="creating.set(true)"
+/>
 
-@if (board.state() === 'no-sprint') {
-<div class="board__message">
-  <span class="board__message-text"
-    >The board shows the active sprint, and this project has none.</span
-  >
-</div>
-} @else {
+@if (data.sprint) {
 <div class="board__tabs" role="group" aria-label="Column">
   @for (column of board.columns(); track column.status) {
   <button
@@ -99,38 +43,33 @@
   >Press Space to pick it up and move it with the arrow keys</span
 >
 <span class="ds-visually-hidden" role="status">{{ mover.announcement() }}</span>
+} @else {
+<span class="board__no-sprint"
+  >The board shows the active sprint, and this project has none.</span
+>
+}
 
 <!-- Apart from the first load: it brings the forms code with it. -->
 @defer (when creating(); prefetch on idle) {
-<app-create-story-modal
-  [(open)]="creating"
-  [members]="data.members"
-  (created)="onCreated($event)"
-/>
+<app-create-story-modal [(open)]="creating" (created)="onCreated($event)" />
 } @error {
-<div class="board__toast board__toast--error" role="alert">
-  Could not open the form. Reload the page and try again.
-</div>
-} } } } @if (mover.grabbed(); as story) {
-<div class="board__toast" aria-hidden="true">
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} } @default {
+<app-list-problem listName="board" />
+} } @if (mover.grabbed(); as story) {
+<app-toast aria-hidden="true">
   <span>Moving #{{ story.ref }}</span>
   <span class="board__keys"
     ><kbd class="board__key">Arrows</kbd> move
     <kbd class="board__key">Enter</kbd> drop
     <kbd class="board__key">Esc</kbd> cancel</span
   >
-</div>
-} @else if (board.failure(); as failure) {
-<div class="board__toast board__toast--error" role="alert">
-  <app-icon class="board__message-icon" name="error" [size]="20" />
-  {{ failure }}
-  <button
-    class="tf-icon-button"
-    type="button"
-    aria-label="Dismiss"
-    (click)="board.failure.set(null)"
-  >
-    <app-icon name="close" [size]="20" />
-  </button>
-</div>
+</app-toast>
+} @else {
+<app-list-notice />
 }
+
+<!-- The open story. Outside the states: reloading the board must not close it. -->
+<router-outlet />

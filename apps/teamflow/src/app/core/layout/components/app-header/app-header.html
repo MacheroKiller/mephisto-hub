@@ -5,14 +5,17 @@
   </a>
 
   <nav class="app-header__nav" aria-label="Main">
+    @for (link of links; track link.path) {
     <a
       class="app-header__link tf-label"
-      routerLink="/"
-      routerLinkActive="app-header__link--active"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-      >Board</a
+      [routerLink]="link.path"
+      [class.app-header__link--active]="link.path === activePath()"
+      [attr.aria-current]="link.path === activePath() ? 'page' : null"
     >
+      <app-icon class="app-header__link-icon" [name]="link.icon" />
+      {{ link.label }}
+    </a>
+    }
   </nav>
 
   <app-theme-toggle />

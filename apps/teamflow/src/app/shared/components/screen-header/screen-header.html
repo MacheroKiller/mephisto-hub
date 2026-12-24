@@ -1,0 +1,41 @@
+<header class="screen-header">
+  <div class="screen-header__heading">
+    <div class="screen-header__project tf-label">
+      <span class="screen-header__project-name"
+        >{{ list.data()?.project?.name }}</span
+      >
+      @if (projects().length > 1) {
+      <app-icon name="keyboard-arrow-down" [size]="20" />
+      <select
+        class="screen-header__project-select"
+        aria-label="Project"
+        (change)="onProjectChange($event)"
+      >
+        @for (project of projects(); track project.id) {
+        <option
+          [value]="project.id"
+          [selected]="project.id === list.data()?.project?.id"
+        >
+          {{ project.name }}
+        </option>
+        }
+      </select>
+      }
+    </div>
+    <h1 class="screen-header__title" id="screen-title" tabindex="-1">
+      {{ heading() }}
+    </h1>
+    @if (note(); as note) {
+    <span class="screen-header__note tf-label">{{ note }}</span>
+    }
+  </div>
+  <button
+    class="screen-header__new tf-button tf-button--primary"
+    type="button"
+    aria-label="New story"
+    (click)="create.emit()"
+  >
+    <app-icon name="add" [size]="20" />
+    <span class="screen-header__new-text">New story</span>
+  </button>
+</header>

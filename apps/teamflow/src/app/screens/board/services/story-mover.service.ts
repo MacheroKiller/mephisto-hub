@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Story, StoryStatus } from '../../../core/models/story.model';
+import { focusFirst } from '../../../core/utils/focus-first.util';
 import { BoardService } from './board.service';
 
 interface Grab {
@@ -51,6 +52,17 @@ export class StoryMoverService {
     this.announce(story, 'moved to');
   }
 
+  /** From the menu: out of the sprint. The focus goes to the next story. */
+  sendToBacklog(story: Story): void {
+    const { stories } = this.column(this.statusOf(story));
+    const index = this.indexOf(story);
+    const next = stories[index + 1] ?? stories[index - 1];
+    this.board.transfer(story);
+    afterNextRender(() => focusFirst(`story-${next?.id}`, 'screen-title'), {
+      injector: this.injector,
+    });
+  }
+
   /** From the menu: one place up or down. */
   shift(story: Story, step: -1 | 1): void {
     const index = this.indexOf(story);
@@ -61,7 +73,7 @@ export class StoryMoverService {
 
   onKeydown(event: KeyboardEvent, story: Story): void {
     // The menu button inside the card keeps its own keys.
-    if (event.target !== event.currentTarget) return;
+    if ((event.target as Element).id !== `story-${story.id}`) return;
 
     const grab = this.grab();
     if (!grab) {
@@ -147,12 +159,8 @@ export class StoryMoverService {
 
     afterNextRender(
       () => {
-        const card = document.getElementById(`story-${story.id}`);
-        card?.focus();
         // On phones the story may now be in a column that is not shown.
-        if (document.activeElement !== card) {
-          document.getElementById(`column-tab-${this.shownColumn()}`)?.focus();
-        }
+        focusFirst(`story-${story.id}`, `column-tab-${this.shownColumn()}`);
         this.isMovingFocus = false;
       },
       { injector: this.injector },

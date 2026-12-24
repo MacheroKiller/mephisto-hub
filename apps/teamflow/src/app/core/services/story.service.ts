@@ -1,6 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { NewStory, Story, StoryStatus } from '../models/story.model';
+import { StoryDetail } from '../models/project-stories.model';
+import {
+  NewStory,
+  Story,
+  StoryContent,
+  StoryStatus,
+} from '../models/story.model';
 
 const STORIES_ENDPOINT = '/api/stories';
 
@@ -8,15 +14,43 @@ const STORIES_ENDPOINT = '/api/stories';
 export class StoryService {
   private readonly http = inject(HttpClient);
 
+  detailUrl(storyId: number | string): string {
+    return `${STORIES_ENDPOINT}/${storyId}`;
+  }
+
+  detail(storyId: number) {
+    return this.http.get<StoryDetail>(this.detailUrl(storyId));
+  }
+
   create(story: NewStory) {
     return this.http.post<Story>(STORIES_ENDPOINT, story);
   }
 
-  /** The story goes right after `afterId`, or first when it is null. */
+  /** Answers 409 when the story no longer has the `version` that was read. */
+  edit(storyId: number, version: number, content: StoryContent) {
+    return this.http.put<Story>(this.detailUrl(storyId), {
+      ...content,
+      version,
+    });
+  }
+
+  /** Inside its list: right after `afterId`, or first when it is null. */
   move(storyId: number, status: StoryStatus, afterId: number | null) {
-    return this.http.patch<Story>(`${STORIES_ENDPOINT}/${storyId}/position`, {
+    return this.http.patch<Story>(`${this.detailUrl(storyId)}/position`, {
       status,
       afterId,
     });
+  }
+
+  /** To the end of a column of a sprint, or of the backlog (null). */
+  place(storyId: number, sprintId: number | null, status: StoryStatus) {
+    return this.http.patch<Story>(`${this.detailUrl(storyId)}/place`, {
+      sprintId,
+      status,
+    });
+  }
+
+  archive(storyId: number) {
+    return this.http.post<void>(`${this.detailUrl(storyId)}/archive`, null);
   }
 }

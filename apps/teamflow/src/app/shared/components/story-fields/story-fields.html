@@ -1,0 +1,48 @@
+<div class="tf-field">
+  <label class="tf-field__label" [attr.for]="idPrefix() + '-title'"
+    >Title</label
+  >
+  <input
+    #titleInput
+    class="tf-field__control"
+    autocomplete="off"
+    [id]="idPrefix() + '-title'"
+    [attr.aria-describedby]="idPrefix() + '-title-error'"
+    [attr.aria-invalid]="titleError() !== null"
+    [formField]="fields().title"
+  />
+  <span class="tf-field__error" [id]="idPrefix() + '-title-error'"
+    >{{ titleError() }}</span
+  >
+</div>
+
+<div class="tf-field">
+  <label class="tf-field__label" [attr.for]="idPrefix() + '-description'"
+    >Description (optional)</label
+  >
+  <textarea
+    class="story-fields__description tf-field__control"
+    [id]="idPrefix() + '-description'"
+    [rows]="descriptionRows()"
+    [formField]="fields().description"
+  ></textarea>
+</div>
+
+<div class="tf-field">
+  <label class="tf-field__label" [attr.for]="idPrefix() + '-assignee'"
+    >Assignee</label
+  >
+  <div class="tf-select">
+    <select
+      class="tf-field__control tf-select__control"
+      [id]="idPrefix() + '-assignee'"
+      [formField]="fields().assigneeId"
+    >
+      <option value="">Unassigned</option>
+      @for (member of members(); track member.id) {
+      <option [value]="member.id">{{ member.displayName }}</option>
+      }
+    </select>
+    <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
+  </div>
+</div>

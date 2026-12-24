@@ -16,10 +16,7 @@ export interface Story {
   updatedAt: string;
 }
 
-export interface NewStory {
-  projectId: number;
-  sprintId: number | null;
-  title: string;
-  description: string | null;
-  assigneeId: number | null;
-}
+export type NewStory = StoryContent & Pick<Story, 'projectId' | 'sprintId'>;
+
+/** What a person writes in a story. */
+export type StoryContent = Pick<Story, 'title' | 'description' | 'assigneeId'>;

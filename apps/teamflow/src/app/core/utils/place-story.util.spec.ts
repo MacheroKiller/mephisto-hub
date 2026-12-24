@@ -1,4 +1,4 @@
-import { testStory } from '../../../core/utils/testing-story.util';
+import { testStory } from './testing-story.util';
 import { placeStory } from './place-story.util';
 
 const STORIES = [

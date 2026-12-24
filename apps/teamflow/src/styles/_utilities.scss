@@ -113,6 +113,31 @@
   }
 }
 
+// A native select with the arrow of the app. It wraps the select and the icon.
+.tf-select {
+  position: relative;
+
+  &__control {
+    appearance: none;
+    padding-right: var(--ds-space-10);
+    cursor: pointer;
+
+    // Firefox indents the text of a select 4px more than that of an input.
+    @supports (-moz-appearance: none) {
+      padding-left: calc(var(--ds-space-3) - 4px);
+    }
+  }
+
+  &__arrow {
+    position: absolute;
+    top: 50%;
+    right: var(--ds-space-3);
+    color: var(--tf-text-muted);
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+}
+
 .tf-menu {
   display: flex;
   flex-direction: column;
