@@ -4,8 +4,14 @@ import { Icon } from '../../../shared/icon/icon';
 import { ProjectCardData } from './project-card.model';
 import { Tag } from '../../../shared/tag/tag';
 
-/** Width the capture is shown at, for `sizes`. */
-const CAPTURE_SIZES = '(min-width: 1024px) 380px, 82vw';
+/**
+ * Width the capture is shown at, for `sizes` (registry.scss --card-w):
+ * short desktops lay the card out sideways with a narrow capture; otherwise
+ * clamp(280px, 27vw, 520px) on desktop and min(82vw, 360px) below.
+ */
+const CAPTURE_SIZES =
+  '(min-width: 1024px) and (max-height: 960px) 180px, (min-width: 1926px) 520px, ' +
+  '(min-width: 1024px) 27vw, (max-width: 439px) 82vw, 360px';
 
 /**
  * A project card. "Dimmed" cards (not the active one, when the carousel
