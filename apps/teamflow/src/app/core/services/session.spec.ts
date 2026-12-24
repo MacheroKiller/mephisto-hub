@@ -11,11 +11,11 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { authGuard } from './auth.guard';
-import { guestGuard } from './guest.guard';
-import { authInterceptor } from './interceptor/auth.interceptor';
-import { AuthService } from './service/auth.service';
-import { testToken } from './testing-token.util';
+import { authGuard } from '../guards/auth.guard';
+import { guestGuard } from '../guards/guest.guard';
+import { authInterceptor } from '../interceptors/auth.interceptor';
+import { AuthService } from './auth.service';
+import { testToken } from '../utils/testing-token.util';
 
 const STORAGE_KEY = 'teamflow-auth-token';
 

@@ -7,10 +7,10 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { authInterceptor } from '../../core/auth/interceptor/auth.interceptor';
-import { AuthService } from '../../core/auth/service/auth.service';
-import { testToken } from '../../core/auth/testing-token.util';
-import { Login } from './login';
+import { authInterceptor } from '../../core/interceptors/auth.interceptor';
+import { AuthService } from '../../core/services/auth.service';
+import { testToken } from '../../core/utils/testing-token.util';
+import { LoginScreen } from './login.screen';
 
 @Component({ template: '' })
 class Page {}
@@ -19,7 +19,7 @@ async function openLogin(url = '/login') {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
-        { path: 'login', component: Login },
+        { path: 'login', component: LoginScreen },
         { path: '**', component: Page },
       ]),
       provideHttpClient(withInterceptors([authInterceptor])),
@@ -49,7 +49,7 @@ async function openLogin(url = '/login') {
   };
 }
 
-describe('Login', () => {
+describe('LoginScreen', () => {
   beforeEach(() => localStorage.clear());
 
   it('says the password is wrong on a 401, not that the session expired', async () => {

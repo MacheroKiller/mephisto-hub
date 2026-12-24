@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { Story, StoryStatus } from '../model/story.model';
+import { Story, StoryStatus } from '../models/story.model';
 
 @Service()
 export class StoryService {

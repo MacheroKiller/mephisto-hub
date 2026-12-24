@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { Navbar, NavLink } from '@mephisto-hub/design-system-ui';
-import { AuthService } from '../auth/service/auth.service';
+import { AuthService } from '../services/auth.service';
 
 const TEAMFLOW_LINKS: NavLink[] = [{ label: 'BOARD', href: '/' }];
 

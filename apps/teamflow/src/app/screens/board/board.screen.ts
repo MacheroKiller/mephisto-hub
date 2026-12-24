@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { CdkDropList, CdkDrag, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { MatButtonModule } from '@angular/material/button';
-import { Story, StoryStatus } from './model/story.model';
-import { StoryService } from './service/story.service';
+import { Story, StoryStatus } from '../../core/models/story.model';
+import { StoryService } from '../../core/services/story.service';
 
 interface ColumnDef {
   status: StoryStatus;
@@ -18,10 +18,10 @@ const COLUMNS: ColumnDef[] = [
 @Component({
   selector: 'app-board',
   imports: [CdkDropList, CdkDrag, MatButtonModule],
-  templateUrl: './board.html',
-  styleUrl: './board.scss',
+  templateUrl: './board.screen.html',
+  styleUrl: './board.screen.scss',
 })
-export class Board {
+export class BoardScreen {
   private readonly storyService = inject(StoryService);
 
   // Fixed for now: the redesign replaces it with the user's project.

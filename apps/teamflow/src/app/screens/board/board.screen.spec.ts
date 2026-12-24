@@ -4,8 +4,8 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Board } from './board';
-import { Story } from './model/story.model';
+import { BoardScreen } from './board.screen';
+import { Story } from '../../core/models/story.model';
 
 const STORY: Story = {
   id: 1,
@@ -22,7 +22,7 @@ function openBoard() {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting()],
   });
-  const fixture = TestBed.createComponent(Board);
+  const fixture = TestBed.createComponent(BoardScreen);
   const page = fixture.nativeElement as HTMLElement;
   const backend = TestBed.inject(HttpTestingController);
 
@@ -38,7 +38,7 @@ function openBoard() {
   };
 }
 
-describe('Board', () => {
+describe('BoardScreen', () => {
   it('shows the stories', async () => {
     const { page, answer } = openBoard();
     await answer(200, [STORY]);

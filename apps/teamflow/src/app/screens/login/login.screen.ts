@@ -6,8 +6,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { firstValueFrom } from 'rxjs';
-import { safeReturnUrl } from '../../core/auth/safe-return-url.util';
-import { AuthService } from '../../core/auth/service/auth.service';
+import { safeReturnUrl } from '../../core/utils/safe-return-url.util';
+import { AuthService } from '../../core/services/auth.service';
 
 interface Credentials {
   username: string;
@@ -17,10 +17,10 @@ interface Credentials {
 @Component({
   selector: 'app-login',
   imports: [MatButtonModule, MatFormFieldModule, MatInputModule, FormField],
-  templateUrl: './login.html',
-  styleUrl: './login.scss',
+  templateUrl: './login.screen.html',
+  styleUrl: './login.screen.scss',
 })
-export class Login {
+export class LoginScreen {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);

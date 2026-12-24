@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AuthService } from '../auth/service/auth.service';
+import { AuthService } from '../services/auth.service';
 import { AuthenticatedLayout } from './authenticated-layout';
 
 describe('AuthenticatedLayout', () => {
