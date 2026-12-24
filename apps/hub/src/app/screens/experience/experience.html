@@ -1,0 +1,52 @@
+<app-character-art class="screen-enter-end" character="experience" />
+
+<section
+  #area
+  class="screen-enter screen experience"
+  [class.experience--arsenal]="tab() === 'arsenal'"
+  aria-labelledby="screen-title"
+>
+  <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="2" />
+
+  <div class="experience__tabs" role="tablist" aria-label="Experience">
+    @for (item of tabs; track item.id) {
+      <button
+        #tabButton
+        type="button"
+        role="tab"
+        class="experience__tab"
+        [class.experience__tab--active]="tab() === item.id"
+        [id]="'tab-' + item.id"
+        [attr.aria-selected]="tab() === item.id"
+        [attr.aria-controls]="tab() === item.id ? 'panel-' + item.id : null"
+        [attr.tabindex]="tab() === item.id ? 0 : -1"
+        (click)="selectTab(item.id)"
+      >
+        {{ item.label }}
+      </button>
+    }
+  </div>
+
+  @if (tab() === 'missions') {
+    <div
+      id="panel-missions"
+      class="panel experience__panel"
+      role="tabpanel"
+      aria-labelledby="tab-missions"
+      tabindex="0"
+    >
+      <app-missions />
+    </div>
+  } @else {
+    <div
+      id="panel-arsenal"
+      class="panel experience__panel experience__panel--arsenal"
+      role="tabpanel"
+      aria-labelledby="tab-arsenal"
+    >
+      <app-arsenal />
+    </div>
+  }
+</section>
+
+<app-scroll-hint [target]="area" [arrowKeys]="tab() === 'missions'" />

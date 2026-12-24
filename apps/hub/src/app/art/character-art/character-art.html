@@ -1,0 +1,10 @@
+@if (art(); as art) {
+  <app-art-picture class="character-art__media" [image]="art.image" [sizes]="art.sizes" [priority]="priority()" />
+} @else {
+  <!-- Placeholder silhouette: same framing the image will have. -->
+  <svg class="character-art__fallback" [attr.viewBox]="fallbackViewBox()" preserveAspectRatio="xMidYMax meet">
+    <path d="M38 12 C30 4 28 -2 30 -6 C34 0 38 4 42 8 Z M62 12 C70 4 72 -2 70 -6 C66 0 62 4 58 8 Z" transform="translate(0 8)" />
+    <ellipse cx="50" cy="26" rx="13" ry="15" />
+    <path d="M50 40 C30 40 16 50 12 66 L4 210 L96 210 L88 66 C84 50 70 40 50 40 Z" />
+  </svg>
+}

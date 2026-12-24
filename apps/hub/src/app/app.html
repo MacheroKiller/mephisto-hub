@@ -1,8 +1,16 @@
-<app-navbar [links]="hubLinks" homeLabel="Mephisto Hub — inicio"></app-navbar
-><app-hero></app-hero>
-<app-registry [entries]="projectRegistryComputed()"></app-registry>
+<a class="skip-link" href="#main" (click)="skipToContent($event)">Skip to content</a>
 
-<app-about></app-about>
-<app-experience></app-experience>
-<app-contact></app-contact>
-<router-outlet></router-outlet>
+<app-background-layer />
+<app-top-plates class="shell__plates" />
+
+<main
+  #main
+  id="main"
+  class="shell__main"
+  [class.shell__main--leaving]="transition.leaving()"
+  tabindex="-1"
+>
+  <router-outlet />
+</main>
+
+<app-hud class="shell__hud" />

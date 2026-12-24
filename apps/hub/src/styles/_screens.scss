@@ -1,0 +1,98 @@
+// Each screen (the route component) fills the area between plates and HUD.
+// --content-w is the content column width; the character takes the rest and
+// never overlaps it.
+.shell__main > :not(router-outlet) {
+  --content-w: min(60vw, 820px);
+
+  position: relative;
+  display: block;
+
+  @media (min-width: 1024px) {
+    height: 100%;
+  }
+}
+
+// Content column of the screens (all but Home).
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: var(--content-w);
+  padding: clamp(16px, 4vh, 40px) var(--hub-gutter) 40px;
+
+  @media (min-width: 1024px) {
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  // Focusable only while it scrolls (see ScrollHint); the outline sits
+  // inside, since the column is clipped by <main>.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  // Short desktop viewports (1366×768, 1280×720): tighter spacing.
+  @media (min-width: 1024px) and (max-height: 820px) {
+    gap: 18px;
+    padding-top: 12px;
+  }
+
+  // Full width (Registry): the rule, the back plate and the content end at
+  // the same right margin as the role plate.
+  &--wide {
+    --content-w: 100%;
+  }
+
+  @media (max-width: 1023px) {
+    max-width: none;
+  }
+}
+
+// ── Screen transitions ──────────────────────────────────────────────────
+// Exit (~200 ms): the content fades with a slight blur, leaving only the
+// background. Enter (~300 ms): the content arrives from its side with a light
+// skew. Background, plates and HUD live outside <main> and do not animate.
+// SCREEN_LEAVE_MS (screen-transition.service.ts) must match.
+.shell__main--leaving > :not(router-outlet) {
+  animation: screen-leave 0.2s ease-in forwards;
+}
+
+.screen-enter {
+  animation: screen-enter-start 0.3s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+
+// The character enters from the side opposite the content.
+.screen-enter-end {
+  animation: screen-enter-end 0.3s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell__main--leaving > :not(router-outlet),
+  .screen-enter,
+  .screen-enter-end {
+    animation: none;
+  }
+}
+
+@keyframes screen-leave {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes screen-enter-start {
+  from {
+    opacity: 0;
+    transform: translateX(-64px) skewX(-8deg);
+  }
+}
+
+@keyframes screen-enter-end {
+  from {
+    opacity: 0;
+    transform: translateX(64px) skewX(-8deg);
+  }
+}

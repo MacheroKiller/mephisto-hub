@@ -1,0 +1,91 @@
+@use '@angular/material' as mat;
+
+// "Mephisto" palette, sampled from the original hero illustration.
+// Poster red #D3010E, bright red #F42028, deep red #8D1A21, black #0B0B0D,
+// white #F0F0F0, eye amber #F5B82E.
+// Dark is the default theme; light keeps the same red accent.
+html {
+  color-scheme: dark;
+
+  @include mat.theme(
+    (
+      color: mat.$red-palette,
+      typography: (
+        plain-family: 'Roboto',
+        brand-family: 'Roboto',
+        bold-weight: 700,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#b0000b, #ff4d4f),
+      'on-primary': light-dark(#ffffff, #1a0002),
+      'primary-container': light-dark(#d3010e, #d3010e),
+      'on-primary-container': light-dark(#ffffff, #ffffff),
+      secondary: light-dark(#0b0b0d, #f0f0f0),
+      'on-secondary': light-dark(#f0f0f0, #0b0b0d),
+      'secondary-container': light-dark(#e2d9d8, #241416),
+      'on-secondary-container': light-dark(#1a0d0e, #f0e4e3),
+      tertiary: light-dark(#7a4f00, #f5b82e),
+      'on-tertiary': light-dark(#ffffff, #2a1a00),
+      'tertiary-container': light-dark(#ffdda0, #5c3d00),
+      'on-tertiary-container': light-dark(#2a1a00, #ffdda0),
+      error: light-dark(#ba1a1a, #ffb4ab),
+      'on-error': light-dark(#ffffff, #690005),
+      'error-container': light-dark(#ffdad6, #93000a),
+      'on-error-container': light-dark(#410002, #ffdad6),
+      surface: light-dark(#f7f2f1, #0b0b0d),
+      'on-surface': light-dark(#0b0b0d, #f0f0f0),
+      'on-surface-variant': light-dark(#4a3f40, #c9bdbd),
+      'surface-container-lowest': light-dark(#ffffff, #050506),
+      'surface-container-low': light-dark(#f1eaea, #120b0c),
+      'surface-container': light-dark(#eae2e1, #180c0e),
+      'surface-container-high': light-dark(#e3dada, #201113),
+      'surface-container-highest': light-dark(#dcd2d1, #29171a),
+      'surface-bright': light-dark(#f7f2f1, #2f2022),
+      'surface-dim': light-dark(#ddd4d3, #0b0b0d),
+      'surface-variant': light-dark(#e8dedd, #29171a),
+      'surface-tint': light-dark(#b0000b, #ff4d4f),
+      'inverse-surface': light-dark(#0b0b0d, #f0f0f0),
+      'inverse-on-surface': light-dark(#f0f0f0, #0b0b0d),
+      'inverse-primary': light-dark(#ff4d4f, #b0000b),
+      outline: light-dark(#7a6a6b, #9a8a8b),
+      'outline-variant': light-dark(#cdbfbf, #3d2a2c),
+      background: light-dark(#f7f2f1, #0b0b0d),
+      'on-background': light-dark(#0b0b0d, #f0f0f0),
+      scrim: light-dark(#000000, #000000),
+      shadow: light-dark(#000000, #000000),
+    )
+  );
+}
+
+// Fixed brand colours: they do not change with the theme, because the hero
+// and the red surfaces look the same in light and dark.
+:root {
+  --hub-red: #d3010e;
+  --hub-red-bright: #f42028;
+  --hub-red-deep: #8d1a21;
+  --hub-ink: #0b0b0d;
+  --hub-paper: #f0f0f0;
+  --hub-amber: #f5b82e;
+  --hub-on-red: #ffffff;
+  // Outline star over the red background: light red, translucent.
+  --hub-star: rgb(255 128 134 / 55%);
+  --hub-focus: light-dark(#0b0b0d, #f5b82e);
+
+  // Panels that follow the theme (project cards, Registry states, Home's
+  // tagline): white with black text in light, black with white in dark.
+  // Plates and the HUD keep the fixed ink and paper.
+  --hub-panel: light-dark(#ffffff, var(--hub-ink));
+  --hub-on-panel: light-dark(var(--hub-ink), var(--hub-paper));
+  --hub-panel-muted: color-mix(in srgb, var(--hub-on-panel) 78%, var(--hub-panel));
+  --hub-panel-line: color-mix(in srgb, var(--hub-on-panel) 18%, var(--hub-panel));
+
+  // Status dots on project cards.
+  --hub-signal-green: light-dark(#1f8f3f, #4ade80);
+}

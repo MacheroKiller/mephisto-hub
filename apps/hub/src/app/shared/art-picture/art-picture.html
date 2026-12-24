@@ -1,0 +1,14 @@
+<picture class="art-picture">
+  <source type="image/avif" [attr.srcset]="avif()" [attr.sizes]="sizes()" />
+  <source type="image/webp" [attr.srcset]="webp()" [attr.sizes]="sizes()" />
+  <img
+    class="art-picture__image"
+    [src]="src()"
+    [width]="image().width"
+    [height]="image().height"
+    [attr.fetchpriority]="priority() ? 'high' : null"
+    [attr.loading]="lazy() ? 'lazy' : null"
+    [attr.decoding]="lazy() ? 'async' : null"
+    alt=""
+  />
+</picture>

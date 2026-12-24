@@ -4,6 +4,9 @@
   </a>
   <nav class="navbar__links" aria-label="Navegación principal">
     @for (link of links(); track link.href) {
+    @if (link.type === 'anchor') {
+    <a class="navbar__link" [href]="link.href">{{ link.label }}</a>
+    } @else {
     <a
       class="navbar__link"
       [routerLink]="link.href"
@@ -13,7 +16,7 @@
     >
       {{ link.label }}
     </a>
-    }
+    } }
   </nav>
   <button
     class="navbar__toggle"

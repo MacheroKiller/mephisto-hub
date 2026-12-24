@@ -1,0 +1,30 @@
+<nav class="hero-menu" aria-label="Main menu">
+  <div class="hero-menu__stage">
+    <!-- A single band that slides to the active option. -->
+    <span #band class="hero-menu__band" aria-hidden="true">
+      <span class="hero-menu__cursor"></span>
+    </span>
+
+    <ul class="hero-menu__list">
+      @for (item of items; track item.path; let i = $index) {
+        <li class="hero-menu__item" [class.hero-menu__item--active]="i === active()">
+          <a
+            #link
+            class="hero-menu__link"
+            [routerLink]="item.path"
+            [attr.data-resume-focus]="i === active() ? '' : null"
+            (mouseenter)="nav.select(i)"
+            (focus)="nav.select(i)"
+          >
+            <app-cutout-word
+              class="hero-menu__word"
+              [text]="item.label"
+              [seed]="i"
+              [active]="i === active()"
+            />
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</nav>

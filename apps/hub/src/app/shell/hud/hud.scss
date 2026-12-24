@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 10;
+
+  // Tablet and mobile: the bar sticks to the bottom while scrolling.
+  @media (max-width: 1023px) {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+.hud {
+  --hub-focus: var(--hub-amber);
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 6px var(--hub-gutter);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hub-paper);
+  background-color: var(--hub-ink);
+  border-top: 3px solid var(--hub-red);
+
+  // Very narrow screens (320 px): MENU, theme and clock fit on one line.
+  @media (max-width: 359px) {
+    gap: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+
+    @media (max-width: 1023px) {
+      display: none;
+    }
+  }
+
+  &__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__key {
+    padding: 2px 8px;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--hub-ink);
+    background-color: var(--hub-paper);
+
+    &--red {
+      color: var(--hub-on-red);
+      background-color: var(--hub-red);
+    }
+  }
+
+  &__menu {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px 8px 10px;
+    font-weight: 700;
+    color: var(--hub-ink);
+    text-decoration: none;
+    background-color: var(--hub-paper);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+
+    @media (max-width: 1023px) {
+      display: inline-flex;
+    }
+  }
+
+  &__icon {
+    width: 24px;
+    height: 24px;
+
+    &--small {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+  }
+
+  &__theme {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 36px;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--hub-amber);
+    }
+  }
+
+  &__clock {
+    display: flex;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  &__time {
+    color: var(--hub-amber);
+  }
+}

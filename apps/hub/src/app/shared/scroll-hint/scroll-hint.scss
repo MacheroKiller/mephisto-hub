@@ -1,0 +1,49 @@
+:host {
+  position: absolute;
+  bottom: 0;
+  left: var(--hub-gutter);
+  z-index: 1;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  width: calc(min(var(--content-w), 100%) - var(--hub-gutter) * 2);
+  height: 96px;
+  padding-bottom: 10px;
+  background: linear-gradient(to bottom, transparent, var(--mat-sys-surface) 75%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+
+  @media (min-width: 1024px) {
+    display: flex;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+:host(.scroll-hint--visible) {
+  opacity: 1;
+}
+
+.scroll-hint__arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 30px;
+  color: var(--hub-paper);
+  background-color: var(--hub-ink);
+  box-shadow: 3px 3px 0 var(--hub-red);
+  animation: scroll-hint-bob 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes scroll-hint-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}

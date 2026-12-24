@@ -1,0 +1,52 @@
+// Fallback with Roboto's metrics: while the web font loads, text takes almost
+// the same space and the layout does not shift (CLS).
+@font-face {
+  font-family: 'Roboto Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 100.3%;
+  ascent-override: 92.7%;
+  descent-override: 24.4%;
+  line-gap-override: 0%;
+}
+
+// Hub typography and scale. Loaded after `typography` (libs) and overrides
+// --font-display only in this app; TeamFlow keeps Space Grotesk.
+:root {
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Roboto', 'Roboto Fallback', system-ui, sans-serif;
+
+  --fs-mono: 0.875rem;
+  --fs-body: 1.0625rem;
+  --fs-lead: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem);
+  --fs-h3: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+
+  --hub-gutter: 32px;
+
+  @media (max-width: 720px) {
+    --hub-gutter: 20px;
+  }
+}
+
+// Red canvas: on phones the scroll bounce shows the body, which must match
+// the screens' red, never the light theme's surface.
+body {
+  margin: 0;
+  color: var(--mat-sys-on-surface);
+  background-color: var(--hub-red);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--hub-focus);
+  outline-offset: 3px;
+}
+
+// Programmatic focus targets (each screen's h1 after navigating, <main> from
+// the skip link): they take focus so screen readers announce the new screen,
+// but they are not controls and get no outline.
+[tabindex='-1']:focus {
+  outline: none;
+}

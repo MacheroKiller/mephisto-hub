@@ -1,0 +1,86 @@
+// Pieces shared by several screens. Only what is identical everywhere it is
+// used lives here; variations stay in their component.
+
+// "Skip to content": hidden until it takes keyboard focus.
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 12px 20px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--hub-on-red);
+  background-color: var(--hub-ink);
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+// Text for screen readers only.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Content panel over the background (About, Experience, Contact): theme
+// surface with the ink drop shadow.
+.panel {
+  padding: 24px 28px;
+  color: var(--mat-sys-on-surface);
+  background-color: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
+  box-shadow: 8px 8px 0 var(--hub-ink);
+
+  @media (max-width: 720px) {
+    padding: 20px;
+  }
+}
+
+// Slanted paper button with a red drop (About's "Contact", Contact's
+// actions). The plate is a ::before, so a clip-path never clips the focus
+// outline.
+.cut-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 26px 8px 20px;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hub-ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  // The paper shape (::before) and its red shadow (::after): the shadow is a
+  // copy of the shape, because clip-path would cut off a box-shadow.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--hub-paper);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+
+  &::after {
+    z-index: -2;
+    background-color: var(--hub-red);
+    transform: translate(5px, 5px);
+  }
+
+  &:hover::before {
+    background-color: var(--hub-amber);
+  }
+}

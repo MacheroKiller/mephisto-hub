@@ -1,0 +1,104 @@
+:host {
+  display: block;
+}
+
+.screen-header {
+  display: grid;
+  grid-template-areas:
+    'heading back'
+    'rule rule';
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 12px 24px;
+  color: var(--hub-paper);
+
+  &__heading {
+    grid-area: heading;
+  }
+
+  // Mobile: no ESC · BACK (the HUD has MENU); kicker, title and rule stack.
+  @media (max-width: 1023px) {
+    grid-template-areas:
+      'kicker'
+      'title'
+      'rule';
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+
+    &__heading {
+      display: contents;
+    }
+
+    &__kicker {
+      grid-area: kicker;
+      margin-bottom: 0;
+      letter-spacing: 0.12em;
+    }
+
+    &__back {
+      display: none;
+    }
+
+    &__title {
+      grid-area: title;
+    }
+  }
+
+  // Black plate: the background has white and black stripes behind the text.
+  &__kicker {
+    display: block;
+    width: fit-content;
+    margin-bottom: 10px;
+    padding: 3px 10px;
+    background-color: var(--hub-ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+  }
+
+  &__title {
+    --cutout-size: clamp(2.5rem, 1rem + 3vw, 4.25rem);
+
+    width: fit-content;
+    margin: 0;
+    font-weight: 400;
+
+    @media (max-width: 1023px) {
+      --cutout-size: min(2.5rem, 9vw);
+    }
+
+    @media (min-width: 1024px) and (max-height: 820px) {
+      --cutout-size: 2.75rem;
+    }
+  }
+
+  &__back {
+    grid-area: back;
+    align-self: center;
+    padding: 8px 18px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--hub-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    background-color: var(--hub-paper);
+    box-shadow: 4px 4px 0 var(--hub-ink);
+    transform: skewX(-12deg) rotate(-2deg);
+
+    &:hover {
+      color: var(--hub-on-red);
+      background-color: var(--hub-red);
+    }
+  }
+
+  &__rule {
+    grid-area: rule;
+    height: 8px;
+    background-color: var(--hub-ink);
+    clip-path: polygon(0 0, 100% 30%, 100% 100%, 0 100%);
+  }
+}
