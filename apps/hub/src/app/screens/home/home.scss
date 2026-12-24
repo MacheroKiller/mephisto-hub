@@ -46,7 +46,8 @@
     padding: 18px 48px 18px 20px;
     font-size: var(--fs-lead);
     line-height: 1.45;
-    background-color: var(--hub-ink);
+    color: var(--hub-on-panel);
+    background-color: var(--hub-panel);
     border-left: 6px solid var(--hub-red-bright);
     clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
     transform: rotate(-1deg);

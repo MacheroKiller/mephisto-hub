@@ -78,8 +78,16 @@ html {
   --hub-star: rgb(255 128 134 / 55%);
   --hub-focus: light-dark(#0b0b0d, #f5b82e);
 
-  // Signal green for status dots on the always-black project cards.
-  --hub-signal-green: #4ade80;
+  // Panels that follow the theme (project cards, Registry states, Home's
+  // tagline): white with black text in light, black with white in dark.
+  // Plates and the HUD keep the fixed ink and paper.
+  --hub-panel: light-dark(#ffffff, var(--hub-ink));
+  --hub-on-panel: light-dark(var(--hub-ink), var(--hub-paper));
+  --hub-panel-muted: color-mix(in srgb, var(--hub-on-panel) 78%, var(--hub-panel));
+  --hub-panel-line: color-mix(in srgb, var(--hub-on-panel) 18%, var(--hub-panel));
+
+  // Status dots on project cards.
+  --hub-signal-green: light-dark(#1f8f3f, #4ade80);
   --hub-status-deployed: light-dark(#1b6e35, #4ade80);
   --hub-status-active: var(--mat-sys-primary);
   --hub-status-staging: var(--mat-sys-tertiary);
