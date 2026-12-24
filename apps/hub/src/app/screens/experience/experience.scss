@@ -44,32 +44,6 @@
     }
   }
 
-  &__keys {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-    padding: 4px 10px;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--hub-paper);
-    background-color: var(--hub-ink);
-
-    @media (max-width: 1023px) {
-      display: none;
-    }
-  }
-
-  &__key {
-    padding: 0 6px;
-    font-size: 0.875rem;
-    font-family: inherit;
-    color: var(--hub-ink);
-    background-color: var(--hub-paper);
-  }
-
   // Desktop ARSENAL: the column itself does not scroll; the panel shrinks to
   // the room left and the list scrolls inside it (see Arsenal).
   &--arsenal {

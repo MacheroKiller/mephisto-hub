@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { GENERATED_ART } from '../../art/art.generated';
 import { CharacterArt } from '../../art/character-art/character-art';
+import { HINT, HudLegend } from '../../core/hud-legend.service';
 import { CutoutWord } from '../../shared/cutout-word/cutout-word';
 import { HeroMenu } from './hero-menu/hero-menu';
 
@@ -16,4 +17,8 @@ export class Home {
   // With the shared background and home.webp, the character is separate; if
   // either is missing, the background uses main.webp, which includes it.
   protected readonly hasArt = !!(GENERATED_ART.background && GENERATED_ART.characters.home);
+
+  constructor() {
+    inject(HudLegend).show(() => [HINT.select, HINT.confirm]);
+  }
 }

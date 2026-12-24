@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CharacterArt } from '../../art/character-art/character-art';
+import { HINT, HudLegend } from '../../core/hud-legend.service';
 import { isForeignShortcut } from '../../core/keyboard';
 import { SCREENS } from '../../core/screens';
 import { Icon } from '../../shared/icon/icon';
@@ -26,6 +27,10 @@ export class AboutScreen {
   );
 
   private readonly scrollHint = viewChild.required(ScrollHint);
+
+  constructor() {
+    inject(HudLegend).show(() => (this.scrollHint().scrollable() ? [HINT.scroll] : []));
+  }
 
   // ↑ ↓ scroll the text when it does not fit (desktop); otherwise the keys
   // keep their default behaviour.

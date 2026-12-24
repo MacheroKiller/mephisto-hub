@@ -14,6 +14,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
+import { HINT, HudLegend } from '../../core/hud-legend.service';
 import { isForeignShortcut } from '../../core/keyboard';
 import { onScrollEnd } from '../../core/scroll-end';
 import { ProjectsService } from '../../core/projects.service';
@@ -108,6 +109,8 @@ export class RegistryScreen {
   private targetLeft: number | null = null;
 
   constructor() {
+    inject(HudLegend).show(() => (this.cards().length >= 2 ? [HINT.selectSide] : []));
+
     const destroyRef = inject(DestroyRef);
     let observed: HTMLElement | null = null;
     let stopSettled: (() => void) | null = null;

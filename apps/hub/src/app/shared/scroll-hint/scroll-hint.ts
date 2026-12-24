@@ -34,7 +34,8 @@ export class ScrollHint {
   readonly target = input.required<HTMLElement>();
 
   protected readonly more = signal(false);
-  private scrollable = false;
+  /** The column has more content than fits (for the HUD's ↑↓ Scroll). */
+  readonly scrollable = signal(false);
   /** Destination of a smooth scroll in progress, so repeated keys add up. */
   private pendingTop: number | null = null;
 
@@ -83,7 +84,7 @@ export class ScrollHint {
 
   /** Scrolls the column a step up or down; false if it does not scroll. */
   scrollStep(direction: 1 | -1): boolean {
-    if (!this.scrollable) return false;
+    if (!this.scrollable()) return false;
     const area = this.target();
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const max = area.scrollHeight - area.clientHeight;
@@ -96,9 +97,10 @@ export class ScrollHint {
 
   private update(area: HTMLElement): void {
     const max = area.scrollHeight - area.clientHeight;
-    this.scrollable = max > 4 && getComputedStyle(area).overflowY !== 'visible';
-    this.more.set(this.scrollable && area.scrollTop < max - 4);
-    if (this.scrollable) area.tabIndex = 0;
+    const scrollable = max > 4 && getComputedStyle(area).overflowY !== 'visible';
+    this.scrollable.set(scrollable);
+    this.more.set(scrollable && area.scrollTop < max - 4);
+    if (scrollable) area.tabIndex = 0;
     else area.removeAttribute('tabindex');
   }
 }

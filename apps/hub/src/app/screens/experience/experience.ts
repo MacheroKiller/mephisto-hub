@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  inject,
   signal,
   viewChild,
   viewChildren,
 } from '@angular/core';
 import { CharacterArt } from '../../art/character-art/character-art';
+import { HINT, HudLegend } from '../../core/hud-legend.service';
 import { isForeignShortcut } from '../../core/keyboard';
 import { SCREENS } from '../../core/screens';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
@@ -41,6 +43,13 @@ export class ExperienceScreen {
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLElement>>('tabButton');
   private readonly scrollHint = viewChild.required(ScrollHint);
+
+  constructor() {
+    inject(HudLegend).show(() => {
+      if (this.tab() === 'arsenal') return [HINT.select, HINT.tab];
+      return this.scrollHint().scrollable() ? [HINT.scroll, HINT.tab] : [HINT.tab];
+    });
+  }
 
   protected selectTab(id: TabId): void {
     this.tab.set(id);

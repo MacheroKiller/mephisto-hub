@@ -1,7 +1,8 @@
 <footer class="hud">
   <span class="hud__legend" aria-hidden="true">
-    <span class="hud__hint"><kbd class="hud__key">↑↓</kbd> Select</span>
-    <span class="hud__hint"><kbd class="hud__key">Enter</kbd> Confirm</span>
+    @for (hint of legend.hints(); track $index) {
+      <span class="hud__hint"><kbd class="hud__key">{{ hint.keys }}</kbd> {{ hint.label }}</span>
+    }
     @if (!isHome()) {
       <span class="hud__hint"><kbd class="hud__key hud__key--red">Esc</kbd> Back</span>
     }
