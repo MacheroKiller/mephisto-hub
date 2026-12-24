@@ -3,6 +3,11 @@
   --band-bleed: 400px;
   --link-end: 88px;
 
+  // Short desktop viewports: the menu scales with the height.
+  @media (min-width: 1024px) and (max-height: 820px) {
+    --menu-size: clamp(2rem, 6.4vh, 3rem);
+  }
+
   // Mobile: EXPERIENCE fits on one line at 360 px.
   @media (max-width: 1023px) {
     --menu-size: min(2rem, 8vw);

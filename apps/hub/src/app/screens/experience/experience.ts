@@ -3,12 +3,14 @@ import {
   Component,
   ElementRef,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import { CharacterArt } from '../../art/character-art/character-art';
 import { isForeignShortcut } from '../../core/keyboard';
 import { SCREENS } from '../../core/screens';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
+import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
 import { Arsenal } from './arsenal/arsenal';
 import { Missions } from './missions/missions';
 
@@ -20,12 +22,13 @@ const TABS: readonly { id: TabId; label: string }[] = [
 ];
 
 /**
- * Experience screen with MISSIONS and ARSENAL tabs. ← → switch tabs
- * wherever focus is, except in text fields or with modifier keys.
+ * Experience screen with MISSIONS and ARSENAL tabs. ← → switch tabs and, in
+ * MISSIONS, ↑ ↓ scroll the content (ARSENAL uses them for its rows), wherever
+ * focus is, except in text fields or with modifier keys.
  */
 @Component({
   selector: 'app-experience-screen',
-  imports: [CharacterArt, ScreenHeader, Missions, Arsenal],
+  imports: [CharacterArt, ScreenHeader, Missions, Arsenal, ScrollHint],
   templateUrl: './experience.html',
   styleUrl: './experience.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,14 +40,24 @@ export class ExperienceScreen {
   protected readonly tab = signal<TabId>('missions');
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLElement>>('tabButton');
+  private readonly scrollHint = viewChild.required(ScrollHint);
 
   protected selectTab(id: TabId): void {
     this.tab.set(id);
   }
 
   protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     if (isForeignShortcut(event)) return;
+
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      if (this.tab() === 'missions' && this.scrollHint().scrollStep(direction)) {
+        event.preventDefault();
+      }
+      return;
+    }
+
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 
     event.preventDefault();
     const current = TABS.findIndex(({ id }) => id === this.tab());

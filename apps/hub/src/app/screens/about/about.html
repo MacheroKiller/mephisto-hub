@@ -1,6 +1,6 @@
 <app-character-art class="screen-enter-end" character="about" />
 
-<section class="screen-enter screen about" aria-labelledby="screen-title">
+<section #area class="screen-enter screen about" aria-labelledby="screen-title">
   <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="1" />
 
   <div class="about__panel">
@@ -52,3 +52,5 @@
     </div>
   </div>
 </section>
+
+<app-scroll-hint [target]="area" />

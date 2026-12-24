@@ -57,6 +57,34 @@
     margin-top: 32px;
   }
 
+  // Short desktop viewports (a laptop with the browser open is ~650px tall):
+  // sizes follow the height too, so the whole menu fits without scrolling.
+  @media (min-width: 1024px) and (max-height: 820px) {
+    padding-top: 16px;
+    padding-bottom: 16px;
+
+    &__title {
+      margin-bottom: 16px;
+    }
+
+    &__word,
+    &__slab {
+      --cutout-size: min(clamp(2.75rem, 0.5rem + 3.6vw, 5rem), 8vh);
+
+      font-size: min(clamp(2.75rem, 0.5rem + 3.6vw, 5rem), 8vh);
+    }
+
+    &__tagline {
+      max-width: 44ch;
+      padding-block: 12px;
+      font-size: 1.0625rem;
+    }
+
+    &__menu {
+      margin-top: 16px;
+    }
+  }
+
   // Tablet and mobile: character on top, content below.
   @media (max-width: 1023px) {
     --menu-band: var(--hub-red);

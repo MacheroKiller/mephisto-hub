@@ -1,6 +1,6 @@
 <app-character-art class="screen-enter-end" character="experience" />
 
-<section class="screen-enter screen experience" aria-labelledby="screen-title">
+<section #area class="screen-enter screen experience" aria-labelledby="screen-title">
   <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="2" />
 
   <div class="experience__tabs" role="tablist" aria-label="Experience">
@@ -49,3 +49,5 @@
     </div>
   }
 </section>
+
+<app-scroll-hint [target]="area" />

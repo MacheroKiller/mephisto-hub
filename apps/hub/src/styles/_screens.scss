@@ -26,6 +26,12 @@
     overscroll-behavior: contain;
   }
 
+  // Focusable only while it scrolls (see ScrollHint); the outline sits
+  // inside, since the column is clipped by <main>.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
   // Short desktop viewports (1366×768, 1280×720): tighter spacing.
   @media (min-width: 1024px) and (max-height: 820px) {
     gap: 18px;

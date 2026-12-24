@@ -1,8 +1,10 @@
 <app-character-art class="screen-enter-end" character="contact" />
 
-<section class="screen-enter screen" aria-labelledby="screen-title">
+<section #area class="screen-enter screen" aria-labelledby="screen-title">
   <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="4" />
   <div class="screen__panel">
     <app-contact />
   </div>
 </section>
+
+<app-scroll-hint [target]="area" />
