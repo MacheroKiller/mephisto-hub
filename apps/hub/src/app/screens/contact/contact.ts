@@ -12,6 +12,12 @@ import { CHANNELS, EMAIL } from './contact.data';
 const COPIED_MS = 2000;
 
 /**
+ * Gap between clearing the status region and writing the message, so the DOM
+ * sees the empty text first and a repeated message is read out again.
+ */
+const ANNOUNCE_GAP_MS = 100;
+
+/**
  * Contact screen: the three channels as a selection list (↑ ↓ or the
  * pointer select, Enter or a click opens), plus Copy for the email address.
  */
@@ -40,10 +46,14 @@ export class ContactScreen {
   /** Read out by the status region. */
   protected readonly announcement = signal('');
   private copiedTimer?: ReturnType<typeof setTimeout>;
+  private announceTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     this.legend.show(() => [HINT.select, HINT.confirm]);
-    this.destroyRef.onDestroy(() => clearTimeout(this.copiedTimer));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.copiedTimer);
+      clearTimeout(this.announceTimer);
+    });
   }
 
   protected async copyEmail(value: HTMLElement): Promise<void> {
@@ -62,10 +72,12 @@ export class ContactScreen {
     }
   }
 
-  // The same message twice in a row must still be read out.
+  // The same message twice in a row must still be read out. A microtask runs
+  // before Angular renders the empty text, so the DOM would never change.
   private announce(message: string): void {
+    clearTimeout(this.announceTimer);
     this.announcement.set('');
-    queueMicrotask(() => this.announcement.set(message));
+    this.announceTimer = setTimeout(() => this.announcement.set(message), ANNOUNCE_GAP_MS);
   }
 
   // On phones the list can be scrolled out of view: arrows then scroll the
