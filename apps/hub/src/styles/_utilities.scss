@@ -1,6 +1,24 @@
 // Pieces shared by several screens. Only what is identical everywhere it is
 // used lives here; variations stay in their component.
 
+// "Skip to content": hidden until it takes keyboard focus.
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 12px 20px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--hub-on-red);
+  background-color: var(--hub-ink);
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
 // Text for screen readers only.
 .visually-hidden {
   position: absolute;

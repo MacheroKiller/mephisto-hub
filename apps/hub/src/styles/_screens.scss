@@ -47,48 +47,6 @@
   @media (max-width: 1023px) {
     max-width: none;
   }
-
-  // Temporary: the previous page's sections are shown inside a panel that
-  // reads well in both themes until each screen is redesigned.
-  &__panel {
-    padding: 28px 32px;
-    color: var(--mat-sys-on-surface);
-    background-color: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
-    box-shadow: 8px 8px 0 var(--hub-ink);
-
-    .section {
-      --section-bg: transparent;
-      --section-fg: var(--mat-sys-on-surface);
-      --section-muted: var(--mat-sys-on-surface-variant);
-      --section-accent: var(--mat-sys-primary);
-      --section-panel: var(--mat-sys-surface-container);
-      --section-line: var(--mat-sys-outline-variant);
-      --cut-color: var(--hub-red);
-      --cut-fg: var(--hub-on-red);
-      --hub-focus: inherit;
-
-      margin: 0;
-      padding: 0;
-      clip-path: none;
-
-      &::before {
-        display: none;
-      }
-    }
-
-    .section__header {
-      display: none;
-    }
-
-    // The About note uses fixed light text, so its panel stays black.
-    .about {
-      --section-panel: var(--hub-ink);
-    }
-
-    .section__inner {
-      max-width: none;
-    }
-  }
 }
 
 // ── Screen transitions ──────────────────────────────────────────────────
