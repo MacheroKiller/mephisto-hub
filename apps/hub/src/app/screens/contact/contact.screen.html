@@ -11,7 +11,7 @@
     <ul class="contact__channels" aria-label="Channels">
       @for (channel of channels; track channel.id; let i = $index) {
         @let active = i === nav.active();
-        <li class="contact__channel" [class.contact__channel--active]="active">
+        <li class="contact__channel ds-row ds-wrap ds-align-center" [class.contact__channel--active]="active">
           <a
             #channelLink
             class="contact__row"
@@ -30,7 +30,7 @@
               <app-icon [name]="channel.external ? 'open-in-new' : 'arrow-forward'" [size]="16" />
             </span>
             @if (channel.external) {
-              <span class="visually-hidden">(opens in a new tab)</span>
+              <span class="ds-visually-hidden">(opens in a new tab)</span>
             }
           </a>
 
@@ -40,7 +40,7 @@
               @if (copied()) {
                 Copied
               } @else {
-                Copy<span class="visually-hidden"> email address</span>
+                Copy<span class="ds-visually-hidden"> email address</span>
               }
             </button>
           }
@@ -48,9 +48,9 @@
       }
     </ul>
 
-    <span class="visually-hidden" role="status">{{ announcement() }}</span>
+    <span class="ds-visually-hidden" role="status">{{ announcement() }}</span>
 
-    <footer class="contact__footer">
+    <footer class="contact__footer ds-row ds-wrap">
       <span>© {{ year }} Amin Esteban Barbosa Vargas</span>
       <span>Built with Angular · Nx · Bun</span>
     </footer>
