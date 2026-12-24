@@ -1,17 +1,17 @@
 @for (mission of missions; track mission.company + mission.dateRange; let n = $index) {
-  <article class="mission">
-    <div class="mission__meta">
-      <span class="mission__code">Mission {{ (n + 1).toString().padStart(2, '0') }}</span>
-      <span class="mission__dates">{{ mission.dateRange }}</span>
+  <article class="missions">
+    <div class="missions__meta">
+      <span class="missions__code">Mission {{ (n + 1).toString().padStart(2, '0') }}</span>
+      <span class="missions__dates">{{ mission.dateRange }}</span>
       @if (mission.current) {
-        <span class="mission__status">Active</span>
+        <span class="missions__status">Active</span>
       }
     </div>
-    <h2 class="mission__role">{{ mission.role }}</h2>
-    <span class="mission__company">{{ mission.company }} · {{ mission.location }}</span>
-    <ul class="mission__log">
+    <h2 class="missions__role">{{ mission.role }}</h2>
+    <span class="missions__company">{{ mission.company }} · {{ mission.location }}</span>
+    <ul class="missions__log">
       @for (highlight of mission.highlights; track highlight) {
-        <li class="mission__entry">{{ highlight }}</li>
+        <li class="missions__entry">{{ highlight }}</li>
       }
     </ul>
   </article>

@@ -38,7 +38,7 @@ const SCALES = [1, 0.88, 1.06, 0.94, 1.1, 0.9];
   selector: 'app-cutout-word',
   templateUrl: './cutout-word.component.html',
   styleUrl: './cutout-word.component.scss',
-  host: { '[class.cutout--active]': 'active()' },
+  host: { '[class.cutout-word--active]': 'active()' },
 })
 export class CutoutWordComponent {
   readonly text = input.required<string>();

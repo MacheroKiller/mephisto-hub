@@ -11,7 +11,7 @@
   letter-spacing: 0.12em;
 }
 
-.plates {
+.top-plates {
   &__brand {
     padding: 6px 14px;
     color: var(--hub-paper);
@@ -47,7 +47,7 @@
       letter-spacing: 0.02em;
       white-space: nowrap;
 
-      :host(:not(.plates--home)) & {
+      :host(:not(.top-plates--home)) & {
         display: none;
       }
     }

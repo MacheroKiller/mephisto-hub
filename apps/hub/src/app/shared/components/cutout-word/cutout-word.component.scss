@@ -4,7 +4,7 @@
   line-height: 1;
 }
 
-.cutout {
+.cutout-word {
   // Lines only break between words, never inside one.
   &__word {
     display: inline-flex;
@@ -63,18 +63,18 @@
 }
 
 // Selected option: slightly larger letters with a cascading pop.
-:host(.cutout--active) .cutout__letter {
+:host(.cutout-word--active) .cutout-word__letter {
   transform: rotate(var(--tilt, 0deg)) scale(1.14);
   animation: cutout-pop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
   animation-delay: calc(var(--i, 0) * 22ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cutout__letter {
+  .cutout-word__letter {
     transition: none;
   }
 
-  :host(.cutout--active) .cutout__letter {
+  :host(.cutout-word--active) .cutout-word__letter {
     animation: none;
   }
 }
