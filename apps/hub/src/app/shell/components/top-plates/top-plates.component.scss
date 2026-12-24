@@ -1,27 +1,29 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
 :host {
+  @include mono-label;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  padding: 16px var(--hub-gutter) 8px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
+  gap: var(--ds-space-3) var(--ds-space-6);
+  padding: var(--ds-space-4) var(--hub-gutter) var(--ds-space-2);
   font-weight: 700;
-  letter-spacing: 0.12em;
 }
 
 .top-plates {
   &__brand {
-    padding: 6px 14px;
-    color: var(--hub-paper);
+    @include plate-ink;
+    @include hard-shadow(
+      4px,
+      color-mix(in srgb, var(--hub-ink) 45%, transparent)
+    );
+    padding: var(--ds-space-1-5) var(--ds-space-3-5);
     text-decoration: none;
-    background-color: var(--hub-ink);
-    box-shadow: 4px 4px 0 color-mix(in srgb, var(--hub-ink) 45%, transparent);
 
     &:hover {
-      color: var(--hub-ink);
-      background-color: var(--hub-paper);
+      @include plate-paper;
     }
 
     &:focus-visible {
@@ -34,16 +36,15 @@
   }
 
   &__role {
+    @include plate-paper;
+    @include hard-shadow(4px);
     display: block;
-    padding: 6px 18px;
-    color: var(--hub-ink);
-    background-color: var(--hub-paper);
-    box-shadow: 4px 4px 0 var(--hub-ink);
+    padding: var(--ds-space-1-5) var(--ds-space-4-5);
     transform: skewX(-12deg) rotate(-1.5deg);
 
     // Phones: on one line, and only on Home (other screens need the room).
-    @media (max-width: 1023px) {
-      padding-inline: 12px;
+    @include compact {
+      padding-inline: var(--ds-space-3);
       letter-spacing: 0.02em;
       white-space: nowrap;
 
