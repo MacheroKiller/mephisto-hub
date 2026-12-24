@@ -1,3 +1,6 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
 // About: one readable panel (.panel). Keyword plates and the name plate use the fixed
 // brand colours; the panel uses theme surfaces.
 
@@ -9,21 +12,23 @@
       'lead'
       'copy'
       'side';
-    gap: 18px;
+    gap: var(--ds-space-4-5);
 
     // .panel, with a little more room at the bottom.
-    @media (min-width: 721px) {
-      padding-bottom: 28px;
+    padding-bottom: var(--ds-space-7);
+
+    @include phone {
+      padding-bottom: var(--ds-space-5);
     }
 
     // Wide desktop: copy on the left, note, stack and contact on the right.
-    @media (min-width: 1280px) {
+    @include wide {
       grid-template-areas:
         'name name'
         'lead lead'
         'copy side';
       grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-      gap: 16px 28px;
+      gap: var(--ds-space-4) var(--ds-space-7);
     }
   }
 
@@ -31,7 +36,7 @@
     grid-area: copy;
     display: grid;
     align-content: start;
-    gap: 14px;
+    gap: var(--ds-space-3-5);
   }
 
   &__side {
@@ -39,25 +44,22 @@
     display: grid;
     align-content: start;
     justify-items: start;
-    gap: 18px;
+    gap: var(--ds-space-4-5);
   }
 
   &__name {
+    @include mono-label(0.16em);
+    @include plate-ink;
+    @include hard-shadow(4px, var(--hub-red));
     grid-area: name;
     justify-self: start;
     margin-top: -38px;
-    padding: 3px 12px;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
+    padding: 3px var(--ds-space-3);
     font-weight: 700;
-    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--hub-paper);
-    background-color: var(--hub-ink);
-    box-shadow: 4px 4px 0 var(--hub-red);
     transform: rotate(-1.5deg);
 
-    @media (max-width: 720px) {
+    @include phone {
       letter-spacing: 0.06em;
     }
   }
@@ -70,33 +72,28 @@
   }
 
   &__text {
-    display: block;
     max-width: 66ch;
     line-height: 1.6;
   }
 
   &__key {
-    padding: 0 6px;
+    @include plate-red;
+    padding: 0 var(--ds-space-1-5);
     font-weight: 700;
-    color: var(--hub-on-red);
-    background-color: var(--hub-red);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
 
   &__note {
+    @include plate-ink;
     display: grid;
-    gap: 8px;
-    padding: 18px 22px;
-    color: var(--hub-paper);
-    background-color: var(--hub-ink);
-    border-left: 6px solid var(--hub-red);
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-4-5) 22px;
+    border-left: var(--hub-edge);
   }
 
   &__note-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
-    letter-spacing: 0.08em;
+    @include mono-label(0.08em);
     color: var(--hub-amber);
   }
 
@@ -105,11 +102,6 @@
   }
 
   &__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @include list-reset;
   }
 }
