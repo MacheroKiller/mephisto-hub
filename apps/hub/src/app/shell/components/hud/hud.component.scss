@@ -1,0 +1,101 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+:host {
+  display: block;
+  position: relative;
+  z-index: 10;
+
+  // Tablet and mobile: the bar sticks to the bottom while scrolling.
+  @include compact {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+.hud {
+  --hub-focus: var(--hub-amber);
+
+  gap: var(--ds-space-4);
+  min-height: 48px;
+  padding: var(--ds-space-1-5) var(--hub-gutter);
+  @include mono-label;
+  @include plate-ink;
+  text-transform: uppercase;
+  border-top: 3px solid var(--hub-red);
+
+  // Very narrow screens (320 px): MENU, theme and clock fit on one line.
+  @media (max-width: 359px) {
+    gap: var(--ds-space-2);
+    letter-spacing: 0.06em;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2) var(--ds-space-5);
+
+    @include compact {
+      display: none;
+    }
+  }
+
+  &__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+  }
+
+  &__key {
+    @include plate-paper;
+    padding: var(--ds-space-0-5) var(--ds-space-2);
+    font-family: inherit;
+    font-weight: 700;
+
+    &--red {
+      @include plate-red;
+    }
+  }
+
+  &__menu {
+    @include plate-paper;
+    @include slanted(10px);
+    display: none;
+    align-items: center;
+    gap: var(--ds-space-1-5);
+    padding: var(--ds-space-2) var(--ds-space-3-5) var(--ds-space-2)
+      var(--ds-space-2-5);
+    font-weight: 700;
+    text-decoration: none;
+
+    @include compact {
+      display: inline-flex;
+    }
+  }
+
+  &__status {
+    margin-left: auto;
+  }
+
+  &__theme {
+    @include button-reset;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 36px;
+    padding: 0;
+    color: inherit;
+
+    &:hover {
+      color: var(--hub-amber);
+    }
+  }
+
+  &__clock {
+    white-space: nowrap;
+  }
+
+  &__time {
+    color: var(--hub-amber);
+  }
+}

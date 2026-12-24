@@ -1,12 +1,6 @@
-// Types for the images that `bun run hub:art` generates (see art.generated.ts).
-
-/**
- * Background `sizes`. Used by <app-background-layer> and by the preload the
- * script writes into index.html: they must be identical so it is not
- * downloaded twice. On tablet and mobile the background is heavily cropped, so
- * a smaller file is enough.
- */
-export const BACKGROUND_SIZES = '(max-width: 1023px) 80vh, (max-aspect-ratio: 16/9) 178vh, 100vw';
+// Types for the images that `bun run hub:art` generates (see art.generated.ts) and for
+// how they are framed on screen (see art.config.ts).
+import { ScreenId } from '../core/models/screen.model';
 
 export type CharacterId = 'home' | 'about' | 'experience' | 'contact';
 
@@ -27,15 +21,22 @@ export interface GeneratedArt {
   projects: Record<string, GeneratedImage>;
 }
 
-/** srcset of a generated image in the requested format. */
-export function artSrcset(image: GeneratedImage, format: 'avif' | 'webp'): string {
-  return image.widths
-    .map((w) => `${image.base}-${w}.${format}?v=${image.hash} ${w}w`)
-    .join(', ');
-}
-
-/** URL of the largest width, for the fallback `src`. */
-export function artSrc(image: GeneratedImage, format: 'avif' | 'webp'): string {
-  const widest = image.widths[image.widths.length - 1];
-  return `${image.base}-${widest}.${format}?v=${image.hash}`;
+export interface CharacterFrame {
+  screen: ScreenId;
+  /**
+   * Desktop: character height as a % of the screen area (between the plates
+   * and the HUD), and offset from the right and bottom edges in %.
+   */
+  height: string;
+  right: string;
+  bottom: string;
+  /** Multiplier on `height`, for fine-tuning without touching the rest. */
+  scale: number;
+  /** Focus point (object-position) when the space is narrower. */
+  focus: string;
+  /** Tablet and mobile: height of the character above the content. */
+  mobileHeight: string;
+  mobileFocus: string;
+  /** Width/height ratio of the placeholder silhouette when the image is missing. */
+  fallbackAspect: number;
 }

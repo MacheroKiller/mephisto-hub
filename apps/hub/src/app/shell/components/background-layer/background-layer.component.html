@@ -1,0 +1,27 @@
+<div class="background-layer">
+  @switch (mode) {
+    @case ('shared') {
+      @if (background; as image) {
+        <app-art-picture class="background-layer__media" [image]="image" [sizes]="sizes" [priority]="true" />
+      }
+    }
+    @case ('provisional') {
+      <div class="background-layer__halftone"></div>
+      <div class="background-layer__band"></div>
+    }
+  }
+
+  <!-- Same box as the illustration once cropped by object-fit: cover. -->
+  <div
+    class="background-layer__art-box"
+    [style.--star-x.%]="screen().star.x"
+    [style.--star-y.%]="screen().star.y"
+    [style.--star-scale]="screen().star.scale"
+    [style.--star-rotate]="screen().star.rotate"
+  >
+    <svg class="background-layer__star" viewBox="-4 -4 108 108">
+      <path class="background-layer__star-line" d="M50 0l13 34h37L70 56l12 40-32-23-32 23 12-40L0 34h37z" />
+      <path class="background-layer__star-line background-layer__star-inner" d="M50 0l13 34h37L70 56l12 40-32-23-32 23 12-40L0 34h37z" />
+    </svg>
+  </div>
+</div>

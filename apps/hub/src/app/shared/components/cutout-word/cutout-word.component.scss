@@ -1,0 +1,87 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+:host {
+  display: inline-flex;
+  font-size: var(--cutout-size, 3rem);
+  line-height: 1;
+}
+
+.cutout-word {
+  // Lines only break between words, never inside one.
+  &__word {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.12em 0.32em;
+  }
+
+  &__chunk {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__letter {
+    @include hard-shadow(3px);
+    display: inline-grid;
+    place-items: center;
+    min-width: 0.78em;
+    height: 1.12em;
+    margin-right: -0.06em;
+    padding: 0.04em 0.08em 0;
+    font-family: var(--font-display);
+    font-size: calc(1em * var(--scale, 1));
+    font-weight: 400;
+    line-height: 1;
+    border: 2px solid var(--hub-ink);
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+
+    &--paper {
+      @include plate-paper;
+    }
+
+    &--paper-red {
+      color: var(--hub-red);
+      background-color: var(--hub-paper);
+    }
+
+    &--red {
+      @include plate-red;
+    }
+
+    &--ink {
+      @include plate-ink;
+      border-color: var(--hub-paper);
+    }
+
+    &--alt {
+      font-family: var(--font-body);
+      font-weight: 700;
+    }
+  }
+}
+
+// Selected option: slightly larger letters with a cascading pop.
+:host(.cutout-word--active) .cutout-word__letter {
+  transform: rotate(var(--tilt, 0deg)) scale(1.14);
+  animation: cutout-pop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+
+@include reduced-motion {
+  .cutout-word__letter {
+    transition: none;
+  }
+
+  :host(.cutout-word--active) .cutout-word__letter {
+    animation: none;
+  }
+}
+
+@keyframes cutout-pop {
+  from {
+    transform: rotate(calc(var(--tilt, 0deg) * -1.6)) translateY(-10px)
+      scale(1.25);
+  }
+}

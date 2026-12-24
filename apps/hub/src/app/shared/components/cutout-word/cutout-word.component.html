@@ -1,0 +1,17 @@
+<span class="ds-visually-hidden">{{ text() }}</span>
+<span class="cutout-word__word" aria-hidden="true">
+  @for (word of words(); track $index) {
+    <span class="cutout-word__chunk">
+      @for (letter of word; track letter.index) {
+        <span
+          class="cutout-word__letter cutout-word__letter--{{ letter.variant }}"
+          [class.cutout-word__letter--alt]="letter.alt"
+          [style.--tilt]="letter.tilt"
+          [style.--scale]="letter.scale"
+          [style.--i]="letter.index"
+          >{{ letter.char }}</span
+        >
+      }
+    </span>
+  }
+</span>

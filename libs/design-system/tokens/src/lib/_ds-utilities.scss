@@ -1,0 +1,33 @@
+// Load once, in the app's styles.scss and before its own styles.
+@use 'ds' as *;
+
+.ds-row {
+  display: flex;
+}
+
+.ds-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-wrap {
+  flex-wrap: wrap;
+}
+
+.ds-align-center {
+  align-items: center;
+}
+
+.ds-visually-hidden {
+  @include visually-hidden;
+}
+
+@each $name, $step in $space-steps {
+  .ds-gap-#{$name} {
+    gap: var(--ds-space-#{$name});
+  }
+
+  .ds-p-#{$name} {
+    padding: var(--ds-space-#{$name});
+  }
+}

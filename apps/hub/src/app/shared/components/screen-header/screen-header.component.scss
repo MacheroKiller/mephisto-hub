@@ -1,0 +1,101 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+:host {
+  display: block;
+}
+
+.screen-header {
+  display: grid;
+  grid-template-areas:
+    'heading back'
+    'rule rule';
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--ds-space-3) var(--ds-space-6);
+  color: var(--hub-paper);
+
+  &__heading {
+    grid-area: heading;
+  }
+
+  // Mobile: no ESC · BACK (the HUD has MENU); kicker, title and rule stack.
+  @include compact {
+    grid-template-areas:
+      'kicker'
+      'title'
+      'rule';
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+
+    &__heading {
+      display: contents;
+    }
+
+    &__kicker {
+      grid-area: kicker;
+      margin-bottom: 0;
+      letter-spacing: 0.12em;
+    }
+
+    &__back {
+      display: none;
+    }
+
+    &__title {
+      grid-area: title;
+    }
+  }
+
+  // Black plate: the background has white and black stripes behind the text.
+  &__kicker {
+    @include mono-label(0.2em);
+    display: block;
+    width: fit-content;
+    margin-bottom: var(--ds-space-2-5);
+    padding: 3px var(--ds-space-2-5);
+    background-color: var(--hub-ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  &__title {
+    --cutout-size: clamp(2.5rem, 1rem + 3vw, 4.25rem);
+
+    width: fit-content;
+    margin: 0;
+    font-weight: 400;
+
+    @include compact {
+      --cutout-size: min(2.5rem, 9vw);
+    }
+
+    @include short-desktop {
+      --cutout-size: 2.75rem;
+    }
+  }
+
+  &__back {
+    @include mono-label;
+    @include plate-paper;
+    @include hard-shadow(4px);
+    grid-area: back;
+    align-self: center;
+    padding: var(--ds-space-2) var(--ds-space-4-5);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transform: skewX(-12deg) rotate(-2deg);
+
+    &:hover {
+      @include plate-red;
+    }
+  }
+
+  &__rule {
+    grid-area: rule;
+    height: 8px;
+    background-color: var(--hub-ink);
+    clip-path: polygon(0 0, 100% 30%, 100% 100%, 0 100%);
+  }
+}

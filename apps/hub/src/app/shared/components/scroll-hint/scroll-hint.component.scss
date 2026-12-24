@@ -1,0 +1,55 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+:host {
+  position: absolute;
+  bottom: 0;
+  left: var(--hub-gutter);
+  z-index: 1;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  width: calc(min(var(--content-w), 100%) - var(--hub-gutter) * 2);
+  height: 96px;
+  padding-bottom: var(--ds-space-2-5);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--mat-sys-surface) 75%
+  );
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+
+  @include desktop {
+    display: flex;
+  }
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+:host(.scroll-hint--visible) {
+  opacity: 1;
+}
+
+.scroll-hint__arrow {
+  @include plate-ink;
+  @include hard-shadow(3px, var(--hub-red));
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 30px;
+  animation: scroll-hint-bob 1.2s ease-in-out infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes scroll-hint-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}

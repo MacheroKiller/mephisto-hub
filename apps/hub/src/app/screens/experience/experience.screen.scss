@@ -1,0 +1,58 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+// Tabs, MISSIONS and ARSENAL. Panels use theme surfaces; plates keep the
+// fixed ink/paper/red brand colours in both themes.
+
+.experience {
+  &__tab {
+    @include button-reset;
+    @include display-text(1.5rem);
+    position: relative;
+    isolation: isolate;
+    padding: var(--ds-space-1) var(--ds-space-6) var(--ds-space-1-5);
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    color: var(--hub-paper);
+
+    // Skewed plate behind the label (a clip-path on the button itself would
+    // also clip its focus outline).
+    &::before {
+      @include backing-plate(var(--hub-ink));
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    &--active {
+      color: var(--hub-ink);
+
+      &::before {
+        background-color: var(--hub-paper);
+        box-shadow: inset 0 -6px 0 var(--hub-red-bright);
+      }
+    }
+  }
+
+  // Desktop ARSENAL: the column itself does not scroll; the panel shrinks to
+  // the room left and the list scrolls inside it (see Arsenal).
+  &--arsenal {
+    @include desktop {
+      overflow: hidden;
+    }
+  }
+
+  &__panel--arsenal {
+    @include desktop {
+      display: flex;
+      flex-direction: column;
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+  }
+
+  &__arsenal {
+    @include desktop {
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+  }
+}

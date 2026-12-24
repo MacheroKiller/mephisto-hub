@@ -1,0 +1,81 @@
+// Hub shapes. Sass only: it outputs no CSS, so any component can use it.
+@use 'ds' as ds;
+
+@mixin mono-label($tracking: 0.12em) {
+  @include ds.text(var(--font-mono), var(--fs-mono), $tracking);
+}
+
+@mixin display-text($size) {
+  @include ds.text(var(--font-display), $size);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+@mixin hard-shadow($offset, $color: var(--hub-ink)) {
+  box-shadow: $offset $offset 0 $color;
+}
+
+@mixin slanted($cut) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - #{$cut}) 100%, 0 100%);
+}
+
+// The ▶ next to the selected option.
+@mixin cursor-mark($width, $height) {
+  width: $width;
+  height: $height;
+  background-color: var(--hub-paper);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+@mixin diamond($size) {
+  width: $size;
+  height: $size;
+  transform: rotate(45deg);
+}
+
+// Text and background always change together, to keep the contrast.
+@mixin plate-red {
+  color: var(--hub-on-red);
+  background-color: var(--hub-red);
+}
+
+@mixin plate-paper {
+  color: var(--hub-ink);
+  background-color: var(--hub-paper);
+}
+
+@mixin plate-ink {
+  color: var(--hub-paper);
+  background-color: var(--hub-ink);
+}
+
+// For a ::before behind the text. Its parent needs `position: relative` and
+// `isolation: isolate`.
+@mixin backing-plate($color) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: $color;
+}
+
+// The red band behind the selected row; the active row sets `opacity: 1`.
+@mixin selection-band {
+  @include backing-plate(var(--hub-red));
+  @include slanted(16px);
+  opacity: 0;
+}
+
+// A content column that scrolls inside the screen. Use it inside `desktop`.
+@mixin scroll-column {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+// A laptop with the browser open is about 650px tall.
+@mixin short-desktop {
+  @media (min-width: 1024px) and (max-height: 820px) {
+    @content;
+  }
+}

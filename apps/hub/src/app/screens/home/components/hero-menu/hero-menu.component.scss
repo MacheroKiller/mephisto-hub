@@ -1,0 +1,104 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+.hero-menu {
+  --menu-size: clamp(2rem, 1rem + 2.2vw, 3rem);
+  --band-bleed: 400px;
+  --link-end: 88px;
+
+  // Short desktop viewports: the menu scales with the height.
+  @include short-desktop {
+    --menu-size: clamp(2rem, 6.4vh, 3rem);
+  }
+
+  // Mobile: EXPERIENCE fits on one line at 360 px.
+  @include compact {
+    --menu-size: min(2rem, 8vw);
+    --link-end: 56px;
+  }
+
+  &__list {
+    @include list-reset;
+    align-items: flex-start;
+  }
+
+  // Positioned container: the band is measured against it.
+  &__stage {
+    position: relative;
+    isolation: isolate;
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: var(--ds-space-1-5) var(--link-end) var(--ds-space-1-5) 0;
+    color: inherit;
+    text-decoration: none;
+
+    // Focus always matches the active option (focusing a link selects it),
+    // so the band already is the visible focus indicator.
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  // A single band coming out of the left edge. The component writes its
+  // position and width to --y/--h/--w for the active option.
+  &__band {
+    position: absolute;
+    top: 0;
+    left: calc(var(--band-bleed) * -1);
+    z-index: -1;
+    width: calc(var(--w, 0px) + var(--band-bleed));
+    height: var(--h, 0px);
+    background-color: var(--menu-band, var(--hub-ink));
+    clip-path: polygon(0 4%, 100% 0, calc(100% - 28px) 100%, 0 96%);
+    opacity: 0;
+    transform: translateY(var(--y, 0px));
+    pointer-events: none;
+
+    // Red bottom edge.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 6px;
+      background-color: var(--menu-band-shadow, var(--hub-red-bright));
+    }
+
+    &--ready {
+      opacity: 1;
+      transition:
+        transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1),
+        width 0.3s cubic-bezier(0.3, 1.3, 0.5, 1),
+        height 0.3s ease;
+    }
+  }
+
+  &__word {
+    --cutout-size: var(--menu-size);
+
+    transition: transform 0.22s var(--hub-ease);
+  }
+
+  &__item--active &__word {
+    transform: translateX(16px);
+  }
+
+  // ▶ at the tip of the band.
+  &__cursor {
+    @include cursor-mark(22px, 24px);
+    position: absolute;
+    top: 50%;
+    right: 40px;
+    transform: translateY(-50%);
+  }
+
+  @include reduced-motion {
+    &__band--ready,
+    &__word {
+      transition: none;
+    }
+  }
+}

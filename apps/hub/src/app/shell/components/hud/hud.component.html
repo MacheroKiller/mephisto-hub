@@ -1,0 +1,34 @@
+<footer class="hud ds-row ds-align-center">
+  <span class="hud__legend" aria-hidden="true">
+    @for (hint of legend.hints(); track $index) {
+      <span class="hud__hint"><kbd class="hud__key">{{ hint.keys }}</kbd> {{ hint.label }}</span>
+    }
+    @if (!isHome()) {
+      <span class="hud__hint"><kbd class="hud__key hud__key--red">Esc</kbd> Back</span>
+    }
+  </span>
+
+  @if (!isHome()) {
+    <a class="hud__menu" routerLink="/">
+      <app-icon name="arrow-back" [size]="18" />
+      Menu
+    </a>
+  }
+
+  <div class="hud__status ds-row ds-align-center ds-gap-4">
+    <button
+      type="button"
+      class="hud__theme"
+      [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      (click)="theme.toggle($event)"
+    >
+      <app-icon [name]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
+    </button>
+
+    <span class="hud__clock ds-row ds-gap-2">
+      <span class="ds-visually-hidden">Local time in Colombia:</span>
+      <time class="hud__time">{{ time() }}</time>
+      <span aria-hidden="true">· COLOMBIA</span>
+    </span>
+  </div>
+</footer>

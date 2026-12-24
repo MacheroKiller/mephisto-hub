@@ -1,0 +1,144 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+// Registry: full width, no character. The track scrolls horizontally with
+// snap points and runs to the screen edges; when every card fits it just
+// centres them on the screen.
+
+.registry {
+  --card-w: clamp(280px, 27vw, 520px);
+
+  @include phone {
+    --card-w: min(82vw, 360px);
+  }
+
+  // Desktop up to 960px tall uses horizontal cards (see ProjectCard).
+  @media (min-width: 1024px) and (max-height: 960px) {
+    --card-w: clamp(420px, 42vw, 640px);
+
+    padding-bottom: var(--ds-space-4);
+
+    .registry__track {
+      padding-bottom: var(--ds-space-3);
+
+      // Laptops at ~650px: the counter row must fit too.
+      @media (max-height: 700px) {
+        padding-bottom: var(--ds-space-1-5);
+      }
+    }
+
+    .registry__carousel {
+      gap: var(--ds-space-1);
+    }
+  }
+
+  &__carousel {
+    display: grid;
+    gap: var(--ds-space-3);
+  }
+
+  &__controls {
+    justify-content: flex-end;
+  }
+
+  &__counter {
+    @include mono-label;
+    @include plate-ink;
+    margin-right: var(--ds-space-1-5);
+    padding: var(--ds-space-1) var(--ds-space-3);
+    font-weight: 700;
+  }
+
+  &__arrow {
+    @include plate-paper;
+    @include hard-shadow(4px, var(--hub-red));
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      @include plate-red;
+    }
+
+    &:disabled {
+      @include plate-ink;
+      box-shadow: none;
+      cursor: default;
+    }
+  }
+
+  &__track {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    // Out to the screen edges (the column has the gutter as padding); the
+    // side padding lets the first and last cards reach the centre.
+    margin-inline: calc(var(--hub-gutter) * -1);
+    padding: var(--ds-space-2)
+      calc((100% + var(--hub-gutter) * 2 - var(--card-w)) / 2) var(--ds-space-5);
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--hub-paper) transparent;
+    scrollbar-width: thin;
+
+    &--fits {
+      // "safe": if the loading placeholders overflow, start at the left.
+      justify-content: safe center;
+      padding-inline: var(--hub-gutter);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__slide {
+    flex: none;
+    width: var(--card-w);
+    scroll-snap-align: center;
+  }
+
+  // Loading placeholders (ProjectCard in skeleton mode): on phones one is
+  // enough, a second would only peek in from the edge.
+  &__skeleton + &__skeleton {
+    @include phone {
+      display: none;
+    }
+  }
+
+  &__state {
+    @include hard-shadow(8px, var(--hub-red-deep));
+    display: grid;
+    justify-items: start;
+    gap: var(--ds-space-2-5);
+    max-width: 560px;
+    padding: var(--ds-space-6) var(--ds-space-7);
+    color: var(--hub-on-panel);
+    background-color: var(--hub-panel);
+    border-left: var(--hub-edge);
+  }
+
+  &__state-title {
+    @include display-text(var(--fs-h3));
+    line-height: 1.1;
+  }
+
+  &__retry {
+    @include display-text(1.25rem);
+    @include hard-shadow(5px, var(--hub-red));
+    margin-top: var(--ds-space-1-5);
+    padding: var(--ds-space-1-5) 22px;
+    letter-spacing: 0.04em;
+    color: var(--hub-panel);
+    background-color: var(--hub-on-panel);
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--hub-ink);
+      background-color: var(--hub-amber);
+    }
+  }
+}

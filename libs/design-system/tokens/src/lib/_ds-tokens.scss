@@ -1,0 +1,11 @@
+// Load once, in the app's styles.scss and before its own styles, so the app
+// can override any --ds-* in its :root.
+@use 'ds' as *;
+
+:root {
+  --ds-space-base: 4px;
+
+  @each $name, $step in $space-steps {
+    --ds-space-#{$name}: calc(var(--ds-space-base) * #{$step});
+  }
+}

@@ -1,4 +1,5 @@
 import { Service, signal } from '@angular/core';
+import { prefersReducedMotion } from '../utils/prefers-reduced-motion.util';
 
 // Same key as the shared Navbar, so the saved preference carries over.
 const THEME_STORAGE_KEY = 'mephisto-hub-theme';
@@ -7,8 +8,6 @@ type ThemePreference = 'dark' | 'light';
 /** Hub light/dark theme (it used to live in the libs/ Navbar). */
 @Service()
 export class ThemeService {
-  private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
   readonly isDark = signal(this.readInitialPreference() === 'dark');
 
   constructor() {
@@ -20,7 +19,7 @@ export class ThemeService {
    * View Transitions are missing or the user prefers reduced motion.
    */
   toggle(event: MouseEvent): void {
-    if (!document.startViewTransition || this.reducedMotion.matches) {
+    if (!document.startViewTransition || prefersReducedMotion()) {
       this.apply(this.opposite());
       return;
     }

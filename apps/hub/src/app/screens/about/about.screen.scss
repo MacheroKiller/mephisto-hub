@@ -1,0 +1,107 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+// About: one readable panel (.panel). Keyword plates and the name plate use the fixed
+// brand colours; the panel uses theme surfaces.
+
+.about {
+  &__panel {
+    display: grid;
+    grid-template-areas:
+      'name'
+      'lead'
+      'copy'
+      'side';
+    gap: var(--ds-space-4-5);
+
+    // .panel, with a little more room at the bottom.
+    padding-bottom: var(--ds-space-7);
+
+    @include phone {
+      padding-bottom: var(--ds-space-5);
+    }
+
+    // Wide desktop: copy on the left, note, stack and contact on the right.
+    @include wide {
+      grid-template-areas:
+        'name name'
+        'lead lead'
+        'copy side';
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: var(--ds-space-4) var(--ds-space-7);
+    }
+  }
+
+  &__copy {
+    grid-area: copy;
+    display: grid;
+    align-content: start;
+    gap: var(--ds-space-3-5);
+  }
+
+  &__side {
+    grid-area: side;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--ds-space-4-5);
+  }
+
+  &__name {
+    @include mono-label(0.16em);
+    @include plate-ink;
+    @include hard-shadow(4px, var(--hub-red));
+    grid-area: name;
+    justify-self: start;
+    margin-top: -38px;
+    padding: 3px var(--ds-space-3);
+    font-weight: 700;
+    text-transform: uppercase;
+    transform: rotate(-1.5deg);
+
+    @include phone {
+      letter-spacing: 0.06em;
+    }
+  }
+
+  &__lead {
+    grid-area: lead;
+    font-size: var(--fs-lead);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  &__text {
+    max-width: 66ch;
+    line-height: 1.6;
+  }
+
+  &__key {
+    @include plate-red;
+    padding: 0 var(--ds-space-1-5);
+    font-weight: 700;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  &__note {
+    @include plate-ink;
+    display: grid;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-4-5) 22px;
+    border-left: var(--hub-edge);
+  }
+
+  &__note-label {
+    @include mono-label(0.08em);
+    color: var(--hub-amber);
+  }
+
+  &__note-text {
+    line-height: 1.5;
+  }
+
+  &__tags {
+    @include list-reset;
+  }
+}

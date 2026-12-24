@@ -1,0 +1,54 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+// Shell: background, plates and HUD persist; only <main>'s content changes.
+:host {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  // minmax(0, …): no content can widen the column past the viewport.
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+
+  // Desktop: the screen fills the viewport and content that does not fit
+  // scrolls inside its area, never under the HUD.
+  @include desktop {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+.shell__main {
+  min-height: 0;
+  outline: none;
+  // The screen-enter animation slides the character in from the right: on
+  // phones that overflow would widen the layout viewport for a moment (the
+  // page zooms out, then back) and shift everything fixed. Clipped, not a
+  // scroll container.
+  overflow-x: clip;
+
+  // Desktop: each screen fills this area; its content column scrolls inside
+  // and the character stays in place.
+  @include desktop {
+    position: relative;
+    overflow: hidden;
+  }
+}
+
+// "Skip to content": hidden until it takes keyboard focus.
+.skip-link {
+  @include mono-label(null);
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: var(--ds-space-3) var(--ds-space-5);
+  color: var(--hub-on-red);
+  background-color: var(--hub-ink);
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}

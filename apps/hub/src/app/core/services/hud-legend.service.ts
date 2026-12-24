@@ -1,14 +1,6 @@
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { KeyHint } from '../models/key-hint.model';
 
-export const HINT = {
-  select: { keys: '↑↓', label: 'Select' },
-  scroll: { keys: '↑↓', label: 'Scroll' },
-  confirm: { keys: 'Enter', label: 'Confirm' },
-  tab: { keys: '←→', label: 'Tab' },
-  selectSide: { keys: '←→', label: 'Select' },
-} satisfies Record<string, KeyHint>;
-
 const NONE = (): KeyHint[] => [];
 
 /**
@@ -25,6 +17,7 @@ export class HudLegendService {
 
   show(hints: () => KeyHint[]): void {
     this.source.set(hints);
+    // Not a field: it must be the calling screen's DestroyRef, not this service's.
     inject(DestroyRef).onDestroy(() => {
       // The next screen may already have registered its own.
       if (this.source() === hints) this.source.set(NONE);

@@ -1,0 +1,43 @@
+@use 'brand' as *;
+
+:host {
+  @include mono-label(null);
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1-5);
+  width: fit-content;
+}
+
+:host(.tag--outline),
+:host(.tag--link) {
+  padding: 3px var(--ds-space-3);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--mat-sys-on-surface);
+  border: 2px solid var(--mat-sys-outline);
+}
+
+:host(.tag--link) {
+  @include plate-paper;
+  @include hard-shadow(3px, var(--hub-red));
+  border-color: var(--hub-ink);
+}
+
+:host(.tag--link:hover) {
+  @include plate-red;
+}
+
+:host(.tag--solid) {
+  @include plate-red;
+  padding: 1px var(--ds-space-2);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+:host(.tag--quiet) {
+  padding: 0 7px;
+  color: var(--hub-panel-muted);
+  border: 1px solid
+    color-mix(in srgb, var(--hub-on-panel) 35%, var(--hub-panel));
+}

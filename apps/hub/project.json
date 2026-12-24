@@ -23,7 +23,10 @@
         ],
         "styles": ["apps/hub/src/styles.scss"],
         "stylePreprocessorOptions": {
-          "includePaths": ["libs/design-system/tokens/src/lib"]
+          "includePaths": [
+            "libs/design-system/tokens/src/lib",
+            "apps/hub/src/styles"
+          ]
         }
       },
       "configurations": {

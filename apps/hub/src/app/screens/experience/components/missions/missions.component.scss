@@ -1,0 +1,62 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
+// MISSIONS: work history entries.
+
+.missions {
+  &__meta {
+    @include mono-label;
+    gap: var(--ds-space-2) var(--ds-space-4);
+    text-transform: uppercase;
+  }
+
+  &__code {
+    color: var(--mat-sys-primary);
+    font-weight: 700;
+  }
+
+  &__dates {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &__status {
+    @include plate-red;
+    padding: var(--ds-space-0-5) var(--ds-space-2-5);
+    font-weight: 700;
+    transform: skewX(-12deg);
+  }
+
+  &__role {
+    @include display-text(var(--fs-h3));
+    margin: var(--ds-space-3) 0 0;
+    line-height: 1.1;
+  }
+
+  &__company {
+    display: block;
+    margin-top: var(--ds-space-1);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &__log {
+    @include list-reset;
+    display: grid;
+    gap: var(--ds-space-2-5);
+    margin-top: var(--ds-space-5);
+  }
+
+  &__entry {
+    position: relative;
+    padding-left: var(--ds-space-6);
+    line-height: 1.55;
+
+    &::before {
+      @include diamond(9px);
+      content: '';
+      position: absolute;
+      top: 0.55em;
+      left: 2px;
+      background-color: var(--hub-red-bright);
+    }
+  }
+}

@@ -4,7 +4,7 @@ import { environment } from '../../../environments/environment';
 import { ProjectManifest } from '../models/project-manifest.model';
 
 /** Lowercase letters and digits only: "Mephisto Hub" and "mephisto-hub" match. */
-export function projectKey(name: string): string {
+function projectKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 

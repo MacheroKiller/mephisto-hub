@@ -1,0 +1,73 @@
+<!-- tabindex -1: Firefox would make the scrolling list a Tab stop of its own;
+     the rows (roving tabindex) are the stop. -->
+<div
+  #arsenalList
+  class="arsenal__list"
+  [class.arsenal__list--more-above]="moreAbove()"
+  [class.arsenal__list--more-below]="moreBelow()"
+  tabindex="-1"
+  (scroll)="updateEdges()"
+>
+  @for (group of groups; track group.tier) {
+    <div class="arsenal__group">
+      <h2 class="arsenal__tier" [id]="'tier-' + group.tier">{{ group.label }}</h2>
+      <ul class="arsenal__rows" [attr.aria-labelledby]="'tier-' + group.tier">
+        @for (row of group.rows; track row.item.name) {
+          @let active = row.index === selected();
+          <li>
+            <button
+              #rowButton
+              type="button"
+              class="arsenal__row"
+              [class.arsenal__row--active]="active"
+              [attr.aria-expanded]="active"
+              aria-controls="arsenal-detail arsenal-detail-inline"
+              [attr.tabindex]="active ? 0 : -1"
+              (click)="nav.select(row.index)"
+              (focus)="nav.select(row.index)"
+            >
+              <span class="arsenal__cursor" aria-hidden="true"></span>
+              {{ row.item.name }}
+            </button>
+            @if (active) {
+              <!-- Tablet and mobile: the detail opens under its row. -->
+              <div id="arsenal-detail-inline" class="arsenal__detail arsenal__detail--inline">
+                <ng-container *ngTemplateOutlet="detailBody" />
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>
+
+<!-- Desktop: a fixed column, so the list never moves. -->
+<div id="arsenal-detail" class="arsenal__detail arsenal__detail--side" aria-live="polite">
+  <ng-container *ngTemplateOutlet="detailBody" />
+</div>
+
+<ng-template #detailBody>
+  @let item = detail();
+  <span class="arsenal__name">{{ item.name }}</span>
+  <span class="arsenal__label">Used for</span>
+  <span class="arsenal__usage">{{ item.usage }}</span>
+  <span class="arsenal__label">Used in</span>
+  <ul class="arsenal__places ds-row ds-wrap ds-gap-2">
+    @for (place of item.places; track place.name) {
+      <li>
+        @if (place.registryId; as id) {
+          <a class="arsenal__place-link ds-row" routerLink="/registry" [queryParams]="{ project: id }">
+            <app-tag variant="link">
+              {{ place.name }}
+              <span class="ds-visually-hidden">in the registry</span>
+              <app-icon name="arrow-forward" [size]="16" />
+            </app-tag>
+          </a>
+        } @else {
+          <app-tag>{{ place.name }}</app-tag>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>

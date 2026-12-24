@@ -1,28 +1,7 @@
 // Framing for each character. Everything is relative (%, vh): replacing an
 // original with a larger one and re-running `bun run hub:art` leaves the
 // on-screen framing unchanged. Adjusting a framing = changing a value here.
-import { CharacterId } from './art.model';
-import { ScreenId } from '../core/models/screen.model';
-
-export interface CharacterFrame {
-  screen: ScreenId;
-  /**
-   * Desktop: character height as a % of the screen area (between the plates
-   * and the HUD), and offset from the right and bottom edges in %.
-   */
-  height: string;
-  right: string;
-  bottom: string;
-  /** Multiplier on `height`, for fine-tuning without touching the rest. */
-  scale: number;
-  /** Focus point (object-position) when the space is narrower. */
-  focus: string;
-  /** Tablet and mobile: height of the character above the content. */
-  mobileHeight: string;
-  mobileFocus: string;
-  /** Width/height ratio of the placeholder silhouette when the image is missing. */
-  fallbackAspect: number;
-}
+import { CharacterFrame, CharacterId } from './art.model';
 
 export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
   // Landscape and cropped at the right and bottom: anchored to that corner
@@ -78,3 +57,11 @@ export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
  * HUD. Only used for `sizes` (to pick the right file).
  */
 export const STAGE_HEIGHT = 'calc(100vh - 112px)';
+
+/**
+ * Background `sizes`. Used by <app-background-layer> and by the preload the
+ * script writes into index.html: they must be identical so it is not
+ * downloaded twice. On tablet and mobile the background is heavily cropped, so
+ * a smaller file is enough.
+ */
+export const BACKGROUND_SIZES = '(max-width: 1023px) 80vh, (max-aspect-ratio: 16/9) 178vh, 100vw';
