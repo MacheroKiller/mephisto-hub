@@ -1,25 +1,25 @@
 import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CharacterArtComponent } from '../../art/components/character-art/character-art.component';
+import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
 import { HudLegendService } from '../../core/services/hud-legend.service';
 import { SCREENS } from '../../core/config/screens.config';
-import { IconComponent } from '../../shared/components/icon/icon.component';
-import { ScreenHeaderComponent } from '../../shared/components/screen-header/screen-header.component';
-import { ScrollHintComponent } from '../../shared/components/scroll-hint/scroll-hint.component';
+import { Icon } from '../../shared/components/icon/icon';
+import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
+import { ScrollHint } from '../../shared/components/scroll-hint/scroll-hint';
 import { ARSENAL } from '../../shared/data/arsenal.data';
-import { TagComponent } from '../../shared/components/tag/tag.component';
+import { Tag } from '../../shared/components/tag/tag';
 
 /** About screen: profile text on the left, character on the right. */
 @Component({
   selector: 'app-about-screen',
   imports: [
-    CharacterArtComponent,
-    ScreenHeaderComponent,
+    CharacterArt,
+    ScreenHeader,
     RouterLink,
-    IconComponent,
-    ScrollHintComponent,
-    TagComponent,
+    Icon,
+    ScrollHint,
+    Tag,
   ],
   templateUrl: './about.screen.html',
   styleUrl: './about.screen.scss',
@@ -34,7 +34,7 @@ export class AboutScreen {
     (item) => item.name,
   );
 
-  private readonly scrollHint = viewChild.required(ScrollHintComponent);
+  private readonly scrollHint = viewChild.required(ScrollHint);
 
   constructor() {
     this.legend.show(() => (this.scrollHint().scrollable() ? [HINT.scroll] : []));

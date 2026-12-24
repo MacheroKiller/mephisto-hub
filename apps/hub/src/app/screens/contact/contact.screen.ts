@@ -1,12 +1,12 @@
 import { Component, DestroyRef, ElementRef, inject, signal, viewChildren } from '@angular/core';
-import { CharacterArtComponent } from '../../art/components/character-art/character-art.component';
+import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
 import { HudLegendService } from '../../core/services/hud-legend.service';
 import { isInViewport } from '../../core/utils/is-in-viewport.util';
 import { SCREENS } from '../../core/config/screens.config';
-import { IconComponent } from '../../shared/components/icon/icon.component';
-import { ScreenHeaderComponent } from '../../shared/components/screen-header/screen-header.component';
-import { ScrollHintComponent } from '../../shared/components/scroll-hint/scroll-hint.component';
+import { Icon } from '../../shared/components/icon/icon';
+import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
+import { ScrollHint } from '../../shared/components/scroll-hint/scroll-hint';
 import { SelectionNav } from '../../shared/utils/selection-nav.util';
 import { CHANNELS, EMAIL } from './contact.data';
 
@@ -25,7 +25,7 @@ const ANNOUNCE_GAP_MS = 100;
  */
 @Component({
   selector: 'app-contact-screen',
-  imports: [CharacterArtComponent, ScreenHeaderComponent, ScrollHintComponent, IconComponent],
+  imports: [CharacterArt, ScreenHeader, ScrollHint, Icon],
   templateUrl: './contact.screen.html',
   styleUrl: './contact.screen.scss',
   host: { '(document:keydown)': 'nav.onKeydown($event)' },

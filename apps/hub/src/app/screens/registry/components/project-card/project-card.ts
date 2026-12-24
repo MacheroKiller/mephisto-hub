@@ -1,9 +1,9 @@
 import { Component, input } from '@angular/core';
 import { DESKTOP_QUERY } from '../../../../core/constants/breakpoints.constant';
-import { ArtPictureComponent } from '../../../../shared/components/art-picture/art-picture.component';
-import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { ArtPicture } from '../../../../shared/components/art-picture/art-picture';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { ProjectCardData } from '../../project-card.model';
-import { TagComponent } from '../../../../shared/components/tag/tag.component';
+import { Tag } from '../../../../shared/components/tag/tag';
 
 /**
  * Width the capture is shown at, for `sizes` (registry.screen.scss --card-w):
@@ -21,10 +21,10 @@ const CAPTURE_SIZES =
  */
 @Component({
   selector: 'app-project-card',
-  imports: [IconComponent, ArtPictureComponent, TagComponent],
-  templateUrl: './project-card.component.html',
+  imports: [Icon, ArtPicture, Tag],
+  templateUrl: './project-card.html',
   // The loading skeleton's rules live apart: same card, separate concern.
-  styleUrls: ['./project-card.component.scss', './project-card-skeleton.scss'],
+  styleUrls: ['./project-card.scss', './project-card-skeleton.scss'],
   host: {
     class: 'project-card',
     '[class.project-card--active]': 'active()',
@@ -35,7 +35,7 @@ const CAPTURE_SIZES =
     '[attr.aria-hidden]': 'skeleton() ? "true" : null',
   },
 })
-export class ProjectCardComponent {
+export class ProjectCard {
   readonly card = input.required<ProjectCardData>();
   readonly active = input(false);
   readonly dimmed = input(false);

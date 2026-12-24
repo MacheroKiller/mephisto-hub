@@ -36,11 +36,11 @@ const SCALES = [1, 0.88, 1.06, 0.94, 1.1, 0.9];
  */
 @Component({
   selector: 'app-cutout-word',
-  templateUrl: './cutout-word.component.html',
-  styleUrl: './cutout-word.component.scss',
+  templateUrl: './cutout-word.html',
+  styleUrl: './cutout-word.scss',
   host: { '[class.cutout-word--active]': 'active()' },
 })
-export class CutoutWordComponent {
+export class CutoutWord {
   readonly text = input.required<string>();
   /** Varies the cut-out combination between different words. */
   readonly seed = input(0);

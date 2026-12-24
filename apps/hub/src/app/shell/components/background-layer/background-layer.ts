@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { GENERATED_ART } from '../../../art/art.generated';
 import { BACKGROUND_SIZES } from '../../../art/art.config';
-import { ArtPictureComponent } from '../../../shared/components/art-picture/art-picture.component';
+import { ArtPicture } from '../../../shared/components/art-picture/art-picture';
 import { CurrentScreenService } from '../../../core/services/current-screen.service';
 import { SCREENS } from '../../../core/config/screens.config';
 
@@ -15,12 +15,12 @@ type BackdropMode = 'shared' | 'provisional';
 /** Fixed background for every screen, mounted once in the shell. */
 @Component({
   selector: 'app-background-layer',
-  templateUrl: './background-layer.component.html',
-  styleUrl: './background-layer.component.scss',
-  imports: [ArtPictureComponent],
+  templateUrl: './background-layer.html',
+  styleUrl: './background-layer.scss',
+  imports: [ArtPicture],
   host: { 'aria-hidden': 'true' },
 })
-export class BackgroundLayerComponent {
+export class BackgroundLayer {
   private readonly screens = inject(CurrentScreenService);
 
   protected readonly sizes = BACKGROUND_SIZES;

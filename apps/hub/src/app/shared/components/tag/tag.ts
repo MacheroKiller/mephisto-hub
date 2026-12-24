@@ -12,9 +12,9 @@ export type TagVariant = 'outline' | 'link' | 'solid' | 'quiet';
 @Component({
   selector: 'app-tag',
   template: '<ng-content />',
-  styleUrl: './tag.component.scss',
+  styleUrl: './tag.scss',
   host: { '[class]': '"tag tag--" + variant()' },
 })
-export class TagComponent {
+export class Tag {
   readonly variant = input<TagVariant>('outline');
 }

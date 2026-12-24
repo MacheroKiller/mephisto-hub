@@ -9,7 +9,7 @@ import {
 import { shouldIgnoreShortcut } from '../../../core/utils/keyboard-shortcuts.util';
 import { onScrollEnd } from '../../../core/utils/on-scroll-end.util';
 import { prefersReducedMotion } from '../../../core/utils/prefers-reduced-motion.util';
-import { IconComponent } from '../icon/icon.component';
+import { Icon } from '../icon/icon';
 
 /**
  * "More below" cue for a screen's scrolling content column (desktop only):
@@ -22,16 +22,16 @@ import { IconComponent } from '../icon/icon.component';
  */
 @Component({
   selector: 'app-scroll-hint',
-  imports: [IconComponent],
+  imports: [Icon],
   template: `<span class="scroll-hint__arrow"><app-icon name="arrow-downward" /></span>`,
-  styleUrl: './scroll-hint.component.scss',
+  styleUrl: './scroll-hint.scss',
   host: {
     'aria-hidden': 'true',
     '[class.scroll-hint--visible]': 'more()',
     '(document:keydown)': 'onDocumentKeydown($event)',
   },
 })
-export class ScrollHintComponent {
+export class ScrollHint {
   /** The scrolling element (the screen's content column). */
   readonly target = input.required<HTMLElement>();
   /** ↑ ↓ scroll the column while it does not fit; otherwise they keep their

@@ -14,14 +14,14 @@ import { RouterLink } from '@angular/router';
 import { DESKTOP_QUERY } from '../../../../core/constants/breakpoints.constant';
 import { isInViewport } from '../../../../core/utils/is-in-viewport.util';
 import { ProjectsService } from '../../../../core/services/projects.service';
-import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { SelectionNav } from '../../../../shared/utils/selection-nav.util';
-import { TagComponent } from '../../../../shared/components/tag/tag.component';
+import { Tag } from '../../../../shared/components/tag/tag';
 import { ARSENAL, ARSENAL_TIERS } from '../../../../shared/data/arsenal.data';
 
 const isDesktop = () => matchMedia(DESKTOP_QUERY).matches;
 
-/** Height of the fade at a scrolled edge; must match $edge-fade in arsenal.component.scss. */
+/** Height of the fade at a scrolled edge; must match $edge-fade in arsenal.scss. */
 const EDGE_FADE_PX = 32;
 
 /** Rows in display order (grouped by tier). */
@@ -35,12 +35,12 @@ const ROWS = ARSENAL_TIERS.flatMap(({ tier }) =>
  */
 @Component({
   selector: 'app-arsenal',
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, TagComponent],
-  templateUrl: './arsenal.component.html',
-  styleUrl: './arsenal.component.scss',
+  imports: [NgTemplateOutlet, RouterLink, Icon, Tag],
+  templateUrl: './arsenal.html',
+  styleUrl: './arsenal.scss',
   host: { '(document:keydown)': 'nav.onKeydown($event)' },
 })
-export class ArsenalComponent {
+export class Arsenal {
   private readonly projects = inject(ProjectsService);
   private readonly destroyRef = inject(DestroyRef);
 

@@ -3,7 +3,7 @@ import { CHARACTER_FRAMES } from '../../art.config';
 import { GENERATED_ART } from '../../art.generated';
 import { CharacterId } from '../../art.model';
 import { characterSources } from '../../character-sources.util';
-import { ArtPictureComponent } from '../../../shared/components/art-picture/art-picture.component';
+import { ArtPicture } from '../../../shared/components/art-picture/art-picture';
 
 /**
  * A screen's character. Decorative (`alt=""`). If the generated image does
@@ -11,9 +11,9 @@ import { ArtPictureComponent } from '../../../shared/components/art-picture/art-
  */
 @Component({
   selector: 'app-character-art',
-  templateUrl: './character-art.component.html',
-  styleUrl: './character-art.component.scss',
-  imports: [ArtPictureComponent],
+  templateUrl: './character-art.html',
+  styleUrl: './character-art.scss',
+  imports: [ArtPicture],
   host: {
     'aria-hidden': 'true',
     '[style.--art-height]': 'frame().height',
@@ -25,7 +25,7 @@ import { ArtPictureComponent } from '../../../shared/components/art-picture/art-
     '[style.--art-mobile-focus]': 'frame().mobileFocus',
   },
 })
-export class CharacterArtComponent {
+export class CharacterArt {
   readonly character = input.required<CharacterId>();
   /** High priority for the initial screen's character (LCP). */
   readonly priority = input(false);
