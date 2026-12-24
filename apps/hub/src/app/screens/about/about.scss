@@ -56,13 +56,13 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--hub-paper);
+    background-color: var(--hub-ink);
+    box-shadow: 4px 4px 0 var(--hub-red);
+    transform: rotate(-1.5deg);
 
     @media (max-width: 720px) {
       letter-spacing: 0.06em;
     }
-    background-color: var(--hub-ink);
-    box-shadow: 4px 4px 0 var(--hub-red);
-    transform: rotate(-1.5deg);
   }
 
   &__lead {
