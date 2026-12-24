@@ -1,7 +1,7 @@
 import { Service, computed } from '@angular/core';
 import { httpResource } from '@angular/common/http';
-import { environment } from '../../environments/environment';
-import { ProjectManifest } from './project-manifest.model';
+import { environment } from '../../../environments/environment';
+import { ProjectManifest } from '../models/project-manifest.model';
 
 /** Lowercase letters and digits only: "Mephisto Hub" and "mephisto-hub" match. */
 export function projectKey(name: string): string {

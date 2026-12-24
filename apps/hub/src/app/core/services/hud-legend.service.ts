@@ -1,10 +1,5 @@
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
-
-/** One entry of the HUD key legend, e.g. ↑↓ SELECT. */
-export interface KeyHint {
-  keys: string;
-  label: string;
-}
+import { KeyHint } from '../models/key-hint.model';
 
 export const HINT = {
   select: { keys: '↑↓', label: 'Select' },
@@ -23,7 +18,7 @@ const NONE = (): KeyHint[] => [];
  * screen goes away. The HUD adds Esc · Back outside Home.
  */
 @Service()
-export class HudLegend {
+export class HudLegendService {
   private readonly source = signal<() => KeyHint[]>(NONE);
 
   readonly hints = computed(() => this.source()());

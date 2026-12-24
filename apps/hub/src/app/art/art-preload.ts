@@ -1,7 +1,7 @@
 import { CHARACTER_FRAMES } from './art.config';
 import { GENERATED_ART } from './art.generated';
 import { CharacterId } from './art.model';
-import { whenSettled } from '../core/when-settled';
+import { runWhenIdle } from '../core/utils/run-when-idle.util';
 import { characterSources } from './character-sources';
 
 /**
@@ -11,7 +11,7 @@ import { characterSources } from './character-sources';
  * route's character.
  */
 export function preloadOtherCharacters(current: string): void {
-  whenSettled(() => {
+  runWhenIdle(() => {
     for (const [id, frame] of Object.entries(CHARACTER_FRAMES)) {
       const image = GENERATED_ART.characters[id as CharacterId];
       if (!image || frame.screen === current) continue;

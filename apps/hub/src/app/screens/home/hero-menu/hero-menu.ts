@@ -10,8 +10,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ScreenService } from '../../../core/screen.service';
-import { MENU_SCREENS, SCREENS } from '../../../core/screens';
+import { CurrentScreenService } from '../../../core/services/current-screen.service';
+import { MENU_SCREENS, SCREENS } from '../../../core/config/screens.config';
 import { CutoutWord } from '../../../shared/cutout-word/cutout-word';
 import { SelectionNav } from '../../../shared/selection-nav/selection-nav';
 
@@ -33,7 +33,7 @@ const ITEMS = MENU_SCREENS.map((id) => ({
 export class HeroMenu {
   protected readonly items = ITEMS;
 
-  private readonly screens = inject(ScreenService);
+  private readonly screens = inject(CurrentScreenService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

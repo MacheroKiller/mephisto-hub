@@ -1,11 +1,11 @@
 import { Service } from '@angular/core';
 import { PreloadingStrategy, Route } from '@angular/router';
 import { Observable, mergeMap } from 'rxjs';
-import { whenSettled } from './when-settled';
+import { runWhenIdle } from '../utils/run-when-idle.util';
 
-/** The page has settled (see whenSettled); shared by every route. */
-const settled$ = new Observable<void>((subscriber) => {
-  whenSettled(() => {
+/** Fires once the page is idle (see runWhenIdle); shared by every route. */
+const idle$ = new Observable<void>((subscriber) => {
+  runWhenIdle(() => {
     subscriber.next();
     subscriber.complete();
   });
@@ -13,11 +13,11 @@ const settled$ = new Observable<void>((subscriber) => {
 
 /**
  * Preloads every lazy screen, like PreloadAllModules, but only after the
- * first screen has settled: its code and data come first.
+ * page is idle: its code and data come first.
  */
 @Service()
-export class SettledPreloading implements PreloadingStrategy {
+export class IdlePreloadingStrategy implements PreloadingStrategy {
   preload(_route: Route, load: () => Observable<unknown>): Observable<unknown> {
-    return settled$.pipe(mergeMap(() => load()));
+    return idle$.pipe(mergeMap(() => load()));
   }
 }

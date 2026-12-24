@@ -1,7 +1,7 @@
 // Shared rules for the Hub's keyboard shortcuts.
 
 /** The shortcut is not ours: it has modifiers or text is being typed. */
-export function isForeignShortcut(event: KeyboardEvent): boolean {
+export function shouldIgnoreShortcut(event: KeyboardEvent): boolean {
   if (
     event.defaultPrevented ||
     event.altKey ||
@@ -19,7 +19,7 @@ export function isForeignShortcut(event: KeyboardEvent): boolean {
 }
 
 /** The target has its own Enter action (link, button...). */
-export function isInteractive(target: EventTarget | null): boolean {
+export function hasOwnEnterAction(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
     !!target.closest('a, button, summary, [tabindex]:not([tabindex="-1"])')

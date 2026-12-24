@@ -9,9 +9,9 @@ import {
   withPreloading,
 } from '@angular/router';
 import { appRoutes } from './app.routes';
-import { SettledPreloading } from './core/settled-preloading';
+import { IdlePreloadingStrategy } from './core/strategies/idle-preloading.strategy';
 import { provideHttpClient } from '@angular/common/http';
-import { HubTitleStrategy } from './core/hub-title.strategy';
+import { HubTitleStrategy } from './core/strategies/hub-title.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,7 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       appRoutes,
       withEnabledBlockingInitialNavigation(),
-      withPreloading(SettledPreloading),
+      withPreloading(IdlePreloadingStrategy),
     ),
     { provide: TitleStrategy, useClass: HubTitleStrategy },
     provideHttpClient(),

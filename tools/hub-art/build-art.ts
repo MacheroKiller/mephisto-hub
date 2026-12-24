@@ -20,7 +20,7 @@ import { basename, extname, join, relative } from 'node:path';
 import { CHARACTER_FRAMES } from '../../apps/hub/src/app/art/art.config';
 import { BACKGROUND_SIZES } from '../../apps/hub/src/app/art/art.model';
 import { characterSources } from '../../apps/hub/src/app/art/character-sources';
-import { SCREENS } from '../../apps/hub/src/app/core/screens';
+import { SCREENS } from '../../apps/hub/src/app/core/config/screens.config';
 
 const ROOT = join(import.meta.dir, '..', '..');
 const HUB = join(ROOT, 'apps', 'hub');

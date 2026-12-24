@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ScreenService } from '../../core/screen.service';
+import { CurrentScreenService } from '../../core/services/current-screen.service';
 
 /** Top plates: brand (link to Home) and role. */
 @Component({
@@ -16,6 +16,6 @@ import { ScreenService } from '../../core/screen.service';
   host: { class: 'plates', '[class.plates--home]': 'isHome()' },
 })
 export class TopPlates {
-  private readonly screens = inject(ScreenService);
+  private readonly screens = inject(CurrentScreenService);
   protected readonly isHome = computed(() => this.screens.current() === 'home');
 }

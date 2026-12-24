@@ -1,8 +1,8 @@
 import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CharacterArt } from '../../art/character-art/character-art';
-import { HINT, HudLegend } from '../../core/hud-legend.service';
-import { SCREENS } from '../../core/screens';
+import { HINT, HudLegendService } from '../../core/services/hud-legend.service';
+import { SCREENS } from '../../core/config/screens.config';
 import { Icon } from '../../shared/icon/icon';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
@@ -26,7 +26,7 @@ export class AboutScreen {
 
   private readonly scrollHint = viewChild.required(ScrollHint);
 
-  private readonly legend = inject(HudLegend);
+  private readonly legend = inject(HudLegendService);
 
   constructor() {
     this.legend.show(() => (this.scrollHint().scrollable() ? [HINT.scroll] : []));

@@ -10,11 +10,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 import { preloadOtherCharacters } from './art/art-preload';
-import { isForeignShortcut } from './core/keyboard';
-import { ScreenService } from './core/screen.service';
-import { ScreenTransitionService } from './core/screen-transition.service';
-import { ProjectsService } from './core/projects.service';
-import { ThemeService } from './core/theme.service';
+import { shouldIgnoreShortcut } from './core/utils/keyboard-shortcuts.util';
+import { CurrentScreenService } from './core/services/current-screen.service';
+import { ScreenTransitionService } from './core/services/screen-transition.service';
+import { ProjectsService } from './core/services/projects.service';
+import { ThemeService } from './core/services/theme.service';
 import { BackgroundLayer } from './shell/background-layer/background-layer';
 import { Hud } from './shell/hud/hud';
 import { TopPlates } from './shell/top-plates/top-plates';
@@ -31,7 +31,7 @@ import { TopPlates } from './shell/top-plates/top-plates';
 export class App {
   private readonly router = inject(Router);
   protected readonly transition = inject(ScreenTransitionService);
-  private readonly screens = inject(ScreenService);
+  private readonly screens = inject(CurrentScreenService);
   private readonly injector = inject(Injector);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
@@ -78,7 +78,7 @@ export class App {
    */
   protected onEscape(event: Event): void {
     const keyEvent = event as KeyboardEvent;
-    if (isForeignShortcut(keyEvent)) return;
+    if (shouldIgnoreShortcut(keyEvent)) return;
     const navigating = this.router.currentNavigation() !== null;
     if (this.screens.current() === 'home' && !navigating) return;
     keyEvent.preventDefault();

@@ -2,7 +2,7 @@
 // original with a larger one and re-running `bun run hub:art` leaves the
 // on-screen framing unchanged. Adjusting a framing = changing a value here.
 import { CharacterId } from './art.model';
-import { ScreenId } from '../core/screens';
+import { ScreenId } from '../core/models/screen.model';
 
 export interface CharacterFrame {
   screen: ScreenId;

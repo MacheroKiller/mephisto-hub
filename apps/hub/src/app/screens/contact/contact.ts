@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { CharacterArt } from '../../art/character-art/character-art';
-import { HINT, HudLegend } from '../../core/hud-legend.service';
-import { SCREENS } from '../../core/screens';
+import { HINT, HudLegendService } from '../../core/services/hud-legend.service';
+import { SCREENS } from '../../core/config/screens.config';
 import { Icon } from '../../shared/icon/icon';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
@@ -27,7 +27,7 @@ export class ContactScreen {
   protected readonly channels = CHANNELS;
   protected readonly year = new Date().getFullYear();
 
-  private readonly legend = inject(HudLegend);
+  private readonly legend = inject(HudLegendService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('channelLink');
 

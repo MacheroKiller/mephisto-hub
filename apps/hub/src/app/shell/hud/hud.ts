@@ -1,9 +1,9 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon/icon';
-import { HudLegend } from '../../core/hud-legend.service';
-import { ScreenService } from '../../core/screen.service';
-import { ThemeService } from '../../core/theme.service';
+import { HudLegendService } from '../../core/services/hud-legend.service';
+import { CurrentScreenService } from '../../core/services/current-screen.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 const BOGOTA_TIME = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
@@ -21,8 +21,8 @@ const BOGOTA_TIME = new Intl.DateTimeFormat('en-GB', {
 })
 export class Hud {
   protected readonly theme = inject(ThemeService);
-  protected readonly legend = inject(HudLegend);
-  private readonly screens = inject(ScreenService);
+  protected readonly legend = inject(HudLegendService);
+  private readonly screens = inject(CurrentScreenService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly isHome = computed(() => this.screens.current() === 'home');

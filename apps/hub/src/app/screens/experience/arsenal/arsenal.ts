@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ProjectsService } from '../../../core/projects.service';
+import { ProjectsService } from '../../../core/services/projects.service';
 import { Icon } from '../../../shared/icon/icon';
 import { SelectionNav } from '../../../shared/selection-nav/selection-nav';
 import { Tag } from '../../../shared/tag/tag';

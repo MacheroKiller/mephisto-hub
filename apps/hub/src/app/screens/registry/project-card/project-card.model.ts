@@ -1,6 +1,6 @@
 import { GENERATED_ART } from '../../../art/art.generated';
 import { GeneratedImage } from '../../../art/art.model';
-import { ProjectManifest } from '../../../core/project-manifest.model';
+import { ProjectManifest } from '../../../core/models/project-manifest.model';
 
 export interface ProjectLink {
   label: string;

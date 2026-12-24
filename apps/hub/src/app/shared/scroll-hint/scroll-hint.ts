@@ -6,8 +6,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { isForeignShortcut } from '../../core/keyboard';
-import { onScrollEnd } from '../../core/scroll-end';
+import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
+import { onScrollEnd } from '../../core/utils/on-scroll-end.util';
 import { Icon } from '../icon/icon';
 
 /**
@@ -89,7 +89,7 @@ export class ScrollHint {
   protected onDocumentKeydown(event: KeyboardEvent): void {
     if (!this.arrowKeys()) return;
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-    if (isForeignShortcut(event)) return;
+    if (shouldIgnoreShortcut(event)) return;
     if (this.scrollStep(event.key === 'ArrowDown' ? 1 : -1)) event.preventDefault();
   }
 

@@ -52,7 +52,7 @@
     transform: translate(-50%, -50%);
   }
 
-  // Outline star: each screen sets its place on the artwork (screens.ts),
+  // Outline star: each screen sets its place on the artwork (screens.config.ts),
   // always in the red band clear of the stripes and the skyline.
   &__star {
     position: absolute;

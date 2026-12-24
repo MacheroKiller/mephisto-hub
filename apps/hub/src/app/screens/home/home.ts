@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CharacterArt } from '../../art/character-art/character-art';
-import { HINT, HudLegend } from '../../core/hud-legend.service';
+import { HINT, HudLegendService } from '../../core/services/hud-legend.service';
 import { CutoutWord } from '../../shared/cutout-word/cutout-word';
 import { HeroMenu } from './hero-menu/hero-menu';
 
@@ -12,7 +12,7 @@ import { HeroMenu } from './hero-menu/hero-menu';
   styleUrl: './home.scss',
 })
 export class Home {
-  private readonly legend = inject(HudLegend);
+  private readonly legend = inject(HudLegendService);
 
   constructor() {
     this.legend.show(() => [HINT.select, HINT.confirm]);

@@ -7,9 +7,9 @@ import {
   viewChildren,
 } from '@angular/core';
 import { CharacterArt } from '../../art/character-art/character-art';
-import { HINT, HudLegend } from '../../core/hud-legend.service';
-import { isForeignShortcut } from '../../core/keyboard';
-import { SCREENS } from '../../core/screens';
+import { HINT, HudLegendService } from '../../core/services/hud-legend.service';
+import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
+import { SCREENS } from '../../core/config/screens.config';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
 import { Arsenal } from './arsenal/arsenal';
@@ -42,7 +42,7 @@ export class ExperienceScreen {
   private readonly tabButtons = viewChildren<ElementRef<HTMLElement>>('tabButton');
   private readonly scrollHint = viewChild.required(ScrollHint);
 
-  private readonly legend = inject(HudLegend);
+  private readonly legend = inject(HudLegendService);
 
   constructor() {
     this.legend.show(() => {
@@ -57,7 +57,7 @@ export class ExperienceScreen {
 
   protected onDocumentKeydown(event: KeyboardEvent): void {
     // ↑ ↓ belong to the scroll hint (Missions) or to Arsenal's list.
-    if (isForeignShortcut(event)) return;
+    if (shouldIgnoreShortcut(event)) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 
     event.preventDefault();

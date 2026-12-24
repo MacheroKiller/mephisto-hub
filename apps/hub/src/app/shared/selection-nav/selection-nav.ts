@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { isForeignShortcut, isInteractive } from '../../core/keyboard';
+import { shouldIgnoreShortcut, hasOwnEnterAction } from '../../core/utils/keyboard-shortcuts.util';
 
 export interface SelectionNavOptions {
   /** The options, in order: links or buttons. */
@@ -82,14 +82,14 @@ export class SelectionNav {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (isForeignShortcut(event) || !this.options.enabled()) return;
+    if (shouldIgnoreShortcut(event) || !this.options.enabled()) return;
     const items = this.options.items();
     if (!items.length) return;
 
     if (event.key === 'Enter') {
       // Enter on another button or link (or on the option itself) keeps its
       // native behaviour.
-      if (isInteractive(event.target)) return;
+      if (hasOwnEnterAction(event.target)) return;
       event.preventDefault();
       items[this.selected()]?.nativeElement.click();
       return;

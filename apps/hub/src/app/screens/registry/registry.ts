@@ -13,11 +13,11 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { HINT, HudLegend } from '../../core/hud-legend.service';
-import { isForeignShortcut } from '../../core/keyboard';
-import { onScrollEnd } from '../../core/scroll-end';
-import { ProjectsService } from '../../core/projects.service';
-import { SCREENS } from '../../core/screens';
+import { HINT, HudLegendService } from '../../core/services/hud-legend.service';
+import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
+import { onScrollEnd } from '../../core/utils/on-scroll-end.util';
+import { ProjectsService } from '../../core/services/projects.service';
+import { SCREENS } from '../../core/config/screens.config';
 import { Icon } from '../../shared/icon/icon';
 import { ScreenHeader } from '../../shared/screen-header/screen-header';
 import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
@@ -62,7 +62,7 @@ export class RegistryScreen {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly legend = inject(HudLegend);
+  private readonly legend = inject(HudLegendService);
 
   protected readonly screen = SCREENS.registry;
   protected readonly status = this.projects.status;
@@ -195,7 +195,7 @@ export class RegistryScreen {
 
   protected onDocumentKeydown(event: KeyboardEvent): void {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    if (isForeignShortcut(event) || this.cards().length < 2) return;
+    if (shouldIgnoreShortcut(event) || this.cards().length < 2) return;
     event.preventDefault();
 
     const before = this.active();

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { MENU_SCREENS, SCREENS } from './screens';
+import { MENU_SCREENS, SCREENS } from '../config/screens.config';
 
 /**
  * Old links from the scrolling page (`/#about`, `/#registry`...) lead to the

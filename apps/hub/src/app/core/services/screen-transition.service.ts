@@ -1,7 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  CanActivateChildFn,
   NavigationCancel,
   NavigationCancellationCode,
   NavigationEnd,
@@ -74,6 +73,3 @@ export class ScreenTransitionService {
     return done;
   }
 }
-
-export const screenLeaveGuard: CanActivateChildFn = () =>
-  inject(ScreenTransitionService).leave();

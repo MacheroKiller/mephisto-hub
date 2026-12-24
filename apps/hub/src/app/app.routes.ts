@@ -1,6 +1,6 @@
 import { Route } from '@angular/router';
-import { legacyAnchorGuard } from './core/legacy-anchor.guard';
-import { screenLeaveGuard } from './core/screen-transition.service';
+import { legacyAnchorGuard } from './core/guards/legacy-anchor.guard';
+import { screenLeaveGuard } from './core/guards/screen-leave.guard';
 import { Home } from './screens/home/home';
 
 // Home loads eagerly; the other screens load on demand (and are preloaded

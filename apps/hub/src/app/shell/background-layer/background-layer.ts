@@ -2,8 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { GENERATED_ART } from '../../art/art.generated';
 import { BACKGROUND_SIZES } from '../../art/art.model';
 import { ArtPicture } from '../../shared/art-picture/art-picture';
-import { ScreenService } from '../../core/screen.service';
-import { SCREENS } from '../../core/screens';
+import { CurrentScreenService } from '../../core/services/current-screen.service';
+import { SCREENS } from '../../core/config/screens.config';
 
 /**
  * - shared: common illustration (background.webp); each screen adds its
@@ -21,7 +21,7 @@ type BackdropMode = 'shared' | 'provisional';
   host: { 'aria-hidden': 'true' },
 })
 export class BackgroundLayer {
-  private readonly screens = inject(ScreenService);
+  private readonly screens = inject(CurrentScreenService);
 
   protected readonly sizes = BACKGROUND_SIZES;
 
