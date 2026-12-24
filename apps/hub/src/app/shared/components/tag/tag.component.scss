@@ -1,15 +1,16 @@
+@use 'brand' as *;
+
 :host {
+  @include mono-label(null);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ds-space-1-5);
   width: fit-content;
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
 }
 
 :host(.tag--outline),
 :host(.tag--link) {
-  padding: 3px 12px;
+  padding: 3px var(--ds-space-3);
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--mat-sys-on-surface);
@@ -17,28 +18,26 @@
 }
 
 :host(.tag--link) {
-  color: var(--hub-ink);
-  background-color: var(--hub-paper);
+  @include plate-paper;
+  @include hard-shadow(3px, var(--hub-red));
   border-color: var(--hub-ink);
-  box-shadow: 3px 3px 0 var(--hub-red);
 }
 
 :host(.tag--link:hover) {
-  color: var(--hub-on-red);
-  background-color: var(--hub-red);
+  @include plate-red;
 }
 
 :host(.tag--solid) {
-  padding: 1px 8px;
+  @include plate-red;
+  padding: 1px var(--ds-space-2);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--hub-on-red);
-  background-color: var(--hub-red);
 }
 
 :host(.tag--quiet) {
   padding: 0 7px;
   color: var(--hub-panel-muted);
-  border: 1px solid color-mix(in srgb, var(--hub-on-panel) 35%, var(--hub-panel));
+  border: 1px solid
+    color-mix(in srgb, var(--hub-on-panel) 35%, var(--hub-panel));
 }
