@@ -21,8 +21,8 @@
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-      // Room for the row's ▶ band and focus outline inside the scroller.
-      padding: 3px 6px 3px 3px;
+      // Room for the row's focus outline (3px + 3px offset) inside the scroller.
+      padding: 6px;
       scrollbar-width: thin;
     }
   }
