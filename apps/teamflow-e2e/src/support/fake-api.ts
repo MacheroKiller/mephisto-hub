@@ -35,6 +35,7 @@ const TOKEN = `header.${btoa(JSON.stringify({ exp: FAR_FUTURE }))}.signature`;
 /** The backend of TeamFlow, in memory. Each test starts with its own. */
 export class FakeApi {
   readonly stories: FakeStory[] = [];
+  private listsAllowed = Promise.resolve();
 
   /** Answers every call of the page, which starts with an open session. */
   async install(page: Page): Promise<void> {
@@ -58,6 +59,13 @@ export class FakeApi {
 
   addToBacklog(...titles: string[]): void {
     this.add(titles, 'TODO', null);
+  }
+
+  /** The board and the backlog keep loading until the returned call. */
+  holdLists(): () => void {
+    let release!: () => void;
+    this.listsAllowed = new Promise((resolve) => (release = resolve));
+    return release;
   }
 
   /** As if another person had saved the story from another computer. */
@@ -113,8 +121,10 @@ export class FakeApi {
       case 'GET /projects':
         return route.fulfill({ json: [PROJECT] });
       case 'GET /projects/:id/board':
+        await this.listsAllowed;
         return route.fulfill({ json: this.list(SPRINT.id) });
       case 'GET /projects/:id/backlog':
+        await this.listsAllowed;
         return route.fulfill({ json: this.list(null) });
       case 'POST /stories':
         return route.fulfill({ status: 201, json: this.create(body) });

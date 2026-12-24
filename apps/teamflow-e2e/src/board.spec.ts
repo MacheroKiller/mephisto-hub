@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { places } from './support/layout';
 import { expect, test } from './support/test';
 
 const LONG_LIST = Array.from({ length: 30 }, (_, i) => `Story number ${i + 1}`);
@@ -122,4 +123,43 @@ test('a card goes to the backlog from its menu', async ({ page, api }) => {
   await page.getByRole('menuitem', { name: 'Move to Backlog' }).click();
   await expect(page.getByText('#1 is now in the backlog')).toBeVisible();
   expect(api.backlogTitles()).toEqual(['Refund by store credit']);
+});
+
+test('nothing moves when the board arrives', async ({ page, api }) => {
+  api.add(['Refund by store credit']);
+  api.stories[0].description = 'A first paragraph with enough text. '.repeat(6);
+  const release = api.holdLists();
+  await page.goto('/');
+  const fixed = [
+    page.getByRole('button', { name: 'New story' }),
+    page.getByRole('list', { name: 'Todo' }),
+  ];
+  const skeletons = page.locator('.board-column__skeleton');
+  await expect(skeletons.first()).toBeVisible();
+  await expect(page.getByText('Checkout platform')).toBeVisible();
+  const before = await places(...fixed, skeletons);
+  release();
+  const card = page
+    .getByRole('listitem')
+    .filter({ hasText: 'Refund by store credit' });
+  await expect(card).toBeVisible();
+  expect(await places(...fixed, card)).toEqual(before);
+});
+
+test('a card shows only the first paragraph, in two lines at most', async ({
+  page,
+  api,
+}) => {
+  api.add(['Short', 'Long']);
+  api.stories[0].description = 'Why it matters.\n\nDone when:\n- It works';
+  api.stories[1].description = 'A first paragraph with enough text. '.repeat(9);
+  await page.goto('/');
+  await expect(page.getByText('Why it matters.')).toHaveText('Why it matters.');
+  await expect(page.getByText('Done when')).toHaveCount(0);
+  const long = page.getByText('A first paragraph');
+  const { height, line } = await long.evaluate((element) => ({
+    height: element.clientHeight,
+    line: parseFloat(getComputedStyle(element).lineHeight),
+  }));
+  expect(Math.round(height / line)).toBe(2);
 });

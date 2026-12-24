@@ -1,3 +1,4 @@
+import { places } from './support/layout';
 import { expect, test } from './support/test';
 
 test.beforeEach(({ api }) => {
@@ -67,4 +68,23 @@ test('a story opens over the backlog and closes back to it', async ({
   await expect(page).toHaveURL('/backlog/stories/2');
   await page.getByRole('button', { name: 'Close story' }).click();
   await expect(page).toHaveURL('/backlog');
+});
+
+test('the title is there from the start and nothing moves when the rows arrive', async ({
+  page,
+  api,
+}) => {
+  api.stories[1].title =
+    'A title that needs two lines on a phone, or even more';
+  const release = api.holdLists();
+  await page.goto('/backlog');
+  const title = page.getByRole('heading', { name: 'Backlog', level: 1 });
+  const fixed = [title, page.getByRole('button', { name: 'New story' })];
+  const skeletons = page.locator('.backlog__skeleton');
+  await expect(title).toBeVisible();
+  const before = await places(...fixed, skeletons, skeletons.nth(1));
+  release();
+  const rows = page.getByRole('listitem');
+  await expect(rows).toHaveCount(3);
+  expect(await places(...fixed, rows, rows.nth(1))).toEqual(before);
 });

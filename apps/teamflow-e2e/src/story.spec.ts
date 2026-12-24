@@ -13,9 +13,26 @@ test('a link opens the story, and Escape goes back to its card', async ({
 }) => {
   await page.goto('/stories/1');
   await expect(heading(page, TITLE)).toBeVisible();
+  const card = page.locator('#story-1');
+  await expect(card).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('link', { name: TITLE })).toBeFocused();
+  await expect(card).toBeFocused();
+});
+
+test('closing before the board has loaded leaves the focus on its title', async ({
+  page,
+  api,
+}) => {
+  const release = api.holdLists();
+  await page.goto('/stories/1');
+  await expect(heading(page, TITLE)).toBeVisible();
+  await page.keyboard.press('Escape');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeFocused();
+  release();
+  await expect(title).toHaveText('Sprint 14');
+  await expect(title).toBeFocused();
 });
 
 test('the back button of the browser closes the story', async ({ page }) => {
@@ -72,6 +89,27 @@ test.describe('when two people edit the same story', () => {
     await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
     expect(api.stories[0].description).toBe('What I wrote');
   });
+});
+
+test('saving mine keeps what the other person changed and I did not', async ({
+  page,
+  api,
+}) => {
+  await page.goto('/stories/1');
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Title').fill('My title');
+  api.editAsSomeoneElse(1, { title: 'Their title', assigneeId: 2 });
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  const warning = page.getByRole('alert');
+  await expect(warning).toContainText('Title · yours replaces it');
+  await expect(warning).toContainText('Assignee · stays');
+  await expect(page.getByLabel('Title')).toHaveValue('My title');
+  await expect(page.getByLabel('Assignee')).toHaveValue('2');
+
+  await page.getByRole('button', { name: 'Save mine' }).click();
+  await expect(heading(page, 'My title')).toBeVisible();
+  expect(api.stories[0]).toMatchObject({ title: 'My title', assigneeId: 2 });
 });
 
 test('closing with unsaved changes asks first', async ({ page }) => {
