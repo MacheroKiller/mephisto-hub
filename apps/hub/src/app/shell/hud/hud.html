@@ -19,7 +19,6 @@
       type="button"
       class="hud__theme"
       [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
-      [attr.aria-pressed]="!theme.isDark()"
       (click)="theme.toggle($event)"
     >
       <app-icon class="hud__icon" [name]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
