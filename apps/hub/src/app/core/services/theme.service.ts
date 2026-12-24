@@ -7,18 +7,21 @@ type ThemePreference = 'dark' | 'light';
 /** Hub light/dark theme (it used to live in the libs/ Navbar). */
 @Service()
 export class ThemeService {
+  private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
   readonly isDark = signal(this.readInitialPreference() === 'dark');
 
   constructor() {
     this.applyToDocument(this.isDark() ? 'dark' : 'light');
   }
 
-  /** Switches theme with a circle that grows from the click. */
+  /**
+   * Switches theme with a circle that grows from the click; at once when
+   * View Transitions are missing or the user prefers reduced motion.
+   */
   toggle(event: MouseEvent): void {
-    const next: ThemePreference = this.isDark() ? 'light' : 'dark';
-
-    if (!document.startViewTransition) {
-      this.apply(next);
+    if (!document.startViewTransition || this.reducedMotion.matches) {
+      this.apply(this.opposite());
       return;
     }
 
@@ -32,23 +35,33 @@ export class ThemeService {
     // Routes use CSS animations, not View Transitions: this is the Hub's only
     // View Transition and it never mixes with the screen transitions.
     const root = document.documentElement;
-    const transition = document.startViewTransition(() => this.apply(next));
+    // The next theme is read when the update runs, not on click: a second
+    // click before the first update would otherwise ask for the same theme.
+    const transition = document.startViewTransition(() => this.apply(this.opposite()));
 
-    transition.ready.then(() => {
-      root.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 500,
-          easing: 'ease-in-out',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      );
-    });
+    // `ready` rejects when the transition is skipped (another one
+    // interrupts it): the theme is already applied, so there is nothing to do.
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 500,
+            easing: 'ease-in-out',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => undefined);
+  }
+
+  private opposite(): ThemePreference {
+    return this.isDark() ? 'light' : 'dark';
   }
 
   private apply(preference: ThemePreference): void {
