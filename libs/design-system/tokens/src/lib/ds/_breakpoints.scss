@@ -1,0 +1,31 @@
+// Fixed for every app: @media cannot read custom properties, so overriding
+// --ds-* does not change these widths.
+@mixin phone {
+  @media (max-width: 720px) {
+    @content;
+  }
+}
+
+@mixin compact {
+  @media (max-width: 1023px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin wide {
+  @media (min-width: 1280px) {
+    @content;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
