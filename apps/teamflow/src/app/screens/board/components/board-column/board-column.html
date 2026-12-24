@@ -1,0 +1,45 @@
+<header class="board-column__header">
+  <h2 class="board-column__label tf-label" [id]="'column-' + column().status">
+    {{ column().label }}
+  </h2>
+  <span class="board-column__count tf-label"
+    >{{ column().stories.length }}</span
+  >
+</header>
+
+<ul
+  class="board-column__list"
+  cdkDropList
+  [attr.aria-labelledby]="'column-' + column().status"
+  [cdkDropListData]="column().status"
+  (cdkDropListDropped)="onDrop($event)"
+>
+  @for (story of column().stories; track story.id) {
+  <li
+    class="board-column__item"
+    cdkDrag
+    tabindex="0"
+    aria-describedby="board-hint"
+    [id]="'story-' + story.id"
+    [class.board-column__item--grabbed]="mover.grabbed()?.id === story.id"
+    [class.board-column__item--arrived]="mover.arrivedId() === story.id"
+    [cdkDragData]="story"
+    [cdkDragStartDelay]="dragDelay"
+    (keydown)="mover.onKeydown($event, story)"
+    (focusout)="mover.onFocusout()"
+  >
+    <app-story-card
+      [story]="story"
+      [assignee]="members().get(story.assigneeId ?? 0)"
+      [isFirst]="$first"
+      [isLast]="$last"
+      (sendTo)="mover.sendTo(story, $event)"
+      (shift)="mover.shift(story, $event)"
+    />
+  </li>
+  } @empty {
+  <li class="board-column__empty">
+    <ng-content>// nothing here yet</ng-content>
+  </li>
+  }
+</ul>

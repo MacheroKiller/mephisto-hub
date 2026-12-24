@@ -1,0 +1,83 @@
+@use 'ds' as *;
+
+@mixin clamp($lines) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  overflow-wrap: anywhere;
+}
+
+:host {
+  display: block;
+  padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-4);
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius);
+  background-color: var(--tf-surface);
+  transition: border-color 150ms;
+}
+
+:host(:hover) {
+  border-color: var(--tf-line-strong);
+}
+
+:host(.story-card--in-progress) {
+  border-color: var(--tf-progress-line);
+}
+
+.story-card {
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    // The button is taller than the row looks: it reaches into the padding.
+    margin-right: calc(-1 * var(--ds-space-2));
+  }
+
+  &__ref {
+    @include text(var(--font-mono), var(--tf-fs-small), 0.05em);
+
+    margin-right: auto;
+    color: var(--tf-accent);
+    font-weight: 500;
+  }
+
+  &__menu {
+    width: 32px;
+    height: 32px;
+
+    @include phone {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  &__title {
+    @include clamp(2);
+
+    margin: var(--ds-space-1) 0 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  &__description {
+    @include clamp(2);
+
+    margin-top: var(--ds-space-1);
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+}
+
+:host(.story-card--done) {
+  .story-card__ref,
+  .story-card__title,
+  .story-card__description {
+    color: var(--tf-text-faint);
+  }
+
+  .story-card__title {
+    text-decoration: line-through;
+  }
+}

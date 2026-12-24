@@ -1,61 +1,30 @@
-@use '@angular/material' as mat;
+// Every colour of TeamFlow. Dark is the default; ThemeService switches
+// `color-scheme`, and light-dark() does the rest.
+:root {
+  color-scheme: dark;
 
-html {
-  color-scheme: light dark;
+  --tf-background: light-dark(#f9f9ff, #111318);
+  --tf-surface: light-dark(#ffffff, #1e1f25);
+  --tf-surface-high: light-dark(#e8eaf1, #282a2f);
+  --tf-line: light-dark(#c4c6d0, #434751);
+  // Edges that show where a control is: 3:1 over the background.
+  --tf-line-strong: light-dark(#74777f, #8d909d);
 
-  @include mat.theme(
-    (
-      color: mat.$blue-palette,
-      typography: (
-        plain-family: 'Roboto',
-        brand-family: 'Roboto',
-        bold-weight: 700,
-        medium-weight: 500,
-        regular-weight: 400,
-      ),
-      density: 0,
-    )
-  );
+  --tf-text: light-dark(#191c20, #e2e2e9);
+  --tf-text-muted: light-dark(#44474e, #c3c6d3);
+  // Finished work. Colour instead of opacity, to keep AA contrast.
+  --tf-text-faint: light-dark(#666973, #9194a0);
 
-  @include mat.theme-overrides(
-    (
-      primary: light-dark(#3a5fcd, #7aa2f7),
-      'on-primary': light-dark(#ffffff, #002e69),
-      'primary-container': light-dark(#7aa2f7, #274a9e),
-      'on-primary-container': light-dark(#002e69, #d6e2ff),
-      secondary: light-dark(#565f71, #bec6dc),
-      'on-secondary': light-dark(#ffffff, #283141),
-      'secondary-container': light-dark(#dae2f9, #3e4759),
-      'on-secondary-container': light-dark(#131c2b, #dae2f9),
-      tertiary: light-dark(#6d5876, #dabde0),
-      'on-tertiary': light-dark(#ffffff, #3d2946),
-      'tertiary-container': light-dark(#f6d9fc, #55415e),
-      'on-tertiary-container': light-dark(#271430, #f6d9fc),
-      error: light-dark(#ba1a1a, #ffb4ab),
-      'on-error': light-dark(#ffffff, #690005),
-      'error-container': light-dark(#ffdad6, #93000a),
-      'on-error-container': light-dark(#410002, #ffdad6),
-      surface: light-dark(#f9f9ff, #111318),
-      'on-surface': light-dark(#191c20, #e2e2e9),
-      'on-surface-variant': light-dark(#44474e, #c4c6d0),
-      'surface-container': light-dark(#eef0f6, #1d2024),
-      'surface-container-high': light-dark(#e8eaf1, #272a2f),
-      'surface-container-highest': light-dark(#e2e4eb, #32353a),
-      'surface-container-low': light-dark(#f3f3fa, #191c20),
-      'surface-container-lowest': light-dark(#ffffff, #0c0e13),
-      'surface-bright': light-dark(#f9f9ff, #37393e),
-      'surface-dim': light-dark(#d9d9e0, #111318),
-      'surface-variant': light-dark(#e0e2ec, #44474e),
-      'surface-tint': light-dark(#3a5fcd, #7aa2f7),
-      'inverse-surface': light-dark(#2e3036, #e2e2e9),
-      'inverse-on-surface': light-dark(#eff0f7, #2e3036),
-      'inverse-primary': light-dark(#aac3ff, #3a5fcd),
-      outline: light-dark(#74777f, #8e9099),
-      'outline-variant': light-dark(#c4c6d0, #44474e),
-      background: light-dark(#f9f9ff, #111318),
-      'on-background': light-dark(#191c20, #e2e2e9),
-      scrim: light-dark(#000000, #000000),
-      shadow: light-dark(#000000, #000000),
-    )
-  );
+  --tf-accent: light-dark(#3a5fcd, #7aa2f7);
+  --tf-accent-hover: light-dark(#2f4fb0, #aec6ff);
+  --tf-on-accent: light-dark(#ffffff, #002e6b);
+  --tf-accent-soft: color-mix(in srgb, var(--tf-accent) 12%, transparent);
+
+  // Amber is only for work in progress and red only for errors.
+  --tf-progress: light-dark(#7a5900, #f1c040);
+  --tf-progress-line: light-dark(#b58a1b, #86702f);
+  --tf-error: light-dark(#ba1a1a, #ffb4ab);
+
+  --tf-backdrop: rgb(0 0 0 / 55%);
+  --tf-shadow: 0 12px 28px light-dark(rgb(25 28 32 / 22%), rgb(0 0 0 / 55%));
 }

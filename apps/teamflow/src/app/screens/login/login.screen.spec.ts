@@ -10,6 +10,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { authInterceptor } from '../../core/interceptors/auth.interceptor';
 import { AuthService } from '../../core/services/auth.service';
 import { testToken } from '../../core/utils/testing-token.util';
+import { provideIcons } from '@mephisto-hub/design-system-ui';
+import { TEAMFLOW_ICONS } from '../../core/constants/icons.constant';
 import { LoginScreen } from './login.screen';
 
 @Component({ template: '' })
@@ -24,6 +26,7 @@ async function openLogin(url = '/login') {
       ]),
       provideHttpClient(withInterceptors([authInterceptor])),
       provideHttpClientTesting(),
+      provideIcons(TEAMFLOW_ICONS),
     ],
   });
   const harness = await RouterTestingHarness.create(url);
@@ -57,6 +60,15 @@ describe('LoginScreen', () => {
     await submit(401);
     expect(page.textContent).toContain('Incorrect username or password');
     expect(page.textContent).not.toContain('Your session expired');
+  });
+
+  it('asks for the empty fields without calling the server', async () => {
+    const { page, harness } = await openLogin();
+    page.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await harness.fixture.whenStable();
+    expect(page.textContent).toContain('Enter your username');
+    expect(page.textContent).toContain('Enter your password');
+    TestBed.inject(HttpTestingController).expectNone('/api/auth/login');
   });
 
   it('does not blame the password when the server fails', async () => {

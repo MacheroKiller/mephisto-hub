@@ -1,30 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { Navbar, NavLink } from '@mephisto-hub/design-system-ui';
-import { AuthService } from '../services/auth.service';
-
-const TEAMFLOW_LINKS: NavLink[] = [{ label: 'BOARD', href: '/' }];
+import { AppHeader } from './components/app-header/app-header';
 
 @Component({
   selector: 'app-authenticated-layout',
-  imports: [RouterOutlet, Navbar, MatButtonModule],
-  template: `<div class="layout__header">
-      <app-navbar [links]="links" homeLabel="TeamFlow - home"></app-navbar>
-      <button
-        class="layout__logout"
-        mat-button
-        type="button"
-        (click)="authService.logout()"
-      >
-        Log out
-      </button>
-    </div>
-    <router-outlet></router-outlet> `,
+  imports: [AppHeader, RouterOutlet],
+  template: `<app-header class="layout__header" />
+    <main class="layout__main"><router-outlet /></main>`,
   styleUrl: './authenticated-layout.scss',
+  host: { class: 'layout' },
 })
-export class AuthenticatedLayout {
-  protected readonly authService = inject(AuthService);
-
-  protected readonly links = TEAMFLOW_LINKS;
-}
+export class AuthenticatedLayout {}

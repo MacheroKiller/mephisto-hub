@@ -1,23 +1,22 @@
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { Story, StoryStatus } from '../models/story.model';
+import { NewStory, Story, StoryStatus } from '../models/story.model';
+
+const STORIES_ENDPOINT = '/api/stories';
 
 @Service()
 export class StoryService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/stories';
 
-  /** Call it from an injection context: the request lives as long as its owner. */
-  storiesOf(projectId: number) {
-    return httpResource<Story[]>(() => ({
-      url: this.baseUrl,
-      params: { projectId },
-    }));
+  create(story: NewStory) {
+    return this.http.post<Story>(STORIES_ENDPOINT, story);
   }
 
-  updateStatus(storyId: number, status: StoryStatus) {
-    return this.http.patch<Story>(`${this.baseUrl}/${storyId}/status`, {
+  /** The story goes right after `afterId`, or first when it is null. */
+  move(storyId: number, status: StoryStatus, afterId: number | null) {
+    return this.http.patch<Story>(`${STORIES_ENDPOINT}/${storyId}/position`, {
       status,
+      afterId,
     });
   }
 }

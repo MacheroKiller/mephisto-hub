@@ -1,0 +1,45 @@
+<header class="app-header">
+  <a class="app-header__brand" routerLink="/" aria-label="TeamFlow, home">
+    <app-icon class="app-header__logo" name="grid-view" [size]="20" />
+    TEAMFLOW
+  </a>
+
+  <nav class="app-header__nav" aria-label="Main">
+    <a
+      class="app-header__link tf-label"
+      routerLink="/"
+      routerLinkActive="app-header__link--active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Board</a
+    >
+  </nav>
+
+  <app-theme-toggle />
+
+  <button
+    class="tf-icon-button"
+    type="button"
+    aria-label="Account"
+    [cdkMenuTriggerFor]="accountMenu"
+  >
+    <app-avatar [user]="me()" emptyLabel="Account" />
+  </button>
+</header>
+
+<ng-template #accountMenu>
+  <div class="tf-menu" cdkMenu>
+    @if (me(); as user) {
+    <span class="app-header__user">{{ user.displayName }}</span>
+    }
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="authService.logout()"
+    >
+      <app-icon name="logout" [size]="18" />
+      Log out
+    </button>
+  </div>
+</ng-template>

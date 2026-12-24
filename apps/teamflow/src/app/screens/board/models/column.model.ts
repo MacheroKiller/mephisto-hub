@@ -1,0 +1,7 @@
+import { Story, StoryStatus } from '../../../core/models/story.model';
+
+export interface Column {
+  status: StoryStatus;
+  label: string;
+  stories: Story[];
+}

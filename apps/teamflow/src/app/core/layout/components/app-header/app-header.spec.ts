@@ -1,0 +1,52 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideIcons } from '@mephisto-hub/design-system-ui';
+import { testToken } from '../../../utils/testing-token.util';
+import { TEAMFLOW_ICONS } from '../../../constants/icons.constant';
+import { AuthService } from '../../../services/auth.service';
+import { AppHeader } from './app-header';
+
+describe('AppHeader', () => {
+  it.each([
+    ['with the user', 200],
+    ['even when the user cannot be loaded', 500],
+  ])('logs out from the account menu, %s', async (_, status) => {
+    localStorage.setItem('teamflow-auth-token', testToken(60));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideIcons(TEAMFLOW_ICONS),
+      ],
+    });
+    const logout = vi
+      .spyOn(TestBed.inject(AuthService), 'logout')
+      .mockReturnValue();
+    const fixture = TestBed.createComponent(AppHeader);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/me')
+      .flush(
+        status === 200
+          ? { id: 5, username: 'maya', displayName: 'Maya Chen' }
+          : null,
+        { status, statusText: 'x' },
+      );
+    await fixture.whenStable();
+
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLElement>('[aria-label="Account"]')?.click();
+    await fixture.whenStable();
+    const menu = document.querySelector('[role=menu]');
+    expect(menu?.textContent?.includes('Maya Chen')).toBe(status === 200);
+    menu?.querySelector('button')?.click();
+
+    expect(logout).toHaveBeenCalledOnce();
+  });
+});

@@ -1,0 +1,53 @@
+<div class="story-card__top">
+  <span class="story-card__ref">#{{ story().ref }}</span>
+  <app-avatar [user]="assignee()" />
+  <button
+    class="story-card__menu tf-icon-button"
+    type="button"
+    [attr.aria-label]="'Move story ' + story().ref"
+    [cdkMenuTriggerFor]="moveMenu"
+  >
+    <app-icon name="more-vert" [size]="20" />
+  </button>
+</div>
+<h3 class="story-card__title">{{ story().title }}</h3>
+@if (story().description; as description) {
+<span class="story-card__description">{{ description }}</span>
+}
+
+<ng-template #moveMenu>
+  <div class="tf-menu" cdkMenu>
+    @for (column of otherColumns(); track column.status) {
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="sendTo.emit(column.status)"
+    >
+      <app-icon [name]="column.icon" [size]="18" />
+      Move to {{ column.label }}
+    </button>
+    }
+    <div class="tf-menu__separator" role="separator"></div>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isFirst()"
+      (cdkMenuItemTriggered)="shift.emit(-1)"
+    >
+      <app-icon name="arrow-upward" [size]="18" />
+      Move up
+    </button>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isLast()"
+      (cdkMenuItemTriggered)="shift.emit(1)"
+    >
+      <app-icon name="arrow-downward" [size]="18" />
+      Move down
+    </button>
+  </div>
+</ng-template>

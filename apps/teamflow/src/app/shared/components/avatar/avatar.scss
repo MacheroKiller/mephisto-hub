@@ -1,0 +1,36 @@
+@use 'sass:list';
+
+// The same in both themes. No amber nor red: those mean progress and error.
+$colors: (
+  0: #274a9e #dce6ff,
+  1: #0b5a60 #cdf3f6,
+  2: #573f86 #ecdfff,
+  3: #1f5a38 #cff3da,
+  4: #444d5f #e2e8f7,
+);
+
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: var(--tf-fs-small);
+  font-weight: 500;
+  line-height: 1;
+}
+
+:host(.avatar--empty) {
+  border: 1px solid var(--tf-line-strong);
+  color: var(--tf-text-muted);
+}
+
+@each $index, $pair in $colors {
+  :host(.avatar--color-#{$index}) {
+    background-color: list.nth($pair, 1);
+    color: list.nth($pair, 2);
+  }
+}

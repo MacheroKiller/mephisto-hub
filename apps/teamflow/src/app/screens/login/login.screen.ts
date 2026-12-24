@@ -1,13 +1,13 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
-import { safeReturnUrl } from '../../core/utils/safe-return-url.util';
 import { AuthService } from '../../core/services/auth.service';
+import { firstError } from '../../core/utils/first-error.util';
+import { safeReturnUrl } from '../../core/utils/safe-return-url.util';
+import { ThemeToggle } from '../../shared/components/theme-toggle/theme-toggle';
 
 interface Credentials {
   username: string;
@@ -16,7 +16,7 @@ interface Credentials {
 
 @Component({
   selector: 'app-login',
-  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, FormField],
+  imports: [FormField, Icon, ThemeToggle],
   templateUrl: './login.screen.html',
   styleUrl: './login.screen.scss',
 })
@@ -34,30 +34,40 @@ export class LoginScreen {
   });
 
   protected readonly loginForm = form(this.credentials, (path) => {
-    required(path.username, { message: 'The field is required' });
-    required(path.password, { message: 'The field is required' });
+    required(path.username, { message: 'Enter your username' });
+    required(path.password, { message: 'Enter your password' });
   });
+
+  protected readonly usernameError = computed(() =>
+    firstError(this.loginForm.username()),
+  );
+  protected readonly passwordError = computed(() =>
+    firstError(this.loginForm.password()),
+  );
 
   protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
     this.errorMessage.set(null);
 
-    await submit(this.loginForm, async () => {
-      try {
-        const { username, password } = this.credentials();
-        await firstValueFrom(this.authService.login(username, password));
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        await this.router.navigateByUrl(safeReturnUrl(returnUrl));
+    await submit(this.loginForm, {
+      onInvalid: (field) =>
+        field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+      action: async () => {
+        try {
+          const { username, password } = this.credentials();
+          await firstValueFrom(this.authService.login(username, password));
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          await this.router.navigateByUrl(safeReturnUrl(returnUrl));
+        } catch (error) {
+          this.errorMessage.set(
+            error instanceof HttpErrorResponse &&
+              error.status === HttpStatusCode.Unauthorized
+              ? 'Incorrect username or password'
+              : 'Could not log in. Try again.',
+          );
+        }
         return undefined;
-      } catch (error) {
-        this.errorMessage.set(
-          error instanceof HttpErrorResponse &&
-            error.status === HttpStatusCode.Unauthorized
-            ? 'Incorrect username or password'
-            : 'Could not log in. Try again.',
-        );
-        return undefined;
-      }
+      },
     });
   }
 }

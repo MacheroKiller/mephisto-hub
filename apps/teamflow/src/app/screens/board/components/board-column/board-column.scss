@@ -1,0 +1,177 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+:host(:not(.board-column--shown)) {
+  @include phone {
+    display: none;
+  }
+}
+
+.board-column {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--ds-space-3);
+
+    // The tabs of the screen already say the name and the count.
+    @include phone {
+      @include visually-hidden;
+    }
+  }
+
+  &__label {
+    margin: 0;
+  }
+
+  &__count {
+    min-width: 28px;
+    padding: var(--ds-space-0-5) var(--ds-space-2);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface-high);
+    color: var(--tf-text-muted);
+    text-align: center;
+  }
+
+  &__list {
+    @include list-reset;
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    // Room for the focus ring, which the scroll would cut.
+    margin: 0 calc(-1 * var(--ds-space-1));
+    padding: var(--ds-space-1) var(--ds-space-1) var(--ds-space-4);
+    overflow-y: auto;
+    border-radius: var(--tf-radius);
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+
+    @include phone {
+      min-height: 50vh;
+      overflow: visible;
+    }
+
+    &.cdk-drop-list-dragging {
+      background-color: var(--tf-accent-soft);
+    }
+  }
+
+  &__item {
+    flex: none;
+    border-radius: var(--tf-radius);
+    cursor: grab;
+    -webkit-touch-callout: none;
+
+    &--arrived {
+      animation: arrive 700ms var(--tf-ease);
+    }
+
+    &--grabbed {
+      box-shadow: var(--tf-shadow);
+      outline: 2px dashed var(--tf-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__empty {
+    padding: var(--ds-space-6) var(--ds-space-4);
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    color: var(--tf-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--tf-fs-small);
+    text-align: center;
+  }
+}
+
+:host(.board-column--in_progress) .board-column__label {
+  color: var(--tf-progress);
+}
+
+:host(.board-column--done) .board-column__label {
+  color: var(--tf-text-faint);
+}
+
+// While a story is over an empty column, its place takes the message's.
+.cdk-drop-list-dragging .board-column__empty {
+  display: none;
+}
+
+// The place where the story would land.
+.cdk-drag-placeholder {
+  border: 1px dashed var(--tf-accent);
+  background-color: var(--tf-accent-soft);
+
+  > * {
+    visibility: hidden;
+  }
+}
+
+// The story in the hand. It tilts with `rotate` because the CDK writes
+// `transform` to follow the pointer.
+.cdk-drag-preview {
+  box-shadow: var(--tf-shadow);
+  cursor: grabbing;
+  list-style: none;
+  outline: 1px solid var(--tf-accent);
+  outline-offset: -1px;
+  rotate: 2deg;
+  animation: lift 180ms var(--tf-ease);
+}
+
+.cdk-drag-animating {
+  rotate: 0deg;
+  transition:
+    transform 220ms var(--tf-ease),
+    rotate 220ms var(--tf-ease);
+}
+
+.cdk-drop-list-dragging .board-column__item:not(.cdk-drag-placeholder) {
+  transition: transform 220ms var(--tf-ease);
+}
+
+@keyframes lift {
+  from {
+    box-shadow: none;
+    rotate: 0deg;
+  }
+}
+
+@keyframes arrive {
+  from {
+    box-shadow: 0 0 0 4px var(--tf-accent-soft);
+    opacity: 0;
+    translate: 0 -8px;
+  }
+
+  40% {
+    box-shadow: 0 0 0 4px var(--tf-accent-soft);
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+@include reduced-motion {
+  .board-column__item--arrived {
+    animation: none;
+  }
+
+  .cdk-drag-preview {
+    rotate: none;
+    animation: none;
+  }
+
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .board-column__item:not(.cdk-drag-placeholder) {
+    transition: none;
+  }
+}
