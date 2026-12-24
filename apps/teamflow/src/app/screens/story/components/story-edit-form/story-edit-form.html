@@ -5,10 +5,16 @@
       <strong class="story-edit__conflict-title"
         >Someone else changed this story</strong
       >
-      <span>Your text is still below and has not been saved. Now it says:</span>
+      <span
+        >Your changes are still below and have not been saved. This is what they
+        changed:</span
+      >
       <dl class="story-edit__theirs">
         @for (change of theirChanges(); track change.label) {
-        <dt class="story-edit__label">{{ change.label }}</dt>
+        <dt class="story-edit__label">
+          {{ change.label }} · {{ change.isReplaced ? 'yours replaces it' :
+          'stays' }}
+        </dt>
         <dd class="story-edit__value">{{ change.value }}</dd>
         }
       </dl>

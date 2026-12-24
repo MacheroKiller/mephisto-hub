@@ -16,12 +16,18 @@
     min-width: 0;
   }
 
+  // While its text loads, in the line that the text will have.
+  &__bar {
+    width: 7rem;
+  }
+
   &__project {
     position: relative;
     display: flex;
     align-items: center;
     width: fit-content;
     max-width: 100%;
+    min-height: 1lh;
     border-radius: var(--tf-radius);
     color: var(--tf-text-muted);
 

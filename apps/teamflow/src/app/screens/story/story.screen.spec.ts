@@ -243,6 +243,31 @@ describe('StoryScreen', () => {
       expect(behind()).toBe('Export to Excel');
     });
 
+    it('keeps what they changed and I did not', async () => {
+      const { page, write, save, answer } = await openStory();
+      await write('Export to Excel');
+      await save();
+      await answer('PUT', '/api/stories/42', null, 409);
+      const theirs = { ...THEIRS, assigneeId: 5 };
+      await answer('GET', '/api/stories/42', { ...DETAIL, story: theirs });
+
+      const labels = [...page.querySelectorAll('.story-edit__label')];
+      expect(
+        labels.map((label) => label.textContent?.trim().replace(/\s+/g, ' ')),
+      ).toEqual(['Title · yours replaces it', 'Assignee · stays']);
+      const assignee = page.querySelector<HTMLSelectElement>('#story-assignee');
+      expect(assignee?.value).toBe('5');
+
+      await save();
+      const request = await answer('PUT', '/api/stories/42', theirs);
+      expect(request.body).toEqual({
+        version: 2,
+        title: 'Export to Excel',
+        description: 'As a CSV file',
+        assigneeId: 5,
+      });
+    });
+
     it('can keep theirs', async () => {
       const { page, click, behind } = await conflict();
       await click('Keep theirs and discard mine');

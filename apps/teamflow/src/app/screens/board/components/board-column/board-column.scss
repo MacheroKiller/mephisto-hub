@@ -82,6 +82,27 @@
     }
   }
 
+  // As tall as a card with one line of title and two of description.
+  &__skeleton {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: space-evenly;
+    height: 134.4px;
+    padding: var(--ds-space-2) var(--ds-space-4);
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+
+    > :first-child {
+      width: 5ch;
+    }
+
+    @include phone {
+      height: 146.4px;
+    }
+  }
+
   &__empty {
     padding: var(--ds-space-6) var(--ds-space-4);
     border: 1px solid var(--tf-line);

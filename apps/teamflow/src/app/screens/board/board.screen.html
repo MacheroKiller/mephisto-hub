@@ -1,13 +1,12 @@
-@switch (board.state()) { @case ('loading') {
-<app-board-skeleton />
-} @case ('ready') { @let data = board.data()!;
+@let state = board.state(); @if (state === 'loading' || state === 'ready') {
+@let data = board.data();
 <app-screen-header
-  [heading]="data.sprint?.name ?? 'No active sprint'"
+  [heading]="title()"
   [note]="sprintDates()"
   (create)="creating.set(true)"
 />
 
-@if (data.sprint) {
+@if (!data || data.sprint) {
 <div class="board__tabs" role="group" aria-label="Column">
   @for (column of board.columns(); track column.status) {
   <button
@@ -18,14 +17,16 @@
     (click)="mover.shownColumn.set(column.status)"
   >
     {{ column.label }}
-    <span class="board__tab-count">{{ column.stories.length }}</span>
+    <span class="board__tab-count"
+      >@if (data) { {{ column.stories.length }} } @else { &nbsp; }</span
+    >
   </button>
   }
 </div>
 
 <div class="board__columns" cdkDropListGroup>
   @for (column of board.columns(); track column.status) { @if ($first &&
-  data.stories.length === 0) {
+  data?.stories?.length === 0) {
   <app-board-column [column]="column" [members]="board.members()">
     <span class="board__first-story">
       This sprint has no stories yet.
@@ -35,10 +36,17 @@
     </span>
   </app-board-column>
   } @else {
-  <app-board-column [column]="column" [members]="board.members()" />
+  <app-board-column
+    [column]="column"
+    [members]="board.members()"
+    [isLoading]="!data"
+  />
   } }
 </div>
 
+@if (!data) {
+<span class="ds-visually-hidden" role="status">Loading the board…</span>
+}
 <span class="ds-visually-hidden" id="board-hint"
   >Press Space to pick it up and move it with the arrow keys</span
 >
@@ -56,9 +64,9 @@
 <app-toast role="alert" [isError]="true"
   >Could not open the form. Reload the page and try again.</app-toast
 >
-} } @default {
+} } @else {
 <app-list-problem listName="board" />
-} } @if (mover.grabbed(); as story) {
+} @if (mover.grabbed(); as story) {
 <app-toast aria-hidden="true">
   <span>Moving #{{ story.ref }}</span>
   <span class="board__keys"

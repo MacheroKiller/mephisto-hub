@@ -5,6 +5,14 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+
+  // The rows and what stands for them while they load.
+  --backlog-row-height: 56px;
+
+  // The number and two lines of title, even if the title needs only one.
+  @include phone {
+    --backlog-row-height: 105px;
+  }
 }
 
 .backlog {
@@ -45,28 +53,25 @@
 
   &__skeleton {
     display: flex;
-    flex-direction: column;
-    gap: 1px;
-    // The height of the header that will come above.
-    margin-top: 116px;
-    padding: 0 var(--tf-page-padding);
-    animation: pulse 1.6s ease-in-out infinite alternate;
+    align-items: center;
+    gap: var(--ds-space-3);
+    box-sizing: content-box;
+    height: var(--backlog-row-height);
+    padding: 0 var(--ds-space-4);
 
-    @include reduced-motion {
-      animation: none;
+    > :first-child {
+      width: 5ch;
+    }
+
+    @include phone {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--ds-space-5);
     }
   }
 
-  &__skeleton-row {
-    height: 56px;
-    border: 1px solid var(--tf-line);
-    border-radius: var(--tf-radius);
-    background-color: var(--tf-surface);
-  }
-}
-
-@keyframes pulse {
-  to {
-    opacity: 0.55;
+  &__skeleton-title {
+    width: min(360px, 80%);
   }
 }

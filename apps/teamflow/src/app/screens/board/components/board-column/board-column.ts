@@ -30,6 +30,9 @@ export class BoardColumn {
 
   readonly column = input.required<Column>();
   readonly members = input.required<ReadonlyMap<number, User>>();
+  readonly isLoading = input(false);
+
+  protected readonly skeletonCards = Array(2);
 
   /** On a touch screen a quick gesture scrolls, and holding a card drags it. */
   protected readonly dragDelay: DragStartDelay = { touch: 250, mouse: 0 };

@@ -19,8 +19,8 @@
     >{{ story().title }}</a
   >
 </h3>
-@if (story().description; as description) {
-<span class="story-card__description">{{ description }}</span>
+@if (summary(); as summary) {
+<span class="story-card__description">{{ summary }}</span>
 }
 
 <ng-template #moveMenu>

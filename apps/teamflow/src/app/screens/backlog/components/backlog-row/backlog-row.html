@@ -7,7 +7,7 @@
 <app-avatar class="backlog-row__avatar" [user]="assignee()" />
 @if (sprintName(); as sprint) {
 <button
-  class="backlog-row__add tf-button"
+  class="backlog-row__add tf-button tf-button--quiet"
   type="button"
   [attr.aria-label]="'Add story ' + story().ref + ' to ' + sprint"
   (click)="addToSprint.emit()"

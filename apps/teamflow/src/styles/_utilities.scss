@@ -52,6 +52,41 @@
       background-color: var(--tf-accent-hover);
     }
   }
+
+  // Only text, for an action that repeats in every row.
+  &--quiet {
+    border-color: transparent;
+    color: var(--tf-accent);
+
+    // Opaque: over a row that is highlighted too, the text loses contrast.
+    &:hover {
+      background-color: color-mix(
+        in srgb,
+        var(--tf-accent) 12%,
+        var(--tf-surface)
+      );
+    }
+  }
+}
+
+// Something still loading. The place that uses it gives it a size.
+.tf-skeleton {
+  display: inline-block;
+  height: 14px;
+  border-radius: var(--tf-radius);
+  background-color: var(--tf-surface-high);
+  vertical-align: middle;
+  animation: tf-pulse 1.6s ease-in-out infinite alternate;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes tf-pulse {
+  to {
+    opacity: 0.55;
+  }
 }
 
 .tf-icon-button {

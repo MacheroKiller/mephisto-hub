@@ -45,6 +45,7 @@ export class BacklogScreen {
 
   protected readonly count = computed(() => {
     const count = this.backlog.data()?.stories.length;
+    if (count === undefined) return null;
     return count === 1 ? '1 story' : `${count} stories`;
   });
 

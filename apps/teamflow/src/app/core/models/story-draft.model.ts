@@ -39,3 +39,21 @@ export function toContent(draft: StoryDraft): StoryContent {
     assigneeId: draft.assigneeId ? Number(draft.assigneeId) : null,
   };
 }
+
+/**
+ * What is written here, over a newer version of the story: a field that was not
+ * touched since `base` takes the value of `theirs`.
+ */
+export function rebaseDraft(
+  mine: StoryDraft,
+  base: StoryDraft,
+  theirs: StoryDraft,
+): StoryDraft {
+  const pick = (key: keyof StoryDraft) =>
+    mine[key] === base[key] ? theirs[key] : mine[key];
+  return {
+    title: pick('title'),
+    description: pick('description'),
+    assigneeId: pick('assigneeId'),
+  };
+}

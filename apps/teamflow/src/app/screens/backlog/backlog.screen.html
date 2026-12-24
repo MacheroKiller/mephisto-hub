@@ -1,11 +1,5 @@
-@switch (backlog.state()) { @case ('loading') {
-<span class="ds-visually-hidden" role="status">Loading the backlog…</span>
-<div class="backlog__skeleton" aria-hidden="true">
-  @for (row of skeletonRows; track $index) {
-  <span class="backlog__skeleton-row"></span>
-  }
-</div>
-} @case ('ready') { @let data = backlog.data()!;
+@let state = backlog.state(); @if (state === 'loading' || state === 'ready') {
+@let data = backlog.data();
 <app-screen-header
   heading="Backlog"
   [note]="count()"
@@ -13,6 +7,7 @@
 />
 
 <div class="backlog__content">
+  @if (data) {
   <ul class="backlog__list" aria-labelledby="screen-title">
     @for (story of data.stories; track story.id) {
     <li class="backlog__item">
@@ -36,6 +31,17 @@
     </li>
     }
   </ul>
+  } @else {
+  <span class="ds-visually-hidden" role="status">Loading the backlog…</span>
+  <div class="backlog__list" aria-hidden="true">
+    @for (row of skeletonRows; track $index) {
+    <div class="backlog__item backlog__skeleton">
+      <span class="tf-skeleton"></span>
+      <span class="backlog__skeleton-title tf-skeleton"></span>
+    </div>
+    }
+  </div>
+  }
 </div>
 
 @defer (when creating(); prefetch on idle) {
@@ -44,9 +50,9 @@
 <app-toast role="alert" [isError]="true"
   >Could not open the form. Reload the page and try again.</app-toast
 >
-} } @default {
+} } @else {
 <app-list-problem listName="backlog" />
-} }
+}
 
 <app-list-notice />
 

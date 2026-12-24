@@ -10,7 +10,6 @@ import { ScreenHeader } from '../../shared/components/screen-header/screen-heade
 import { Toast } from '../../shared/components/toast/toast';
 import { CreateStoryModal } from '../../shared/modals/create-story/create-story.modal';
 import { BoardColumn } from './components/board-column/board-column';
-import { BoardSkeleton } from './components/board-skeleton/board-skeleton';
 import { BoardService } from './services/board.service';
 import { StoryMoverService } from './services/story-mover.service';
 
@@ -18,7 +17,6 @@ import { StoryMoverService } from './services/story-mover.service';
   selector: 'app-board',
   imports: [
     BoardColumn,
-    BoardSkeleton,
     CdkDropListGroup,
     CreateStoryModal,
     ListNotice,
@@ -40,6 +38,12 @@ export class BoardScreen {
   protected readonly mover = inject(StoryMoverService);
 
   protected readonly creating = signal(false);
+
+  /** Null while it loads. */
+  protected readonly title = computed(() => {
+    const data = this.board.data();
+    return data ? (data.sprint?.name ?? 'No active sprint') : null;
+  });
 
   protected readonly sprintDates = computed(() => {
     const { startsOn, endsOn } = this.board.data()?.sprint ?? {};

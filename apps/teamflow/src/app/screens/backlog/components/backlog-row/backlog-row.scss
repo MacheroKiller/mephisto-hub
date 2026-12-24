@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   gap: var(--ds-space-3);
-  min-height: 56px;
+  min-height: var(--backlog-row-height);
   padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2)
     var(--ds-space-4);
 
@@ -16,6 +16,7 @@
   // Two lines: number, person and menu above; the title below.
   @include phone {
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 0 var(--ds-space-2);
     padding: var(--ds-space-1) var(--ds-space-2) var(--ds-space-3)
       var(--ds-space-4);
@@ -87,8 +88,6 @@
   }
 
   &__add {
-    background-color: var(--tf-surface);
-
     // The menu has it too.
     @include phone {
       display: none;

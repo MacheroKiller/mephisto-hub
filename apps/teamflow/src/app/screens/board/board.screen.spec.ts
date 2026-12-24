@@ -118,9 +118,9 @@ describe('BoardScreen', () => {
       endsOn: '2026-03-28',
     };
     await open({ sprint });
-    expect(page.querySelector('.screen-header__note')?.textContent).toBe(
-      'Mar 14 – Mar 28',
-    );
+    expect(
+      page.querySelector('.screen-header__note')?.textContent?.trim(),
+    ).toBe('Mar 14 – Mar 28');
   });
 
   it('shows an error instead of an empty board, and retries', async () => {

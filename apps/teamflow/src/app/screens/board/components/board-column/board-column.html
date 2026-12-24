@@ -3,7 +3,7 @@
     {{ column().label }}
   </h2>
   <span class="board-column__count tf-label"
-    >{{ column().stories.length }}</span
+    >@if (isLoading()) { &nbsp; } @else { {{ column().stories.length }} }</span
   >
 </header>
 
@@ -36,9 +36,15 @@
       (shift)="mover.shift(story, $event)"
     />
   </li>
-  } @empty {
+  } @empty { @if (isLoading()) { @for (card of skeletonCards; track $index) {
+  <li class="board-column__skeleton" aria-hidden="true">
+    <span class="tf-skeleton"></span>
+    <span class="tf-skeleton"></span>
+    <span class="tf-skeleton"></span>
+  </li>
+  } } @else {
   <li class="board-column__empty">
     <ng-content>// nothing here yet</ng-content>
   </li>
-  }
+  } }
 </ul>

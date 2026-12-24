@@ -15,6 +15,7 @@ import {
 import { form, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import {
+  rebaseDraft,
   storyDraftSchema,
   toContent,
   toDraft,
@@ -51,14 +52,17 @@ export class StoryEditForm {
 
   /** What another person saved while this one was writing. */
   protected readonly theirs = signal<Story | null>(null);
+  /** The version that the draft changes, and that saving replaces. */
+  private readonly base = computed(() => this.theirs() ?? this.story());
 
-  /** Only the fields that do not match what is written here. */
+  /** What the other person changed, and whether saving replaces it. */
   protected readonly theirChanges = computed(() => {
     const theirs = this.theirs();
     if (!theirs) return [];
+    const original = this.story();
     const mine = toContent(this.draft());
     const assignee = this.members().find((m) => m.id === theirs.assigneeId);
-    const changes: { key: keyof StoryContent; label: string; value: string }[] =
+    const fields: { key: keyof StoryContent; label: string; value: string }[] =
       [
         { key: 'title', label: 'Title', value: theirs.title },
         {
@@ -72,16 +76,21 @@ export class StoryEditForm {
           value: assignee?.displayName ?? 'Unassigned',
         },
       ];
-    return changes.filter(({ key }) => theirs[key] !== mine[key]);
+    return fields
+      .filter(({ key }) => theirs[key] !== original[key])
+      .map((field) => ({
+        ...field,
+        isReplaced: theirs[field.key] !== mine[field.key],
+      }));
   });
 
   readonly hasChanges = computed(() => {
     const draft = this.draft();
-    const original = toDraft(this.story());
+    const base = toDraft(this.base());
     return (
-      draft.title !== original.title ||
-      draft.description !== original.description ||
-      draft.assigneeId !== original.assigneeId
+      draft.title !== base.title ||
+      draft.description !== base.description ||
+      draft.assigneeId !== base.assigneeId
     );
   });
 
@@ -100,8 +109,7 @@ export class StoryEditForm {
     await submit(this.storyForm, {
       onInvalid: () => this.fields().focus(),
       action: async () => {
-        // After seeing the other text, saving replaces it on purpose.
-        const { id, version } = this.theirs() ?? this.story();
+        const { id, version } = this.base();
         try {
           const content = toContent(this.draft());
           this.saved.emit(
@@ -130,6 +138,8 @@ export class StoryEditForm {
       const { story } = await firstValueFrom(
         this.storyService.detail(this.story().id),
       );
+      const base = toDraft(this.base());
+      this.draft.update((mine) => rebaseDraft(mine, base, toDraft(story)));
       this.theirs.set(story);
     } catch (readError) {
       this.failure.set(

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Icon, IconName } from '@mephisto-hub/design-system-ui';
 import { Story, StoryStatus } from '../../../../core/models/story.model';
 import { User } from '../../../../core/models/user.model';
+import { firstParagraph } from '../../../../core/utils/first-paragraph.util';
 import { Avatar } from '../../../../shared/components/avatar/avatar';
 import { COLUMNS } from '../../../../core/constants/columns.constant';
 
@@ -28,6 +29,11 @@ export class StoryCard {
   readonly sendTo = output<StoryStatus>();
   readonly sendToBacklog = output();
   readonly shift = output<-1 | 1>();
+
+  /** The whole description is in the detail. */
+  protected readonly summary = computed(() =>
+    firstParagraph(this.story().description ?? ''),
+  );
 
   protected readonly otherColumns = computed(() => {
     const current = COLUMNS.findIndex((c) => c.status === this.story().status);

@@ -14,9 +14,15 @@ export class ScreenHeader {
   private readonly projectService = inject(ProjectService);
   protected readonly list = inject(StoryListService);
 
-  readonly heading = input.required<string>();
+  /** Null while it is not known yet. */
+  readonly heading = input.required<string | null>();
   readonly note = input<string | null>(null);
   readonly create = output();
+
+  protected readonly project = computed(
+    () => this.list.data()?.project ?? this.projectService.current(),
+  );
+  protected readonly selectedId = computed(() => this.project()?.id);
 
   protected readonly projects = computed(() =>
     this.projectService.projects.hasValue()
