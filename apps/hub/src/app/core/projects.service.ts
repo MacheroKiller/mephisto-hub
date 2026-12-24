@@ -1,7 +1,7 @@
 import { Injectable, computed } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { ProjectManifest } from '../features/registry/model/project-manifest.model';
+import { ProjectManifest } from './project-manifest.model';
 
 /** Lowercase letters and digits only: "Mephisto Hub" and "mephisto-hub" match. */
 export function projectKey(name: string): string {
