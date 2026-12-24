@@ -44,8 +44,10 @@ export class ExperienceScreen {
   private readonly tabButtons = viewChildren<ElementRef<HTMLElement>>('tabButton');
   private readonly scrollHint = viewChild.required(ScrollHint);
 
+  private readonly legend = inject(HudLegend);
+
   constructor() {
-    inject(HudLegend).show(() => {
+    this.legend.show(() => {
       if (this.tab() === 'arsenal') return [HINT.select, HINT.tab];
       return this.scrollHint().scrollable() ? [HINT.scroll, HINT.tab] : [HINT.tab];
     });

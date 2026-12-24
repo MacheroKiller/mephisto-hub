@@ -31,6 +31,7 @@ export class Hud {
   protected readonly theme = inject(ThemeService);
   protected readonly legend = inject(HudLegend);
   private readonly screens = inject(ScreenService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly isHome = computed(() => this.screens.current() === 'home');
   protected readonly time = signal(BOGOTA_TIME.format(new Date()));
@@ -43,6 +44,6 @@ export class Hud {
       timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
     };
     timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
-    inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+    this.destroyRef.onDestroy(() => clearTimeout(timer));
   }
 }

@@ -63,6 +63,8 @@ export class RegistryScreen {
   private readonly projects = inject(ProjectsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly legend = inject(HudLegend);
 
   protected readonly screen = SCREENS.registry;
   protected readonly status = this.projects.status;
@@ -109,13 +111,12 @@ export class RegistryScreen {
   private targetLeft: number | null = null;
 
   constructor() {
-    inject(HudLegend).show(() => (this.cards().length >= 2 ? [HINT.selectSide] : []));
+    this.legend.show(() => (this.cards().length >= 2 ? [HINT.selectSide] : []));
 
-    const destroyRef = inject(DestroyRef);
     let observed: HTMLElement | null = null;
     let stopSettled: (() => void) | null = null;
     const sizes = new ResizeObserver(() => this.layoutTick.update((tick) => tick + 1));
-    destroyRef.onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       sizes.disconnect();
       stopSettled?.();
     });

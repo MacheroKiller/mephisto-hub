@@ -33,6 +33,8 @@ export class ScrollHint {
   /** The scrolling element (the screen's content column). */
   readonly target = input.required<HTMLElement>();
 
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly more = signal(false);
   /** The column has more content than fits (for the HUD's ↑↓ Scroll). */
   readonly scrollable = signal(false);
@@ -40,8 +42,6 @@ export class ScrollHint {
   private pendingTop: number | null = null;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-
     afterNextRender(() => {
       const area = this.target();
       const update = () => this.update(area);
@@ -70,7 +70,7 @@ export class ScrollHint {
       document.fonts?.ready.then(update);
       update();
 
-      destroyRef.onDestroy(() => {
+      this.destroyRef.onDestroy(() => {
         area.removeEventListener('scroll', update);
         stopSettle();
         for (const type of manual) area.removeEventListener(type, release);

@@ -28,8 +28,10 @@ export class AboutScreen {
 
   private readonly scrollHint = viewChild.required(ScrollHint);
 
+  private readonly legend = inject(HudLegend);
+
   constructor() {
-    inject(HudLegend).show(() => (this.scrollHint().scrollable() ? [HINT.scroll] : []));
+    this.legend.show(() => (this.scrollHint().scrollable() ? [HINT.scroll] : []));
   }
 
   // ↑ ↓ scroll the text when it does not fit (desktop); otherwise the keys

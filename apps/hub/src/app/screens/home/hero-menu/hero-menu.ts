@@ -36,8 +36,11 @@ const DEFAULT_ITEMS: HeroMenuItem[] = MENU_SCREENS.map((id) => ({
 export class HeroMenu {
   readonly items = input<HeroMenuItem[]>(DEFAULT_ITEMS);
 
+  private readonly screens = inject(ScreenService);
+  private readonly destroyRef = inject(DestroyRef);
+
   // Coming back from a screen, the visited option stays selected.
-  protected readonly active = signal(inject(ScreenService).lastMenuIndex());
+  protected readonly active = signal(this.screens.lastMenuIndex());
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
@@ -48,8 +51,6 @@ export class HeroMenu {
   private readonly layoutTick = signal(0);
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-
     afterNextRender(() => {
       // Each option changes width when fonts load even if the container
       // does not, so every one is observed.
@@ -59,7 +60,7 @@ export class HeroMenu {
       this.links().forEach((link) => resize.observe(link.nativeElement));
       document.fonts?.ready.then(remeasure);
 
-      destroyRef.onDestroy(() => resize.disconnect());
+      this.destroyRef.onDestroy(() => resize.disconnect());
     });
 
     // The band follows the active option: measured in the read phase and

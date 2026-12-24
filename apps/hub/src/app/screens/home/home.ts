@@ -18,7 +18,9 @@ export class Home {
   // either is missing, the background uses main.webp, which includes it.
   protected readonly hasArt = !!(GENERATED_ART.background && GENERATED_ART.characters.home);
 
+  private readonly legend = inject(HudLegend);
+
   constructor() {
-    inject(HudLegend).show(() => [HINT.select, HINT.confirm]);
+    this.legend.show(() => [HINT.select, HINT.confirm]);
   }
 }
