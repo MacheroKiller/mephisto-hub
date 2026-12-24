@@ -73,7 +73,7 @@ interface GeneratedImage {
 function run(cmd: string[], stdin?: Uint8Array): Buffer {
   const result = Bun.spawnSync(cmd, { stdin: stdin ?? 'ignore', stdout: 'pipe', stderr: 'pipe' });
   if (result.exitCode !== 0) {
-    throw new Error(`${cmd[0]} falló (${result.exitCode}): ${result.stderr.toString().trim()}`);
+    throw new Error(`${cmd[0]} failed (${result.exitCode}): ${result.stderr.toString().trim()}`);
   }
   return result.stdout;
 }
@@ -81,7 +81,7 @@ function run(cmd: string[], stdin?: Uint8Array): Buffer {
 function requireTools(): void {
   for (const tool of ['magick', 'avifenc']) {
     if (!Bun.which(tool)) {
-      console.error(`✖ Falta "${tool}". Instálalo para generar las imágenes (no es parte del build).`);
+      console.error(`✖ "${tool}" is missing. Install it to generate the images (it is not part of the build).`);
       process.exit(1);
     }
   }
@@ -210,7 +210,7 @@ function preview(dir: string): void {
   for (const id of CHARACTERS) {
     const source = findSource(SRC, id);
     if (!source) {
-      console.warn(`⚠ Falta art-src/${id}.webp|png: se omite.`);
+      console.warn(`⚠ art-src/${id}.webp|png is missing: skipped.`);
       continue;
     }
     const cut = join(dir, `${id}-cutout.png`);
@@ -224,7 +224,7 @@ function preview(dir: string): void {
       '-gravity', 'north', '-crop', `100%x34%+0+0`, '+repage', '-resize', '200%', '-resize', '900x', ')'];
     run(['magick', ...full(RED), ...full(INK), '+append', join(dir, `${id}-sheet.png`)]);
     run(['magick', ...zoom(RED), ...zoom(INK), '+append', join(dir, `${id}-edge.png`)]);
-    console.log(`✔ ${id}: ${size(source).width}×${size(source).height} → recorte ${width}×${height}`);
+    console.log(`✔ ${id}: ${size(source).width}×${size(source).height} → cutout ${width}×${height}`);
   }
 }
 
@@ -251,14 +251,14 @@ function build(): void {
     art.background = { base: publicPath(base), width, height, widths, hash: shortHash(files) };
     report.push(...files);
   } else {
-    console.warn('⚠ Falta art-src/background.webp|png: las pantallas usarán el fondo provisional.');
+    console.warn('⚠ art-src/background.webp|png is missing: screens will use the provisional background.');
   }
 
   // Characters
   for (const id of CHARACTERS) {
     const source = findSource(SRC, id);
     if (!source) {
-      console.warn(`⚠ Falta art-src/${id}.webp|png: se mostrará la silueta temporal.`);
+      console.warn(`⚠ art-src/${id}.webp|png is missing: the placeholder silhouette will be shown.`);
       continue;
     }
     const cut = join(tmpdir(), `hub-art-${process.pid}-${id}-cutout.png`);
@@ -272,7 +272,8 @@ function build(): void {
     report.push(...files);
   }
 
-  // Project captures: art-src/projects/<slug>.png|webp
+  // Project captures: art-src/projects/<id>.png|webp, <id> being the project
+  // id from /api/projects (the frontend looks captures up by that id).
   const projectsDir = join(SRC, 'projects');
   const projectFiles = existsSync(projectsDir)
     ? readdirSync(projectsDir).filter((f) => ['.png', '.webp'].includes(extname(f).toLowerCase()))
@@ -290,7 +291,7 @@ function build(): void {
     art.projects[slug] = { base: publicPath(base), width, height, widths, hash: shortHash(files) };
     report.push(...files);
   }
-  if (!projectFiles.length) console.warn('⚠ No hay capturas en art-src/projects/: las tarjetas usarán iniciales.');
+  if (!projectFiles.length) console.warn('⚠ No captures in art-src/projects/: cards will show initials.');
 
   writeGenerated(art);
   writePreload(art.background, art.characters);
@@ -298,7 +299,7 @@ function build(): void {
   for (const file of report) {
     console.log(`  ${relative(HUB, file).padEnd(44)} ${(Bun.file(file).size / 1024).toFixed(1).padStart(7)} KB`);
   }
-  console.log(`✔ ${report.length} archivos en ${relative(ROOT, OUT_DIR)}`);
+  console.log(`✔ ${report.length} files in ${relative(ROOT, OUT_DIR)}`);
 }
 
 function writeGenerated(art: object): void {
@@ -328,7 +329,7 @@ function writePreload(
   const from = html.indexOf(start);
   const to = html.indexOf(end);
   if (from < 0 || to < 0) {
-    console.warn(`⚠ index.html no tiene los marcadores ${start} … ${end}: no se actualizó la precarga.`);
+    console.warn(`⚠ index.html has no ${start} … ${end} markers: preloads not updated.`);
     return;
   }
   const srcset = background
@@ -362,7 +363,7 @@ const previewAt = process.argv.indexOf('--preview');
 if (previewAt >= 0) {
   const dir = process.argv[previewAt + 1];
   if (!dir) {
-    console.error('Uso: bun run hub:art --preview <carpeta>');
+    console.error('Usage: bun run hub:art --preview <dir>');
     process.exit(1);
   }
   preview(dir);
