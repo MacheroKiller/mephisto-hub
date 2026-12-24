@@ -3,6 +3,7 @@ import { CHARACTER_FRAMES } from '../art.config';
 import { GENERATED_ART } from '../art.generated';
 import { CharacterId } from '../art.model';
 import { characterSources } from '../character-sources';
+import { ArtPicture } from '../../shared/art-picture/art-picture';
 
 /**
  * A screen's character. Decorative (`alt=""`). If the generated image does
@@ -12,6 +13,7 @@ import { characterSources } from '../character-sources';
   selector: 'app-character-art',
   templateUrl: './character-art.html',
   styleUrl: './character-art.scss',
+  imports: [ArtPicture],
   host: {
     'aria-hidden': 'true',
     '[style.--art-height]': 'frame().height',
@@ -30,9 +32,9 @@ export class CharacterArt {
 
   protected readonly frame = computed(() => CHARACTER_FRAMES[this.character()]);
 
-  protected readonly sources = computed(() => {
+  protected readonly art = computed(() => {
     const image = GENERATED_ART.characters[this.character()];
-    return image ? characterSources(image, this.frame()) : null;
+    return image ? { image, sizes: characterSources(image, this.frame()).sizes } : null;
   });
 
   protected readonly fallbackViewBox = computed(

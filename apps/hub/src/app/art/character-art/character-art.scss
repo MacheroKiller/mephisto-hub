@@ -23,19 +23,18 @@
 
 .character-art {
   &__media,
-  &__image,
   &__fallback {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  &__image {
-    object-fit: contain;
-    object-position: var(--art-focus, 50% 100%);
+  &__media {
+    --picture-fit: contain;
+    --picture-position: var(--art-focus, 50% 100%);
 
     @media (max-width: 1023px) {
-      object-position: var(--art-mobile-focus, 50% 0%);
+      --picture-position: var(--art-mobile-focus, 50% 0%);
     }
   }
 

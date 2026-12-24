@@ -1,12 +1,8 @@
 <div class="backdrop backdrop--{{ mode() }}">
   @switch (mode()) {
     @case ('shared') {
-      @if (background(); as bg) {
-        <picture class="backdrop__media">
-          <source type="image/avif" [attr.srcset]="bg.avif" [attr.sizes]="sizes" />
-          <source type="image/webp" [attr.srcset]="bg.webp" [attr.sizes]="sizes" />
-          <img class="backdrop__image" [src]="bg.src" [width]="bg.width" [height]="bg.height" alt="" fetchpriority="high" />
-        </picture>
+      @if (background; as image) {
+        <app-art-picture class="backdrop__media" [image]="image" [sizes]="sizes" [priority]="true" />
       }
     }
     @case ('legacy') {

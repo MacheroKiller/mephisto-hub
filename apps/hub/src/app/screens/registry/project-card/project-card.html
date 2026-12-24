@@ -1,20 +1,8 @@
 @let data = card();
 
 <div class="project-card__capture">
-  @if (capture(); as image) {
-    <picture>
-      <source type="image/avif" [attr.srcset]="image.avif" [attr.sizes]="image.sizes" />
-      <source type="image/webp" [attr.srcset]="image.webp" [attr.sizes]="image.sizes" />
-      <img
-        class="project-card__image"
-        [src]="image.src"
-        [width]="image.width"
-        [height]="image.height"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
+  @if (data.capture; as image) {
+    <app-art-picture class="project-card__image" [image]="image" [sizes]="captureSizes" [lazy]="true" />
   } @else {
     <span class="project-card__initials" aria-hidden="true">{{ data.initials }}</span>
   }

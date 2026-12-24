@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { GENERATED_ART } from '../../art/art.generated';
-import { BACKGROUND_SIZES, artSrc, artSrcset } from '../../art/art.model';
+import { BACKGROUND_SIZES } from '../../art/art.model';
+import { ArtPicture } from '../../shared/art-picture/art-picture';
 import { ScreenService } from '../../core/screen.service';
 import { SCREENS } from '../../core/screens';
 
@@ -17,6 +18,7 @@ type BackdropMode = 'shared' | 'legacy' | 'provisional';
   selector: 'app-background-layer',
   templateUrl: './background-layer.html',
   styleUrl: './background-layer.scss',
+  imports: [ArtPicture],
   host: { 'aria-hidden': 'true' },
 })
 export class BackgroundLayer {
@@ -33,16 +35,5 @@ export class BackgroundLayer {
     return art.background ? 'shared' : 'provisional';
   });
 
-  protected readonly background = computed(() => {
-    const image = GENERATED_ART.background;
-    return image
-      ? {
-          avif: artSrcset(image, 'avif'),
-          webp: artSrcset(image, 'webp'),
-          src: artSrc(image, 'webp'),
-          width: image.width,
-          height: image.height,
-        }
-      : null;
-  });
+  protected readonly background = GENERATED_ART.background;
 }

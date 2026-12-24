@@ -1,5 +1,5 @@
-import { Component, computed, input } from '@angular/core';
-import { artSrc, artSrcset } from '../../../art/art.model';
+import { Component, input } from '@angular/core';
+import { ArtPicture } from '../../../shared/art-picture/art-picture';
 import { Icon } from '../../../shared/icon/icon';
 import { ProjectCardData } from './project-card.model';
 
@@ -13,7 +13,7 @@ const CAPTURE_SIZES = '(min-width: 1024px) 380px, 82vw';
  */
 @Component({
   selector: 'app-project-card',
-  imports: [Icon],
+  imports: [Icon, ArtPicture],
   templateUrl: './project-card.html',
   // The loading skeleton's rules live apart: same card, separate concern.
   styleUrls: ['./project-card.scss', './project-card-skeleton.scss'],
@@ -36,16 +36,5 @@ export class ProjectCard {
   /** Heading id, so the slide can be labelled by it. */
   readonly headingId = input.required<string>();
 
-  protected readonly capture = computed(() => {
-    const image = this.card().capture;
-    if (!image) return null;
-    return {
-      avif: artSrcset(image, 'avif'),
-      webp: artSrcset(image, 'webp'),
-      src: artSrc(image, 'webp'),
-      width: image.width,
-      height: image.height,
-      sizes: CAPTURE_SIZES,
-    };
-  });
+  protected readonly captureSizes = CAPTURE_SIZES;
 }

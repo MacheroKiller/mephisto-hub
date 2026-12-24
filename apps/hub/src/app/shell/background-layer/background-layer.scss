@@ -21,6 +21,7 @@
     height: 100%;
   }
 
+  // Legacy <picture> (the shared mode's app-art-picture covers by default).
   &__image {
     object-fit: cover;
     object-position: 50% 50%;

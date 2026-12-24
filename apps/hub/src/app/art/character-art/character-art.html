@@ -1,16 +1,5 @@
-@if (sources(); as art) {
-  <picture class="character-art__media">
-    <source type="image/avif" [attr.srcset]="art.avif" [attr.sizes]="art.sizes" />
-    <source type="image/webp" [attr.srcset]="art.webp" [attr.sizes]="art.sizes" />
-    <img
-      class="character-art__image"
-      [src]="art.src"
-      [width]="art.width"
-      [height]="art.height"
-      [attr.fetchpriority]="priority() ? 'high' : null"
-      alt=""
-    />
-  </picture>
+@if (art(); as art) {
+  <app-art-picture class="character-art__media" [image]="art.image" [sizes]="art.sizes" [priority]="priority()" />
 } @else {
   <!-- Placeholder silhouette: same framing the image will have. -->
   <svg class="character-art__fallback" [attr.viewBox]="fallbackViewBox()" preserveAspectRatio="xMidYMax meet">
