@@ -1,11 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, tap } from 'rxjs';
 import { MENU_SCREENS, ScreenId, screenFromPath } from './screens';
 
 /** Active screen and the last visited menu option. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ScreenService {
   private readonly router = inject(Router);
 

@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   CanActivateChildFn,
@@ -26,7 +26,7 @@ export const SCREEN_LEAVE_MS = 200;
  * The wait blocks nothing: if another navigation arrives (a key, a click,
  * back), the router cancels the pending one and handles the new one.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ScreenTransitionService {
   private readonly router = inject(Router);
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

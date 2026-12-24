@@ -1,4 +1,4 @@
-import { Injectable, computed } from '@angular/core';
+import { Service, computed } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { ProjectManifest } from './project-manifest.model';
@@ -15,7 +15,7 @@ export type ProjectsStatus = 'loading' | 'ready' | 'error';
  * `projects` is null until they arrive; on error it stays null and nothing
  * links to a project that may not exist. `reload()` retries.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ProjectsService {
   private readonly resource = httpResource<ProjectManifest[]>(
     () => `${environment.apiUrl}/projects`,

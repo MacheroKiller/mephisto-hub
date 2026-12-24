@@ -1,11 +1,11 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
 // Same key as the shared Navbar, so the saved preference carries over.
 const THEME_STORAGE_KEY = 'mephisto-hub-theme';
 type ThemePreference = 'dark' | 'light';
 
 /** Hub light/dark theme (it used to live in the libs/ Navbar). */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ThemeService {
   readonly isDark = signal(this.readInitialPreference() === 'dark');
 
