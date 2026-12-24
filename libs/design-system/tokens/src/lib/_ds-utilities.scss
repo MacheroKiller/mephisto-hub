@@ -30,12 +30,4 @@
   .ds-p-#{$name} {
     padding: var(--ds-space-#{$name});
   }
-
-  .ds-p-x-#{$name} {
-    padding-inline: var(--ds-space-#{$name});
-  }
-
-  .ds-p-y-#{$name} {
-    padding-block: var(--ds-space-#{$name});
-  }
 }
