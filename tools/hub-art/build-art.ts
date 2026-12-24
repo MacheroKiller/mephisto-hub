@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { basename, extname, join, relative } from 'node:path';
 import { CHARACTER_FRAMES } from '../../apps/hub/src/app/art/art.config';
 import { BACKGROUND_SIZES } from '../../apps/hub/src/app/art/art.model';
-import { characterSources } from '../../apps/hub/src/app/art/character-sources';
+import { characterSources } from '../../apps/hub/src/app/art/character-sources.util';
 import { SCREENS } from '../../apps/hub/src/app/core/config/screens.config';
 
 const ROOT = join(import.meta.dir, '..', '..');

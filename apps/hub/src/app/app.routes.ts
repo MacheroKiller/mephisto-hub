@@ -1,7 +1,7 @@
 import { Route } from '@angular/router';
 import { legacyAnchorGuard } from './core/guards/legacy-anchor.guard';
 import { screenLeaveGuard } from './core/guards/screen-leave.guard';
-import { Home } from './screens/home/home';
+import { HomeScreen } from './screens/home/home.screen';
 
 // Home loads eagerly; the other screens load on demand (and are preloaded
 // once the browser is idle). HubTitleStrategy completes each route's `title`.
@@ -15,7 +15,7 @@ export const appRoutes: Route[] = [
       {
         path: '',
         pathMatch: 'full',
-        component: Home,
+        component: HomeScreen,
         canActivate: [legacyAnchorGuard],
         data: { screen: 'home' },
       },
@@ -24,14 +24,14 @@ export const appRoutes: Route[] = [
         title: 'About',
         data: { screen: 'about' },
         loadComponent: () =>
-          import('./screens/about/about').then((m) => m.AboutScreen),
+          import('./screens/about/about.screen').then((m) => m.AboutScreen),
       },
       {
         path: 'experience',
         title: 'Experience',
         data: { screen: 'experience' },
         loadComponent: () =>
-          import('./screens/experience/experience').then(
+          import('./screens/experience/experience.screen').then(
             (m) => m.ExperienceScreen,
           ),
       },
@@ -45,7 +45,7 @@ export const appRoutes: Route[] = [
             path: '',
             title: 'Registry',
             loadComponent: () =>
-              import('./screens/registry/registry').then(
+              import('./screens/registry/registry.screen').then(
                 (m) => m.RegistryScreen,
               ),
           },
@@ -56,7 +56,7 @@ export const appRoutes: Route[] = [
         title: 'Contact',
         data: { screen: 'contact' },
         loadComponent: () =>
-          import('./screens/contact/contact').then((m) => m.ContactScreen),
+          import('./screens/contact/contact.screen').then((m) => m.ContactScreen),
       },
     ],
   },

@@ -1,4 +1,4 @@
-import { IconName } from '../../shared/icon/icon.paths';
+import { IconName } from '../../shared/components/icon/icon-paths.constant';
 
 export interface ContactChannel {
   id: 'email' | 'linkedin' | 'github';
