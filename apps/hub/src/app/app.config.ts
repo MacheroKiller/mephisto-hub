@@ -10,7 +10,6 @@ import {
 } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { SettledPreloading } from './core/settled-preloading';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient } from '@angular/common/http';
 import { HubTitleStrategy } from './core/hub-title.strategy';
 
@@ -26,7 +25,6 @@ export const appConfig: ApplicationConfig = {
       withPreloading(SettledPreloading),
     ),
     { provide: TitleStrategy, useClass: HubTitleStrategy },
-    provideAnimationsAsync(),
     provideHttpClient(),
   ],
 };
