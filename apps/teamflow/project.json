@@ -69,7 +69,8 @@
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {
-        "watch": false
+        "watch": false,
+        "setupFiles": ["apps/teamflow/src/test-setup.ts"]
       }
     },
     "serve-static": {

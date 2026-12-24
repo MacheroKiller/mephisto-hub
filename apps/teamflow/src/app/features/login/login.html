@@ -2,8 +2,14 @@
   <form class="login__form" (submit)="onSubmit($event)">
     <h1 class="login__title">TeamFlow</h1>
 
+    @if (errorMessage(); as message) {
+    <span class="login__error" role="alert">{{ message }}</span>
+    } @else if (sessionExpired()) {
+    <span class="login__notice" role="status">Your session expired</span>
+    }
+
     <mat-form-field appearance="outline">
-      <mat-label>Usuario</mat-label>
+      <mat-label>Username</mat-label>
       <input
         matInput
         [formField]="loginForm.username"
@@ -19,7 +25,7 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Contraseña</mat-label>
+      <mat-label>Password</mat-label>
       <input
         matInput
         type="password"
@@ -35,10 +41,6 @@
       }
     </mat-form-field>
 
-    @if (errorMessage()) {
-    <p class="login__error">{{ errorMessage() }}</p>
-    }
-
-    <button mat-flat-button type="submit">Ingresar</button>
+    <button mat-flat-button type="submit">Log in</button>
   </form>
 </div>

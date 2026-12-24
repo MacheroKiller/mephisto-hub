@@ -22,10 +22,17 @@
     text-align: center;
   }
 
-  &__error {
+  &__error,
+  &__notice {
     font-family: var(--font-body);
     font-size: 0.875rem;
+  }
+
+  &__error {
     color: var(--mat-sys-error);
-    margin: 0;
+  }
+
+  &__notice {
+    color: var(--mat-sys-on-surface);
   }
 }
