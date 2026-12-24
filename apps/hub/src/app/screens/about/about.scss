@@ -1,4 +1,4 @@
-// About: one readable panel. Keyword plates and the name plate use the fixed
+// About: one readable panel (.panel). Keyword plates and the name plate use the fixed
 // brand colours; the panel uses theme surfaces.
 
 .about {
@@ -10,13 +10,10 @@
       'copy'
       'side';
     gap: 18px;
-    padding: 24px 28px 28px;
-    color: var(--mat-sys-on-surface);
-    background-color: color-mix(in srgb, var(--mat-sys-surface) 94%, transparent);
-    box-shadow: 8px 8px 0 var(--hub-ink);
 
-    @media (max-width: 720px) {
-      padding: 20px;
+    // .panel, with a little more room at the bottom.
+    @media (min-width: 721px) {
+      padding-bottom: 28px;
     }
 
     // Wide desktop: copy on the left, note, stack and contact on the right.
@@ -123,35 +120,6 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     border: 2px solid var(--mat-sys-outline);
-  }
-
-  &__cta {
-    position: relative;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 26px 8px 20px;
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--hub-ink);
-    text-decoration: none;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background-color: var(--hub-paper);
-      box-shadow: 5px 5px 0 var(--hub-red);
-      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-    }
-
-    &:hover::before {
-      background-color: var(--hub-amber);
-    }
   }
 
   &__cta-icon {
