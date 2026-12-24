@@ -53,6 +53,15 @@ const url = (value: unknown): string | null => {
   return candidate && /^https?:\/\//i.test(candidate) ? candidate : null;
 };
 
+/** The demo is this site itself (the Hub's own card): no link to where we are. */
+const isOwnOrigin = (href: string): boolean => {
+  try {
+    return new URL(href).origin === location.origin;
+  } catch {
+    return false;
+  }
+};
+
 /** "Mephisto Hub" → MH, "TeamFlow" → TF, "stark-bot" → SB. */
 export function initials(name: string): string {
   let words = name.split(/[\s_-]+/).filter(Boolean);
@@ -68,8 +77,9 @@ export function toProjectCard(manifest: ProjectManifest): ProjectCardData | null
   const name = text(manifest.name) ?? id;
   if (!id || !name) return null;
 
+  const demo = url(manifest.demoUrl);
   const links: ProjectLink[] = [
-    { label: 'Live demo', url: url(manifest.demoUrl) },
+    { label: 'Live demo', url: demo && !isOwnOrigin(demo) ? demo : null },
     { label: 'Source', url: url(manifest.repoUrl) },
     { label: 'Backend source', url: url(manifest.backendRepoUrl) },
     { label: 'Docs', url: url(manifest.docsUrl) },
