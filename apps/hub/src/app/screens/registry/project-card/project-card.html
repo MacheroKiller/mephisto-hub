@@ -2,7 +2,13 @@
 
 <div class="project-card__capture">
   @if (data.capture; as image) {
-    <app-art-picture class="project-card__image" [image]="image" [sizes]="captureSizes" [lazy]="true" />
+    <app-art-picture
+      class="project-card__image"
+      [image]="image"
+      [sizes]="captureSizes"
+      [priority]="active()"
+      [lazy]="!active()"
+    />
   } @else {
     <span class="project-card__initials" aria-hidden="true">{{ data.initials }}</span>
   }
