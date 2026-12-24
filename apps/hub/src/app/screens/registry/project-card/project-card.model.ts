@@ -32,12 +32,14 @@ export const SKELETON_CARD: ProjectCardData = {
   initials: '',
   tagline: 'Loading the project details for this card, one moment please.',
   status: 'loading',
-  categories: ['loading', 'loading'],
-  stack: ['Loading', 'Loading', 'Loading', 'Loading', 'Loading', 'Loading', 'Loading'],
+  // Values are unique (the template tracks them) and as long as 'Loading',
+  // so in the monospace tags the placeholder keeps the same size.
+  categories: ['loading', 'pending'],
+  stack: ['Loading', 'Pending', 'Waiting', 'Syncing', 'Reading', 'Parsing', 'Running'],
   links: [
-    { label: 'Loading', url: '#' },
-    { label: 'Loading', url: '#' },
-    { label: 'Loading more', url: '#' },
+    { label: 'Loading', url: '#demo' },
+    { label: 'Loading', url: '#source' },
+    { label: 'Loading more', url: '#backend' },
   ],
   capture: null,
 };
