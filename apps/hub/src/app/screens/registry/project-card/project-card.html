@@ -1,0 +1,69 @@
+@let data = card();
+
+<div class="project-card__capture">
+  @if (capture(); as image) {
+    <picture>
+      <source type="image/avif" [attr.srcset]="image.avif" [attr.sizes]="image.sizes" />
+      <source type="image/webp" [attr.srcset]="image.webp" [attr.sizes]="image.sizes" />
+      <img
+        class="project-card__image"
+        [src]="image.src"
+        [width]="image.width"
+        [height]="image.height"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  } @else {
+    <span class="project-card__initials" aria-hidden="true">{{ data.initials }}</span>
+  }
+</div>
+
+<div class="project-card__body">
+  @if (data.categories.length) {
+    <ul class="project-card__categories" aria-label="Categories">
+      @for (category of data.categories; track category) {
+        <li class="project-card__category">{{ category }}</li>
+      }
+    </ul>
+  }
+
+  <h2 class="project-card__name" [id]="headingId()">{{ data.name }}</h2>
+
+  @if (data.tagline) {
+    <span class="project-card__tagline">{{ data.tagline }}</span>
+  }
+
+  @if (data.stack.length) {
+    <ul class="project-card__stack" aria-label="Stack">
+      @for (tech of data.stack; track tech) {
+        <li class="project-card__tech">{{ tech }}</li>
+      }
+    </ul>
+  }
+
+  @if (data.status || data.links.length) {
+    <div class="project-card__footer">
+      @if (data.status) {
+        <span class="project-card__status project-card__status--{{ data.status }}">
+          <span class="project-card__sr">Status:</span>
+          {{ data.status }}
+        </span>
+      }
+      @if (data.links.length) {
+        <ul class="project-card__links">
+          @for (link of data.links; track link.url) {
+            <li>
+              <a class="project-card__link" [href]="link.url" target="_blank" rel="noopener">
+                {{ link.label }}
+                <span class="project-card__sr">of {{ data.name }}, opens in a new tab</span>
+                <app-icon class="project-card__link-icon" name="open-in-new" />
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

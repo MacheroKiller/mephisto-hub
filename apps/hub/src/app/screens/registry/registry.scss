@@ -1,0 +1,196 @@
+// Registry: full width, no character. The track scrolls horizontally with
+// snap points; when every card fits it just centres them.
+
+.registry {
+  --card-w: clamp(280px, 27vw, 380px);
+
+  @media (max-width: 720px) {
+    --card-w: min(82vw, 360px);
+  }
+
+  // Desktop up to 960px tall uses horizontal cards (see ProjectCard).
+  @media (min-width: 1024px) and (max-height: 960px) {
+    --card-w: clamp(420px, min(42vw, (var(--hub-max-width) - 40px) / 2), 600px);
+
+    padding-bottom: 16px;
+
+    .registry__track {
+      padding-bottom: 12px;
+    }
+
+    .registry__carousel {
+      gap: 4px;
+    }
+  }
+
+  &__carousel {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  &__counter {
+    margin-right: 6px;
+    padding: 4px 12px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--hub-paper);
+    background-color: var(--hub-ink);
+  }
+
+  &__arrow {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 40px;
+    padding: 0;
+    color: var(--hub-ink);
+    background-color: var(--hub-paper);
+    border: 0;
+    box-shadow: 4px 4px 0 var(--hub-red);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: var(--hub-on-red);
+      background-color: var(--hub-red);
+    }
+
+    &:disabled {
+      color: var(--hub-paper);
+      background-color: var(--hub-ink);
+      box-shadow: none;
+      cursor: default;
+    }
+  }
+
+  &__track {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 8px calc((100% - var(--card-w)) / 2) 20px;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--hub-paper) transparent;
+    scrollbar-width: thin;
+
+    &--fits {
+      // "safe": if the loading placeholders overflow, start at the left.
+      justify-content: safe center;
+      padding-inline: 4px 12px;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__slide {
+    flex: none;
+    width: var(--card-w);
+    scroll-snap-align: center;
+  }
+
+  // Loading placeholders: same size as a card, so nothing jumps.
+  &__skeleton {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding-bottom: 20px;
+    background-color: var(--hub-ink);
+    border: 3px solid color-mix(in srgb, var(--hub-paper) 18%, var(--hub-ink));
+  }
+
+  &__skeleton-capture,
+  &__skeleton-line {
+    display: block;
+    background-color: color-mix(in srgb, var(--hub-paper) 14%, var(--hub-ink));
+    animation: registry-pulse 1.2s ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__skeleton-capture {
+    height: clamp(88px, 19vh, 210px);
+  }
+
+  &__skeleton-line {
+    width: 70%;
+    height: 12px;
+    margin-inline: 18px;
+
+    &--title {
+      width: 50%;
+      height: 26px;
+    }
+
+    &--short {
+      width: 35%;
+    }
+  }
+
+  &__state {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    max-width: 560px;
+    padding: 24px 28px;
+    color: var(--hub-paper);
+    background-color: var(--hub-ink);
+    border-left: 6px solid var(--hub-red);
+    box-shadow: 8px 8px 0 var(--hub-red-deep);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__state-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  &__retry {
+    margin-top: 6px;
+    padding: 6px 22px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hub-ink);
+    background-color: var(--hub-paper);
+    border: 0;
+    box-shadow: 5px 5px 0 var(--hub-red);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--hub-amber);
+    }
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@keyframes registry-pulse {
+  to {
+    opacity: 0.45;
+  }
+}

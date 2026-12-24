@@ -44,9 +44,19 @@ export class ScrollHint {
       const area = this.target();
       const update = () => this.update(area);
 
-      const settle = () => (this.pendingTop = null);
+      // Firefox also fires scrollend when the next key press interrupts a
+      // smooth scroll: only reaching the destination clears it.
+      const settle = () => {
+        if (this.pendingTop !== null && Math.abs(area.scrollTop - this.pendingTop) <= 2) {
+          this.pendingTop = null;
+        }
+      };
+      // The user scrolls by other means: start from where they leave it.
+      const release = () => (this.pendingTop = null);
+      const manual = ['wheel', 'touchstart', 'pointerdown'] as const;
       area.addEventListener('scroll', update, { passive: true });
       area.addEventListener('scrollend', settle);
+      for (const type of manual) area.addEventListener(type, release, { passive: true });
       window.addEventListener('resize', update);
       // Content changes (tabs, loaded data, fonts, images) change the
       // scroll height without resizing the column itself.
@@ -61,6 +71,7 @@ export class ScrollHint {
       destroyRef.onDestroy(() => {
         area.removeEventListener('scroll', update);
         area.removeEventListener('scrollend', settle);
+        for (const type of manual) area.removeEventListener(type, release);
         window.removeEventListener('resize', update);
         area.removeEventListener('load', update, true);
         mutations.disconnect();

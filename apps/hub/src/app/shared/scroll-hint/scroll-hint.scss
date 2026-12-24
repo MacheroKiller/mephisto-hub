@@ -17,6 +17,10 @@
   @media (min-width: 1024px) {
     display: flex;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 :host(.scroll-hint--visible) {
