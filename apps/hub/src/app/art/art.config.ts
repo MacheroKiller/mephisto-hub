@@ -6,8 +6,6 @@ import { ScreenId } from '../core/screens';
 
 export interface CharacterFrame {
   screen: ScreenId;
-  /** Side of the screen the character sits on (the content takes the other). */
-  side: 'right';
   /**
    * Desktop: character height as a % of the screen area (between the plates
    * and the HUD), and offset from the right and bottom edges in %.
@@ -31,7 +29,6 @@ export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
   // so the coat's cut lines up with the screen edge.
   home: {
     screen: 'home',
-    side: 'right',
     height: '100%',
     right: '0%',
     bottom: '0%',
@@ -43,7 +40,6 @@ export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
   },
   about: {
     screen: 'about',
-    side: 'right',
     height: '100%',
     right: '4%',
     bottom: '0%',
@@ -55,7 +51,6 @@ export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
   },
   experience: {
     screen: 'experience',
-    side: 'right',
     height: '100%',
     right: '6%',
     bottom: '0%',
@@ -67,7 +62,6 @@ export const CHARACTER_FRAMES: Record<CharacterId, CharacterFrame> = {
   },
   contact: {
     screen: 'contact',
-    side: 'right',
     height: '100%',
     right: '4%',
     bottom: '0%',

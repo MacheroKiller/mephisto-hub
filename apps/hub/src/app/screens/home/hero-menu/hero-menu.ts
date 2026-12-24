@@ -6,7 +6,6 @@ import {
   afterNextRender,
   afterRenderEffect,
   inject,
-  input,
   signal,
   viewChild,
   viewChildren,
@@ -16,9 +15,8 @@ import { isForeignShortcut, isInteractive } from '../../../core/keyboard';
 import { ScreenService } from '../../../core/screen.service';
 import { MENU_SCREENS, SCREENS } from '../../../core/screens';
 import { CutoutWord } from '../../../shared/cutout-word/cutout-word';
-import { HeroMenuItem } from '../model/hero-menu.model';
-
-const DEFAULT_ITEMS: HeroMenuItem[] = MENU_SCREENS.map((id) => ({
+/** Menu options, in order. */
+const ITEMS = MENU_SCREENS.map((id) => ({
   label: SCREENS[id].label,
   path: SCREENS[id].path,
 }));
@@ -34,7 +32,7 @@ const DEFAULT_ITEMS: HeroMenuItem[] = MENU_SCREENS.map((id) => ({
   },
 })
 export class HeroMenu {
-  readonly items = input<HeroMenuItem[]>(DEFAULT_ITEMS);
+  protected readonly items = ITEMS;
 
   private readonly screens = inject(ScreenService);
   private readonly destroyRef = inject(DestroyRef);

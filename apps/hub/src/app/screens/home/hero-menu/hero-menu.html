@@ -6,7 +6,7 @@
     </span>
 
     <ul class="hero-menu__list">
-      @for (item of items(); track item.path; let i = $index) {
+      @for (item of items; track item.path; let i = $index) {
         <li class="hero-menu__item" [class.hero-menu__item--active]="i === active()">
           <a
             #link

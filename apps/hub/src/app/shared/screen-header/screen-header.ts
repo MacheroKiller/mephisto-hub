@@ -13,6 +13,5 @@ import { CutoutWord } from '../cutout-word/cutout-word';
 export class ScreenHeader {
   readonly kicker = input.required<string>();
   readonly title = input.required<string>();
-  readonly titleId = input('screen-title');
   readonly seed = input(0);
 }
