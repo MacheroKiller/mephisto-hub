@@ -1,4 +1,4 @@
-<footer class="hud">
+<footer class="hud ds-row ds-align-center">
   <span class="hud__legend" aria-hidden="true">
     @for (hint of legend.hints(); track $index) {
       <span class="hud__hint"><kbd class="hud__key">{{ hint.keys }}</kbd> {{ hint.label }}</span>
@@ -15,7 +15,7 @@
     </a>
   }
 
-  <div class="hud__status">
+  <div class="hud__status ds-row ds-align-center ds-gap-4">
     <button
       type="button"
       class="hud__theme"
@@ -25,8 +25,8 @@
       <app-icon [name]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
     </button>
 
-    <span class="hud__clock">
-      <span class="visually-hidden">Local time in Colombia:</span>
+    <span class="hud__clock ds-row ds-gap-2">
+      <span class="ds-visually-hidden">Local time in Colombia:</span>
       <time class="hud__time">{{ time() }}</time>
       <span aria-hidden="true">· COLOMBIA</span>
     </span>
