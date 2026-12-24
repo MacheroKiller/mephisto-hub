@@ -1,3 +1,6 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
 :host {
   display: inline-flex;
   font-size: var(--cutout-size, 3rem);
@@ -19,6 +22,7 @@
   }
 
   &__letter {
+    @include hard-shadow(3px);
     display: inline-grid;
     place-items: center;
     min-width: 0.78em;
@@ -30,13 +34,11 @@
     font-weight: 400;
     line-height: 1;
     border: 2px solid var(--hub-ink);
-    box-shadow: 3px 3px 0 var(--hub-ink);
     transform: rotate(var(--tilt, 0deg));
     transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
 
     &--paper {
-      color: var(--hub-ink);
-      background-color: var(--hub-paper);
+      @include plate-paper;
     }
 
     &--paper-red {
@@ -45,13 +47,11 @@
     }
 
     &--red {
-      color: var(--hub-on-red);
-      background-color: var(--hub-red);
+      @include plate-red;
     }
 
     &--ink {
-      color: var(--hub-paper);
-      background-color: var(--hub-ink);
+      @include plate-ink;
       border-color: var(--hub-paper);
     }
 
@@ -69,7 +69,7 @@
   animation-delay: calc(var(--i, 0) * 22ms);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@include reduced-motion {
   .cutout-word__letter {
     transition: none;
   }
@@ -81,6 +81,7 @@
 
 @keyframes cutout-pop {
   from {
-    transform: rotate(calc(var(--tilt, 0deg) * -1.6)) translateY(-10px) scale(1.25);
+    transform: rotate(calc(var(--tilt, 0deg) * -1.6)) translateY(-10px)
+      scale(1.25);
   }
 }
