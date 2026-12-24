@@ -1,6 +1,6 @@
 @for (mission of missions; track mission.company + mission.dateRange) {
   <article class="missions">
-    <div class="missions__meta">
+    <div class="missions__meta ds-row ds-wrap ds-align-center">
       <span class="missions__code">{{ mission.code }}</span>
       <span class="missions__dates">{{ mission.dateRange }}</span>
       @if (mission.current) {

@@ -53,14 +53,14 @@
   <span class="arsenal__label">Used for</span>
   <span class="arsenal__usage">{{ item.usage }}</span>
   <span class="arsenal__label">Used in</span>
-  <ul class="arsenal__places">
+  <ul class="arsenal__places ds-row ds-wrap ds-gap-2">
     @for (place of item.places; track place.name) {
       <li class="arsenal__place-item">
         @if (place.registryId; as id) {
-          <a class="arsenal__place-link" routerLink="/registry" [queryParams]="{ project: id }">
+          <a class="arsenal__place-link ds-row" routerLink="/registry" [queryParams]="{ project: id }">
             <app-tag variant="link">
               {{ place.name }}
-              <span class="visually-hidden">in the registry</span>
+              <span class="ds-visually-hidden">in the registry</span>
               <app-icon name="arrow-forward" [size]="16" />
             </app-tag>
           </a>

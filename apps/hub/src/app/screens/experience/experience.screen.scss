@@ -1,36 +1,24 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
 // Tabs, MISSIONS and ARSENAL. Panels use theme surfaces; plates keep the
 // fixed ink/paper/red brand colours in both themes.
 
 .experience {
-  &__tabs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
   &__tab {
+    @include button-reset;
+    @include display-text(1.5rem);
     position: relative;
     isolation: isolate;
-    padding: 4px 24px 6px;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
+    padding: var(--ds-space-1) var(--ds-space-6) var(--ds-space-1-5);
     line-height: 1.2;
     letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--hub-paper);
-    background: none;
-    border: 0;
-    cursor: pointer;
 
     // Skewed plate behind the label (a clip-path on the button itself would
     // also clip its focus outline).
     &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background-color: var(--hub-ink);
+      @include backing-plate(var(--hub-ink));
       clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
     }
 
@@ -47,22 +35,24 @@
   // Desktop ARSENAL: the column itself does not scroll; the panel shrinks to
   // the room left and the list scrolls inside it (see Arsenal).
   &--arsenal {
-    @media (min-width: 1024px) {
+    @include desktop {
       overflow: hidden;
     }
   }
 
   &__panel--arsenal {
-    @media (min-width: 1024px) {
+    @include desktop {
       display: flex;
       flex-direction: column;
       flex: 0 1 auto;
       min-height: 0;
+    }
+  }
 
-      app-arsenal {
-        flex: 0 1 auto;
-        min-height: 0;
-      }
+  &__arsenal {
+    @include desktop {
+      flex: 0 1 auto;
+      min-height: 0;
     }
   }
 }

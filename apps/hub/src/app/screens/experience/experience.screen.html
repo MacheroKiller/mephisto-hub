@@ -8,7 +8,7 @@
 >
   <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="2" />
 
-  <div class="experience__tabs" role="tablist" aria-label="Experience">
+  <div class="ds-row ds-wrap ds-align-center ds-gap-2-5" role="tablist" aria-label="Experience">
     @for (item of tabs; track item.id) {
       <button
         #tabButton
@@ -44,7 +44,7 @@
       role="tabpanel"
       aria-labelledby="tab-arsenal"
     >
-      <app-arsenal />
+      <app-arsenal class="experience__arsenal" />
     </div>
   }
 </section>
