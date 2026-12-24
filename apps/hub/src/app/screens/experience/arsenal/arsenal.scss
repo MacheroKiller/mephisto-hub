@@ -3,32 +3,27 @@
 :host {
   display: block;
 
-  // Desktop: list and detail side by side; the detail column has its own
-  // width, so opening one never moves the list.
+  // Desktop: one list column (MAIN → SUPPORT → TRAINING, the ↑↓ order) and
+  // a wider detail beside it. The detail has its own column, so selecting
+  // never moves the list. When the panel is shorter than the list (laptops),
+  // only the list scrolls; the detail stays put.
   @media (min-width: 1024px) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: 28px;
-  }
-
-  // Wide desktop: the list takes two columns (MAIN and TRAINING, SUPPORT)
-  // so the whole arsenal fits without scrolling.
-  @media (min-width: 1280px) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
 
 .arsenal {
   &__list {
-    @media (min-width: 1280px) {
-      display: grid;
-      grid-template-areas:
-        'main support'
-        'training support';
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-content: start;
-      gap: 16px 20px;
+    @media (min-width: 1024px) {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      // Room for the row's ▶ band and focus outline inside the scroller.
+      padding: 3px 6px 3px 3px;
+      scrollbar-width: thin;
     }
   }
 
@@ -37,22 +32,6 @@
 
     &:first-child {
       margin-top: 0;
-    }
-
-    @media (min-width: 1280px) {
-      margin-top: 0;
-
-      &--main {
-        grid-area: main;
-      }
-
-      &--support {
-        grid-area: support;
-      }
-
-      &--training {
-        grid-area: training;
-      }
     }
   }
 
@@ -88,10 +67,6 @@
     background: none;
     border: 0;
     cursor: pointer;
-
-    @media (min-width: 1280px) {
-      font-size: 1.125rem;
-    }
 
     &:hover {
       color: var(--mat-sys-primary);
@@ -136,8 +111,7 @@
 
   &__detail {
     &--side {
-      position: sticky;
-      top: 0;
+      align-self: start;
       display: grid;
       align-content: start;
       padding: 20px 24px 24px;

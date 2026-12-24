@@ -70,6 +70,28 @@
     background-color: var(--hub-paper);
   }
 
+  // Desktop ARSENAL: the column itself does not scroll; the panel shrinks to
+  // the room left and the list scrolls inside it (see Arsenal).
+  &--arsenal {
+    @media (min-width: 1024px) {
+      overflow: hidden;
+    }
+  }
+
+  &__panel--arsenal {
+    @media (min-width: 1024px) {
+      display: flex;
+      flex-direction: column;
+      flex: 0 1 auto;
+      min-height: 0;
+
+      app-arsenal {
+        flex: 0 1 auto;
+        min-height: 0;
+      }
+    }
+  }
+
   &__panel {
     padding: 24px 28px;
     color: var(--mat-sys-on-surface);

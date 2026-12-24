@@ -72,7 +72,25 @@ export class Arsenal {
     const step = event.key === 'ArrowDown' ? 1 : -1;
     const next = (this.selected() + step + ROWS.length) % ROWS.length;
     this.selected.set(next);
-    this.rowButtons()[next]?.nativeElement.focus();
+
+    const row = this.rowButtons()[next]?.nativeElement;
+    if (!row) return;
+    // Desktop: the list scrolls on its own; nothing else may move. Phones:
+    // the page scrolls to the row as usual.
+    const desktop = matchMedia('(min-width: 1024px)').matches;
+    row.focus({ preventScroll: desktop });
+    if (desktop) this.revealRow(next, row);
+  }
+
+  /** Scrolls the list just enough to show the row (and its tier heading). */
+  private revealRow(index: number, row: HTMLElement): void {
+    const list = this.list().nativeElement;
+    const firstOfTier = index === 0 || ROWS[index - 1].tier !== ROWS[index].tier;
+    const target = firstOfTier ? (row.closest('.arsenal__group') as HTMLElement) : row;
+    const view = list.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    if (box.top < view.top) list.scrollTop -= view.top - box.top;
+    else if (box.bottom > view.bottom) list.scrollTop += box.bottom - view.bottom;
   }
 
   // On mobile the list can be scrolled out of view: arrows then scroll the
