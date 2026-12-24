@@ -19,6 +19,11 @@
 .shell__main {
   min-height: 0;
   outline: none;
+  // The screen-enter animation slides the character in from the right: on
+  // phones that overflow would widen the layout viewport for a moment (the
+  // page zooms out, then back) and shift everything fixed. Clipped, not a
+  // scroll container.
+  overflow-x: clip;
 
   // Desktop: each screen fills this area; its content column scrolls inside
   // and the character stays in place.
