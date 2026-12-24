@@ -1,7 +1,7 @@
 <section #area class="screen-enter screen screen--wide registry" aria-labelledby="screen-title">
   <app-screen-header [kicker]="screen.kicker" [title]="screen.label" [seed]="3" />
 
-  <span class="registry__sr" aria-live="polite">{{ announcement() }}</span>
+  <span class="visually-hidden" aria-live="polite">{{ announcement() }}</span>
 
   @switch (status()) {
     @case ('loading') {

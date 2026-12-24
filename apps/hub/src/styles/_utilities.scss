@@ -1,0 +1,12 @@
+// Pieces shared by several screens. Only what is identical everywhere it is
+// used lives here; variations stay in their component.
+
+// Text for screen readers only.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

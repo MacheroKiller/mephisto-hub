@@ -47,7 +47,7 @@
     <div class="project-card__footer">
       @if (data.status) {
         <span class="project-card__status project-card__status--{{ data.status }}">
-          <span class="project-card__sr">Status:</span>
+          <span class="visually-hidden">Status:</span>
           {{ data.status }}
         </span>
       }
@@ -57,7 +57,7 @@
             <li>
               <a class="project-card__link" [href]="link.url" target="_blank" rel="noopener">
                 {{ link.label }}
-                <span class="project-card__sr">of {{ data.name }}, opens in a new tab</span>
+                <span class="visually-hidden">of {{ data.name }}, opens in a new tab</span>
                 <app-icon class="project-card__link-icon" name="open-in-new" />
               </a>
             </li>
