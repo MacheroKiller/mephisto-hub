@@ -1,3 +1,6 @@
+@use 'ds' as *;
+@use 'brand' as *;
+
 :host {
   display: block;
 }
@@ -9,7 +12,7 @@
     'rule rule';
   grid-template-columns: 1fr auto;
   align-items: end;
-  gap: 12px 24px;
+  gap: var(--ds-space-3) var(--ds-space-6);
   color: var(--hub-paper);
 
   &__heading {
@@ -17,7 +20,7 @@
   }
 
   // Mobile: no ESC · BACK (the HUD has MENU); kicker, title and rule stack.
-  @media (max-width: 1023px) {
+  @include compact {
     grid-template-areas:
       'kicker'
       'title'
@@ -46,15 +49,13 @@
 
   // Black plate: the background has white and black stripes behind the text.
   &__kicker {
+    @include mono-label(0.2em);
     display: block;
     width: fit-content;
-    margin-bottom: 10px;
-    padding: 3px 10px;
+    margin-bottom: var(--ds-space-2-5);
+    padding: 3px var(--ds-space-2-5);
     background-color: var(--hub-ink);
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
     font-weight: 700;
-    letter-spacing: 0.2em;
     white-space: nowrap;
   }
 
@@ -65,33 +66,29 @@
     margin: 0;
     font-weight: 400;
 
-    @media (max-width: 1023px) {
+    @include compact {
       --cutout-size: min(2.5rem, 9vw);
     }
 
-    @media (min-width: 1024px) and (max-height: 820px) {
+    @include short-desktop {
       --cutout-size: 2.75rem;
     }
   }
 
   &__back {
+    @include mono-label;
+    @include plate-paper;
+    @include hard-shadow(4px);
     grid-area: back;
     align-self: center;
-    padding: 8px 18px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
+    padding: var(--ds-space-2) var(--ds-space-4-5);
     font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--hub-ink);
     text-decoration: none;
     white-space: nowrap;
-    background-color: var(--hub-paper);
-    box-shadow: 4px 4px 0 var(--hub-ink);
     transform: skewX(-12deg) rotate(-2deg);
 
     &:hover {
-      color: var(--hub-on-red);
-      background-color: var(--hub-red);
+      @include plate-red;
     }
   }
 
