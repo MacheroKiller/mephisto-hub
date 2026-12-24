@@ -3,8 +3,8 @@
 /**
  * Background `sizes`. Used by <app-background-layer> and by the preload the
  * script writes into index.html: they must be identical so it is not
- * downloaded twice. On tablet and mobile the background is heavily cropped and
- * under the scrim, so a smaller file is enough.
+ * downloaded twice. On tablet and mobile the background is heavily cropped, so
+ * a smaller file is enough.
  */
 export const BACKGROUND_SIZES = '(max-width: 1023px) 80vh, (max-aspect-ratio: 16/9) 178vh, 100vw';
 

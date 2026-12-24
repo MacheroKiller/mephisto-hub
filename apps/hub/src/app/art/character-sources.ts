@@ -1,18 +1,17 @@
 import { CharacterFrame, STAGE_HEIGHT } from './art.config';
-import { GeneratedImage, artSrc, artSrcset } from './art.model';
+import { GeneratedImage, artSrcset } from './art.model';
 
 export interface CharacterSources {
+  /** AVIF srcset, the format the preloads ask for. */
   avif: string;
-  webp: string;
-  src: string;
   sizes: string;
-  width: number;
-  height: number;
 }
 
 /**
- * A character's srcset and sizes. Used by the component and by the
- * background preload, so both request exactly the same URLs.
+ * A character's AVIF srcset and sizes. The component passes `sizes` to
+ * <app-art-picture>, which builds the same srcset; the preloads (art-preload
+ * and the one hub:art writes into index.html) use both, so all of them
+ * request exactly the same URLs.
  */
 export function characterSources(
   image: GeneratedImage,
@@ -23,14 +22,7 @@ export function characterSources(
   const sizes =
     `(min-width: 1024px) calc(${STAGE_HEIGHT} * ${round(desktopFraction * aspect)}), ` +
     `calc(${frame.mobileHeight} * ${round(aspect)})`;
-  return {
-    avif: artSrcset(image, 'avif'),
-    webp: artSrcset(image, 'webp'),
-    src: artSrc(image, 'webp'),
-    sizes,
-    width: image.width,
-    height: image.height,
-  };
+  return { avif: artSrcset(image, 'avif'), sizes };
 }
 
 function round(value: number): number {
