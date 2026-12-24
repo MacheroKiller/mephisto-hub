@@ -1,5 +1,6 @@
-import { CharacterFrame, STAGE_HEIGHT } from './art.config';
-import { GeneratedImage, artSrcset } from './art.model';
+import { STAGE_HEIGHT } from './art.config';
+import { CharacterFrame, GeneratedImage } from './art.model';
+import { artSrcset } from './art-srcset.util';
 
 export interface CharacterSources {
   /** AVIF srcset, the format the preloads ask for. */

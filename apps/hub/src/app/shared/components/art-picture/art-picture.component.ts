@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { GeneratedImage, artSrc, artSrcset } from '../../../art/art.model';
+import { GeneratedImage } from '../../../art/art.model';
+import { artSrc, artSrcset } from '../../../art/art-srcset.util';
 
 /**
  * A generated image (`bun run hub:art`) as AVIF and WebP with a WebP fallback.

@@ -47,10 +47,3 @@ export const MENU_SCREENS: ScreenId[] = [
   'registry',
   'contact',
 ];
-
-/** Screen for a URL (without query or fragment). */
-export function screenFromPath(path: string): ScreenId {
-  const segment = path.split(/[?#]/)[0].split('/').filter(Boolean)[0] ?? '';
-  const match = MENU_SCREENS.find((id) => SCREENS[id].path === `/${segment}`);
-  return match ?? 'home';
-}

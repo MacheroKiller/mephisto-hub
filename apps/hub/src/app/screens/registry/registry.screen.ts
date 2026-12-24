@@ -13,7 +13,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { HINT, HudLegendService } from '../../core/services/hud-legend.service';
+import { HINT } from '../../core/constants/key-hints.constant';
+import { HudLegendService } from '../../core/services/hud-legend.service';
 import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
 import { onScrollEnd } from '../../core/utils/on-scroll-end.util';
 import { ProjectsService } from '../../core/services/projects.service';
@@ -22,11 +23,9 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ScreenHeaderComponent } from '../../shared/components/screen-header/screen-header.component';
 import { ScrollHintComponent } from '../../shared/components/scroll-hint/scroll-hint.component';
 import { ProjectCardComponent } from './components/project-card/project-card.component';
-import {
-  ProjectCardData,
-  SKELETON_CARD,
-  toProjectCard,
-} from './project-card.model';
+import { ProjectCardData } from './project-card.model';
+import { SKELETON_CARD } from './skeleton-card.constant';
+import { toProjectCard } from './to-project-card.util';
 
 /** scrollLeft that puts `slide` in the middle of `track`. */
 function centredLeft(track: HTMLElement, slide: HTMLElement): number {

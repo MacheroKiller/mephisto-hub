@@ -1,14 +1,6 @@
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { KeyHint } from '../models/key-hint.model';
 
-export const HINT = {
-  select: { keys: '↑↓', label: 'Select' },
-  scroll: { keys: '↑↓', label: 'Scroll' },
-  confirm: { keys: 'Enter', label: 'Confirm' },
-  tab: { keys: '←→', label: 'Tab' },
-  selectSide: { keys: '←→', label: 'Select' },
-} satisfies Record<string, KeyHint>;
-
 const NONE = (): KeyHint[] => [];
 
 /**

@@ -7,7 +7,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { CharacterArtComponent } from '../../art/components/character-art/character-art.component';
-import { HINT, HudLegendService } from '../../core/services/hud-legend.service';
+import { HINT } from '../../core/constants/key-hints.constant';
+import { HudLegendService } from '../../core/services/hud-legend.service';
 import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
 import { SCREENS } from '../../core/config/screens.config';
 import { ScreenHeaderComponent } from '../../shared/components/screen-header/screen-header.component';
