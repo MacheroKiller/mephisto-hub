@@ -21,6 +21,7 @@
     .registry__track {
       padding-bottom: var(--ds-space-3);
 
+      // Laptops at ~650px: the counter row must fit too.
       @media (max-height: 700px) {
         padding-bottom: var(--ds-space-1-5);
       }

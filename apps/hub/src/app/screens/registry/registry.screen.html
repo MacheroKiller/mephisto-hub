@@ -20,7 +20,7 @@
     @case ('error') {
       <div #stateBox class="registry__state" tabindex="-1">
         <span class="registry__state-title">Couldn't load the registry</span>
-        <span class="registry__state-text">The project list is not available right now.</span>
+        <span>The project list is not available right now.</span>
         <button type="button" class="registry__retry" (click)="retry()">Retry</button>
       </div>
     }
@@ -81,7 +81,7 @@
       } @else {
         <div #stateBox class="registry__state" tabindex="-1">
           <span class="registry__state-title">No projects yet</span>
-          <span class="registry__state-text">The registry is empty for now.</span>
+          <span>The registry is empty for now.</span>
         </div>
       }
     }

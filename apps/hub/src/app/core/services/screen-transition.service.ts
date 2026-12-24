@@ -12,7 +12,7 @@ import { Subject } from 'rxjs';
 import { prefersReducedMotion } from '../utils/prefers-reduced-motion.util';
 
 /** Exit duration; must match `screen-leave` in _screens.scss. */
-export const SCREEN_LEAVE_MS = 200;
+const SCREEN_LEAVE_MS = 200;
 
 /**
  * Screen transitions with CSS animations (not View Transitions, so clicks are

@@ -51,8 +51,3 @@
     background-color: var(--hub-amber);
   }
 }
-
-// Text for screen readers only.
-.visually-hidden {
-  @include visually-hidden;
-}

@@ -9,12 +9,12 @@
   (scroll)="updateEdges()"
 >
   @for (group of groups; track group.tier) {
-    <div class="arsenal__group arsenal__group--{{ group.tier }}">
+    <div class="arsenal__group">
       <h2 class="arsenal__tier" [id]="'tier-' + group.tier">{{ group.label }}</h2>
       <ul class="arsenal__rows" [attr.aria-labelledby]="'tier-' + group.tier">
         @for (row of group.rows; track row.item.name) {
           @let active = row.index === selected();
-          <li class="arsenal__item">
+          <li>
             <button
               #rowButton
               type="button"
@@ -55,7 +55,7 @@
   <span class="arsenal__label">Used in</span>
   <ul class="arsenal__places ds-row ds-wrap ds-gap-2">
     @for (place of item.places; track place.name) {
-      <li class="arsenal__place-item">
+      <li>
         @if (place.registryId; as id) {
           <a class="arsenal__place-link ds-row" routerLink="/registry" [queryParams]="{ project: id }">
             <app-tag variant="link">

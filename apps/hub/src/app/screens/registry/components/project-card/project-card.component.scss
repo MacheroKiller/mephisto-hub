@@ -5,8 +5,6 @@
 // plates keep the fixed brand colours.
 
 :host {
-  --card-muted: var(--hub-panel-muted);
-
   // Containing block for the visually hidden text, so it stays inside the
   // scrolling track instead of widening the page.
   position: relative;
@@ -138,12 +136,12 @@
   .project-card__category {
     color: var(--hub-on-panel);
     background-color: transparent;
-    box-shadow: inset 0 0 0 1px var(--card-muted);
+    box-shadow: inset 0 0 0 1px var(--hub-panel-muted);
   }
 
   .project-card__tagline,
   .project-card__name {
-    color: var(--card-muted);
+    color: var(--hub-panel-muted);
   }
 }
 
