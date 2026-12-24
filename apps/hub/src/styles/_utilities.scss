@@ -62,14 +62,22 @@
   border: 0;
   cursor: pointer;
 
-  &::before {
+  // The paper shape (::before) and its red shadow (::after): the shadow is a
+  // copy of the shape, because clip-path would cut off a box-shadow.
+  &::before,
+  &::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     background-color: var(--hub-paper);
-    box-shadow: 5px 5px 0 var(--hub-red);
     clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+
+  &::after {
+    z-index: -2;
+    background-color: var(--hub-red);
+    transform: translate(5px, 5px);
   }
 
   &:hover::before {
