@@ -47,25 +47,43 @@
     transform-origin: left center;
   }
 
-  // Outline star: each screen sets its position (screens.ts).
-  &__star {
+  // The illustration's 16:9 box, cropped and centred like object-fit:
+  // cover, so the star is placed on the artwork rather than the viewport.
+  &__art-box {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: min(78vh, 62vw);
+    width: max(100vw, 100vh * 16 / 9);
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+  }
+
+  // Outline star: each screen sets its place on the artwork (screens.ts),
+  // always in the red band clear of the stripes and the skyline.
+  &__star {
+    position: absolute;
+    top: var(--star-y, 50%);
+    left: var(--star-x, 50%);
+    width: 30%;
     aspect-ratio: 1;
     fill: none;
-    stroke: var(--hub-red-deep);
-    stroke-width: 2.4;
+    stroke: var(--hub-star);
+    stroke-width: 2px;
     stroke-linejoin: miter;
-    opacity: 0.85;
-    transform: translate(-50%, -50%) translate(var(--star-x, 0), var(--star-y, 0))
-      rotate(var(--star-rotate, 0deg)) scale(var(--star-scale, 1));
-    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+    transform: translate(-50%, -50%) rotate(var(--star-rotate, 0deg))
+      scale(var(--star-scale, 1));
+    transition:
+      top 0.3s cubic-bezier(0.2, 0.9, 0.2, 1),
+      left 0.3s cubic-bezier(0.2, 0.9, 0.2, 1),
+      transform 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+
+    path {
+      vector-effect: non-scaling-stroke;
+    }
   }
 
   &__star-inner {
-    stroke-width: 1.2;
+    stroke-width: 1px;
     transform: scale(0.84);
     transform-origin: 50px 54px;
   }
@@ -73,24 +91,6 @@
   // main.webp already has its own stars.
   &--legacy &__star {
     display: none;
-  }
-
-  &__scrim {
-    position: absolute;
-    inset: 0;
-
-    &--left {
-      background: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--hub-ink) 62%, transparent) 0%,
-        color-mix(in srgb, var(--hub-ink) 24%, transparent) 40%,
-        transparent 58%
-      );
-    }
-
-    &--full {
-      background-color: color-mix(in srgb, var(--hub-ink) 46%, transparent);
-    }
   }
 
   // Tablet and mobile with main.webp: the image takes the top (face visible)
@@ -107,19 +107,6 @@
 
     &__media--legacy &__image {
       object-position: 80% 0;
-    }
-
-    &--legacy &__scrim {
-      background: linear-gradient(
-        to bottom,
-        transparent 36svh,
-        color-mix(in srgb, var(--hub-ink) 70%, transparent) 50svh,
-        var(--hub-ink) 62svh
-      );
-    }
-
-    &__scrim--left {
-      background: color-mix(in srgb, var(--hub-ink) 40%, transparent);
     }
   }
 

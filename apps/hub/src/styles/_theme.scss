@@ -74,6 +74,8 @@ html {
   --hub-paper: #f0f0f0;
   --hub-amber: #f5b82e;
   --hub-on-red: #ffffff;
+  // Outline star over the red background: light red, translucent.
+  --hub-star: rgb(255 128 134 / 55%);
   --hub-focus: light-dark(#0b0b0d, #f5b82e);
 
   // Signal green for status dots on the always-black project cards.

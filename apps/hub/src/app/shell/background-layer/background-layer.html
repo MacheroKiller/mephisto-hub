@@ -1,10 +1,4 @@
-<div
-  class="backdrop backdrop--{{ mode() }}"
-  [style.--star-x]="screen().star.x"
-  [style.--star-y]="screen().star.y"
-  [style.--star-scale]="screen().star.scale"
-  [style.--star-rotate]="screen().star.rotate"
->
+<div class="backdrop backdrop--{{ mode() }}">
   @switch (mode()) {
     @case ('shared') {
       @if (background(); as bg) {
@@ -53,10 +47,17 @@
     }
   }
 
-  <svg class="backdrop__star" viewBox="-4 -4 108 108">
-    <path d="M50 0l13 34h37L70 56l12 40-32-23-32 23 12-40L0 34h37z" />
-    <path class="backdrop__star-inner" d="M50 0l13 34h37L70 56l12 40-32-23-32 23 12-40L0 34h37z" />
-  </svg>
-
-  <div class="backdrop__scrim backdrop__scrim--{{ screen().scrim }}"></div>
+  <!-- Same box as the illustration once cropped by object-fit: cover. -->
+  <div
+    class="backdrop__art-box"
+    [style.--star-x.%]="screen().star.x"
+    [style.--star-y.%]="screen().star.y"
+    [style.--star-scale]="screen().star.scale"
+    [style.--star-rotate]="screen().star.rotate"
+  >
+    <svg class="backdrop__star" viewBox="-4 -4 108 108">
+      <path d="M50 0l13 34h37L70 56l12 40-32-23-32 23 12-40L0 34h37z" />
+      <path class="backdrop__star-inner" d="M50 0l13 34h37L70 56l12 40-32-23-32 23 12-40L0 34h37z" />
+    </svg>
+  </div>
 </div>
