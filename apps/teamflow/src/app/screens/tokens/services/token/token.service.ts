@@ -1,9 +1,13 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { computed, inject, Service } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { API } from '../../../core/constants/api.constant';
-import { Page } from '../../../core/models/page.model';
-import { CreatedToken, NewToken, PersonalToken } from '../models/token.model';
+import { API } from '../../../../core/constants/api.constant';
+import { Page } from '../../../../core/models/page.model';
+import {
+  CreatedToken,
+  NewToken,
+  PersonalToken,
+} from '../../models/token.model';
 
 const TOKENS_ENDPOINT = `${API}/tokens`;
 

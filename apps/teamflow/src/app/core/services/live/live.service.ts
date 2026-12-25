@@ -1,8 +1,8 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { API } from '../constants/api.constant';
-import { readEvents } from '../utils/read-events.util';
-import { AuthService } from './auth.service';
+import { API } from '../../constants/api.constant';
+import { readEvents } from '../../utils/read-events.util';
+import { AuthService } from '../auth/auth.service';
 
 export interface LiveChange {
   /** They only grow inside a project. */

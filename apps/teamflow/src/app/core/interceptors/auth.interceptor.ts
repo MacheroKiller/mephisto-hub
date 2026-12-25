@@ -5,7 +5,7 @@ import {
 } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { tap } from 'rxjs';
-import { AuthService, LOGIN_ENDPOINT } from '../services/auth.service';
+import { AuthService, LOGIN_ENDPOINT } from '../services/auth/auth.service';
 
 /** Sends the token to our own API and closes the session when it rejects it. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {

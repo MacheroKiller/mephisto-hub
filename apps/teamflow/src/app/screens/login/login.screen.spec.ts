@@ -8,7 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { authInterceptor } from '../../core/interceptors/auth.interceptor';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService } from '../../core/services/auth/auth.service';
 import { testToken } from '../../core/utils/testing-token.util';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { TEAMFLOW_ICONS } from '../../core/constants/icons.constant';

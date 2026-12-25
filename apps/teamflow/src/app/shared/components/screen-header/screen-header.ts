@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Icon } from '@mephisto-hub/design-system-ui';
-import { ProjectService } from '../../../core/services/project.service';
-import { StoryListService } from '../../../core/services/story-list.service';
+import { ProjectService } from '../../../core/services/project/project.service';
+import { StoryListService } from '../../../core/services/story-list/story-list.service';
 
 /** The top of a list of stories: project, title and New story. */
 @Component({

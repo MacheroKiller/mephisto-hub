@@ -4,7 +4,7 @@ import { form, FormField, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService } from '../../core/services/auth/auth.service';
 import { firstError } from '../../core/utils/first-error.util';
 import { safeReturnUrl } from '../../core/utils/safe-return-url.util';
 import { ThemeToggle } from '../../shared/components/theme-toggle/theme-toggle';

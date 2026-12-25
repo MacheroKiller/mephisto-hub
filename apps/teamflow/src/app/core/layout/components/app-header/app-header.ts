@@ -4,8 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { Icon, IconName } from '@mephisto-hub/design-system-ui';
 import { Avatar } from '../../../../shared/components/avatar/avatar';
 import { ThemeToggle } from '../../../../shared/components/theme-toggle/theme-toggle';
-import { AuthService } from '../../../services/auth.service';
-import { UserService } from '../../../services/user.service';
+import { AuthService } from '../../../services/auth/auth.service';
+import { UserService } from '../../../services/user/user.service';
 
 const LINKS: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Board', icon: 'view-kanban' },

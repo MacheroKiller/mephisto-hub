@@ -1,8 +1,8 @@
 import { computed, Service } from '@angular/core';
-import { COLUMNS } from '../../../core/constants/columns.constant';
-import { Story } from '../../../core/models/story.model';
-import { StoryListService } from '../../../core/services/story-list.service';
-import { Column } from '../models/column.model';
+import { COLUMNS } from '../../../../core/constants/columns.constant';
+import { Story } from '../../../../core/models/story.model';
+import { StoryListService } from '../../../../core/services/story-list/story-list.service';
+import { Column } from '../../models/column.model';
 
 /** The stories of the active sprint, by column. */
 @Service({ autoProvided: false })

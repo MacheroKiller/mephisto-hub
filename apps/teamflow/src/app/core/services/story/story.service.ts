@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { API } from '../constants/api.constant';
-import { UndoResult } from '../models/story-change.model';
-import { StoryDetail } from '../models/project-stories.model';
+import { API } from '../../constants/api.constant';
+import { UndoResult } from '../../models/story-change.model';
+import { StoryDetail } from '../../models/project-stories.model';
 import {
   NewStory,
   Story,
   StoryContent,
   StoryStatus,
-} from '../models/story.model';
+} from '../../models/story.model';
 
 const STORIES_ENDPOINT = `${API}/stories`;
 

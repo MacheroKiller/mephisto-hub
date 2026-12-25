@@ -21,7 +21,7 @@ import { Story } from '../../../core/models/story.model';
 import {
   StoryListService,
   StoryListView,
-} from '../../../core/services/story-list.service';
+} from '../../../core/services/story-list/story-list.service';
 import { StoryFields } from '../../components/story-fields/story-fields';
 
 /** Closing it keeps what was written; only creating the story clears it. */

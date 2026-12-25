@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Icon } from '@mephisto-hub/design-system-ui';
-import { ThemeService } from '../../../core/services/theme.service';
+import { ThemeService } from '../../../core/services/theme/theme.service';
 
 @Component({
   selector: 'app-theme-toggle',

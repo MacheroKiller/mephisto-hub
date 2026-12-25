@@ -1,5 +1,5 @@
 import { Service, signal } from '@angular/core';
-import { prefersReducedMotion } from '../utils/prefers-reduced-motion.util';
+import { prefersReducedMotion } from '../../utils/prefers-reduced-motion.util';
 
 const THEME_STORAGE_KEY = 'teamflow-theme';
 type ThemePreference = 'dark' | 'light';

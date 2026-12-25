@@ -23,7 +23,7 @@ import {
 } from '../../../../core/models/story-draft.model';
 import { Story, StoryContent } from '../../../../core/models/story.model';
 import { User } from '../../../../core/models/user.model';
-import { StoryService } from '../../../../core/services/story.service';
+import { StoryService } from '../../../../core/services/story/story.service';
 import { StoryFields } from '../../../../shared/components/story-fields/story-fields';
 
 const ARCHIVED_MESSAGE =
