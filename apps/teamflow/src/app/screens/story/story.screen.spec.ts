@@ -20,6 +20,8 @@ import {
   StoryDetail,
 } from '../../core/models/project-stories.model';
 import { StoryListService } from '../../core/services/story-list.service';
+import { LiveService } from '../../core/services/live.service';
+import { TestLive } from '../../core/utils/testing-live.util';
 import { testPage } from '../../core/utils/testing-page.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
@@ -40,7 +42,7 @@ const DETAIL: StoryDetail = {
   sprint: { id: 3, name: 'Sprint 1', startsOn: null, endsOn: null },
   members: [{ id: 5, username: 'maya', displayName: 'Maya Chen' }],
 };
-const BACKLOG: ProjectStories = { ...DETAIL, stories: [STORY] };
+const BACKLOG: ProjectStories = { ...DETAIL, stories: [STORY], lastChange: 40 };
 
 @Component({
   imports: [RouterOutlet],
@@ -60,8 +62,13 @@ class List {
       .join();
 }
 
-async function openStory(detail: object | null = DETAIL, status = 200) {
+async function openStory(
+  detail: object | null = DETAIL,
+  status = 200,
+  query = '',
+) {
   localStorage.setItem('teamflow-auth-token', testToken(60));
+  const live = new TestLive();
   TestBed.configureTestingModule({
     providers: [
       provideRouter(
@@ -83,6 +90,7 @@ async function openStory(detail: object | null = DETAIL, status = 200) {
       provideHttpClient(),
       provideHttpClientTesting(),
       provideIcons(TEAMFLOW_ICONS),
+      { provide: LiveService, useValue: live },
     ],
   });
   const settle = async () => {
@@ -103,7 +111,7 @@ async function openStory(detail: object | null = DETAIL, status = 200) {
 
   const harness = await RouterTestingHarness.create();
   // Not awaited: it would wait for the requests that are answered below.
-  harness.navigateByUrl('/backlog/stories/42');
+  harness.navigateByUrl(`/backlog/stories/42${query}`);
   await answer('GET', '/api/v1/projects?size=100', testPage([DETAIL.project]));
   await answer('GET', '/api/v1/projects/7/backlog', BACKLOG);
   await answer('GET', '/api/v1/stories/42', detail, status);
@@ -116,6 +124,7 @@ async function openStory(detail: object | null = DETAIL, status = 200) {
 
   return {
     page,
+    live,
     backend,
     answer,
     settle,
@@ -304,6 +313,171 @@ describe('StoryScreen', () => {
     expect(page.querySelector('.story-edit')).toBeNull();
     await click('Close story');
     expect(url()).toBe('/backlog');
+  });
+
+  describe('live changes', () => {
+    const THEIRS = { ...STORY, title: 'Export to PDF', version: 2 };
+
+    it('shows what others change in this story, and nothing else', async () => {
+      const { page, live, settle, answer, backend } = await openStory();
+      live.change(41, 7);
+      await answer('GET', '/api/v1/projects/7/backlog', {
+        ...BACKLOG,
+        lastChange: 41,
+      });
+      backend.expectNone('/api/v1/stories/42');
+
+      live.change(42, 42);
+      await answer('GET', '/api/v1/stories/42', { ...DETAIL, story: THEIRS });
+      await settle();
+      expect(page.querySelector('#story-heading')?.textContent).toBe(
+        'Export to PDF',
+      );
+    });
+
+    it('does not touch what is being written', async () => {
+      const story = await openStory();
+      const input = await story.write('Export to Excel');
+      story.live.change(41, 42);
+      await story.settle();
+      story.backend.expectNone('/api/v1/stories/42');
+      expect(input.value).toBe('Export to Excel');
+
+      // Saving is what tells, as always.
+      await story.save();
+      const request = await story.answer(
+        'PUT',
+        '/api/v1/stories/42',
+        null,
+        409,
+      );
+      expect(request.body).toMatchObject({ version: 1 });
+      await story.answer('GET', '/api/v1/stories/42', {
+        ...DETAIL,
+        story: THEIRS,
+      });
+      expect(story.page.querySelector('[role=alert]')?.textContent).toContain(
+        'Someone else changed this story',
+      );
+      expect(input.value).toBe('Export to Excel');
+    });
+
+    it('catches up when the form closes', async () => {
+      const { page, write, live, click, decide, answer } = await openStory();
+      await write('Export to Excel');
+      live.change(41, 42);
+      await click('Cancel');
+      await decide('confirm');
+      await answer('GET', '/api/v1/stories/42', { ...DETAIL, story: THEIRS });
+      expect(page.querySelector('#story-heading')?.textContent).toBe(
+        'Export to PDF',
+      );
+    });
+  });
+
+  it('saves over a new version that says the same', async () => {
+    const { write, save, answer, behind } = await openStory();
+    await write('Export to Excel');
+    await save();
+    await answer('PUT', '/api/v1/stories/42', null, 409);
+    await answer('GET', '/api/v1/stories/42', {
+      ...DETAIL,
+      story: { ...STORY, version: 2 },
+    });
+    const request = await answer('PUT', '/api/v1/stories/42', {
+      ...STORY,
+      title: 'Export to Excel',
+      version: 3,
+    });
+    expect(request.body).toMatchObject({ version: 2 });
+    expect(behind()).toBe('Export to Excel');
+  });
+
+  describe('a proposal', () => {
+    const proposal = { author: 'Claude', userId: 5, batchId: 'b-1' };
+    const PROPOSED = { ...DETAIL, story: { ...STORY, proposal } };
+
+    it('says who proposes it, and has no place until it is accepted', async () => {
+      const { page, click, answer } = await openStory(PROPOSED);
+      expect(page.querySelector('.story__proposal')?.textContent).toContain(
+        'Proposed by Claude, for Maya Chen',
+      );
+      expect(page.querySelector('#story-place')).toBeNull();
+
+      await click('Accept');
+      await answer('POST', '/api/v1/stories/42/accept', STORY);
+      expect(page.querySelector('.story__proposal')).toBeNull();
+      expect(page.querySelector('#story-place')).not.toBeNull();
+    });
+
+    it('goes away when it is discarded', async () => {
+      const { click, decide, answer, url, behind } = await openStory(PROPOSED);
+      await click('Discard');
+      await decide('confirm');
+      await answer('POST', '/api/v1/stories/42/discard', null);
+      expect(url()).toBe('/backlog');
+      expect(behind()).toBe('');
+    });
+
+    it('opens its form from the card', async () => {
+      const { page } = await openStory(PROPOSED, 200, '?edit=true');
+      expect(page.querySelector('.story-edit')).not.toBeNull();
+    });
+  });
+
+  it('tells who changed it, and undoes what a program did', async () => {
+    const { page, click, answer } = await openStory();
+    const [maya] = DETAIL.members;
+    const change = {
+      createdAt: '2026-01-02T00:00:00Z',
+      type: 'EDITED',
+      batchId: null,
+      canUndo: false,
+    };
+    await answer(
+      'GET',
+      '/api/v1/stories/42/history?size=100',
+      testPage([
+        {
+          ...change,
+          id: 3,
+          author: { user: maya, program: 'Claude', kind: 'ASSISTANT' },
+          fields: [
+            { field: 'title', from: 'Report', to: 'Export report' },
+            { field: 'assignee', from: 'Maya Chen', to: null },
+          ],
+          batchId: 'b-1',
+          canUndo: true,
+        },
+        {
+          ...change,
+          id: 2,
+          type: 'MOVED',
+          author: { user: maya, program: null, kind: null },
+          fields: [{ field: 'status', from: 'IN_PROGRESS', to: 'TODO' }],
+        },
+      ]),
+    );
+    const lines = [...page.querySelectorAll('.story-history__change')].map(
+      (line) => line.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(lines[0]).toContain(
+      'Claude, for Maya Chen edited the title and assignee',
+    );
+    expect(lines[0]).toContain('Assignee: Maya Chen → Unassigned');
+    expect(lines[1]).toContain('Maya Chen moved it');
+    expect(lines[1]).toContain('Column: In progress → Todo');
+    expect(lines[1]).not.toContain('Undo');
+
+    await click('Undo request');
+    page
+      .querySelector<HTMLElement>('app-undo-request-modal .tf-button--primary')
+      ?.click();
+    await answer('POST', '/api/v1/batches/b-1/undo', { undone: 1, kept: [] });
+    expect(
+      page.querySelector<HTMLDialogElement>('app-undo-request-modal dialog')
+        ?.open,
+    ).toBe(false);
   });
 
   it('moves it to a column of the sprint', async () => {

@@ -1,0 +1,32 @@
+@use 'ds' as *;
+
+.undo-request {
+  &__text {
+    color: var(--tf-text-muted);
+  }
+
+  &__kept {
+    @include list-reset;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+  }
+
+  &__story {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+  }
+
+  &__title {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  &__ref {
+    color: var(--tf-accent);
+    font-family: var(--font-mono);
+    font-size: var(--tf-fs-small);
+  }
+}

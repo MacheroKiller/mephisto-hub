@@ -1,0 +1,45 @@
+@use 'ds' as *;
+
+.proposal-requests {
+  flex: none;
+  // Two requests and a hint of the third: the list below matters more.
+  max-height: 140px;
+  margin: 0 var(--tf-page-padding) var(--ds-space-4);
+  overflow-y: auto;
+  border: 1px dashed var(--tf-line-strong);
+  border-radius: var(--tf-radius);
+  scrollbar-color: var(--tf-line) transparent;
+  scrollbar-width: thin;
+
+  @include phone {
+    max-height: none;
+    margin-bottom: var(--ds-space-3);
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2) var(--ds-space-3);
+    padding: var(--ds-space-2) var(--ds-space-3);
+
+    &:not(:first-child) {
+      border-top: 1px solid var(--tf-line);
+    }
+  }
+
+  &__icon {
+    color: var(--tf-text-muted);
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    // The buttons go below it.
+    @include phone {
+      flex-basis: calc(100% - 48px);
+    }
+  }
+}

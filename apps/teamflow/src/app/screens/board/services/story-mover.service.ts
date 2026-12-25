@@ -38,6 +38,11 @@ export class StoryMoverService {
 
   private isMovingFocus = false;
 
+  /** While it is in the hand, what others change waits. */
+  onDrag(isDragging: boolean): void {
+    this.board.isHeld.set(isDragging);
+  }
+
   drop(story: Story, status: StoryStatus, index: number): void {
     this.arrivedId.set(null);
     this.board.place(story.id, status, index);
@@ -80,7 +85,7 @@ export class StoryMoverService {
       if (event.key !== ' ') return;
       event.preventDefault();
       const status = this.statusOf(story);
-      this.grab.set({ story, status, index: this.indexOf(story) });
+      this.setGrab({ story, status, index: this.indexOf(story) });
       this.announce(story, 'picked up in');
       return;
     }
@@ -95,6 +100,11 @@ export class StoryMoverService {
   onFocusout(): void {
     const grab = this.grab();
     if (grab && !this.isMovingFocus) this.cancel(grab, false);
+  }
+
+  private setGrab(grab: Grab | null): void {
+    this.grab.set(grab);
+    this.board.isHeld.set(grab !== null);
   }
 
   private actionOf(key: string, grab: Grab): (() => void) | undefined {
@@ -133,7 +143,7 @@ export class StoryMoverService {
   }
 
   private release({ story, status, index }: Grab): void {
-    this.grab.set(null);
+    this.setGrab(null);
     this.announce(story, 'dropped in');
     if (this.statusOf(story) !== status || this.indexOf(story) !== index) {
       this.board.save(story);
@@ -141,7 +151,7 @@ export class StoryMoverService {
   }
 
   private cancel({ story, status, index }: Grab, keepFocus: boolean): void {
-    this.grab.set(null);
+    this.setGrab(null);
     if (keepFocus) {
       this.placeAndFocus(story, status, index);
       this.shownColumn.set(status);

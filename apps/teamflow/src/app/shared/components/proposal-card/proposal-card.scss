@@ -1,0 +1,102 @@
+@use 'ds' as *;
+
+@mixin clamp($lines) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  overflow-wrap: anywhere;
+}
+
+:host {
+  position: relative;
+  display: block;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px dashed var(--tf-line-strong);
+  border-radius: var(--tf-radius);
+  background-color: var(--tf-background);
+}
+
+.proposal-card {
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    min-height: 32px;
+  }
+
+  &__ref {
+    @include text(var(--font-mono), var(--tf-fs-small), 0.05em);
+
+    color: var(--tf-accent);
+    font-weight: 500;
+  }
+
+  &__author {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--ds-space-1);
+    min-width: 0;
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+    overflow-wrap: anywhere;
+  }
+
+  &__title {
+    @include clamp(2);
+
+    margin: var(--ds-space-1) 0 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  // The whole card opens the story. The buttons stay above.
+  &__link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--tf-radius);
+      content: '';
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--tf-accent);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  &__description {
+    @include clamp(2);
+
+    margin-top: var(--ds-space-1);
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+    white-space: pre-line;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+    margin-top: var(--ds-space-3);
+  }
+
+  &__action {
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+
+    &--last {
+      margin-left: auto;
+    }
+  }
+}

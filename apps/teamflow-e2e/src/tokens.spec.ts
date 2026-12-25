@@ -16,7 +16,7 @@ test('the account menu opens the tokens', async ({ page }) => {
 test('a new token is shown once', async ({ page, api }) => {
   await page.goto('/tokens');
   await page.getByRole('button', { name: 'New token' }).click();
-  await expect(page.getByLabel('Name')).toBeFocused();
+  await expect(page.getByRole('radio', { name: 'Program' })).toBeFocused();
   await page.getByLabel('Name').fill('Release notes');
   await page.getByLabel('Permission').selectOption('Read and write');
   await page.getByRole('button', { name: 'Create token' }).click();
@@ -101,4 +101,16 @@ test('nothing moves when the tokens arrive', async ({ page, api }) => {
   const rows = page.getByRole('listitem');
   await expect(rows).toHaveCount(2);
   expect(await places(...fixed, rows, rows.nth(1))).toEqual(before);
+});
+
+test('a token for an assistant says what it is', async ({ page }) => {
+  await page.goto('/tokens');
+  await page.getByRole('button', { name: 'New token' }).click();
+  await page.getByRole('radio', { name: 'AI assistant' }).check();
+  await expect(page.getByText('proposals until you accept them')).toBeVisible();
+  await page.getByLabel('Name of the assistant').fill('Claude');
+  await page.getByRole('button', { name: 'Create token' }).click();
+  await expect(
+    page.getByRole('listitem').filter({ hasText: 'Claude' }),
+  ).toContainText('AI assistant');
 });

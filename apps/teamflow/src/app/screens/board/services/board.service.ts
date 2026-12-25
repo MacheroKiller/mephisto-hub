@@ -10,12 +10,16 @@ export class BoardService extends StoryListService {
   readonly view = 'board';
 
   readonly columns = computed<Column[]>(() =>
-    COLUMNS.map((column) => ({
-      ...column,
-      stories: (this.data()?.stories ?? []).filter(
+    COLUMNS.map((column) => {
+      const stories = (this.data()?.stories ?? []).filter(
         (s) => s.status === column.status,
-      ),
-    })),
+      );
+      return {
+        ...column,
+        stories,
+        count: stories.filter((s) => !s.proposal).length,
+      };
+    }),
   );
 
   columnOf(storyId: number): Column | undefined {

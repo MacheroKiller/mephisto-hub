@@ -1,8 +1,11 @@
 export type TokenScope = 'READ' | 'READ_WRITE';
+/** What an assistant creates waits as a proposal until a person accepts it. */
+export type TokenKind = 'PROGRAM' | 'ASSISTANT';
 
 /** A personal token without its value, which nobody can read again. */
 export interface PersonalToken {
   id: number;
+  kind: TokenKind;
   name: string;
   /** Its start and end, to tell it apart. */
   hint: string;
@@ -14,6 +17,7 @@ export interface PersonalToken {
 }
 
 export interface NewToken {
+  kind: TokenKind;
   name: string;
   scope: TokenScope;
   expiresInDays: number;

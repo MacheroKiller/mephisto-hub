@@ -1,0 +1,36 @@
+@if (requests().length) {
+<section class="proposal-requests" aria-label="Proposals">
+  @for (request of requests(); track request.batchId) {
+  <div class="proposal-requests__row">
+    <app-icon class="proposal-requests__icon" name="smart-toy" />
+    <span class="proposal-requests__text"
+      >{{ request.author }} proposes {{ request.stories.length }} stories</span
+    >
+    <button
+      class="tf-button"
+      type="button"
+      [attr.aria-label]="'Undo the request of ' + request.author"
+      (click)="undoModal().start(request.batchId, request.author)"
+    >
+      Undo
+    </button>
+    <button
+      class="tf-button tf-button--primary"
+      type="button"
+      [disabled]="accepting() === request.batchId"
+      (click)="acceptAll(request)"
+    >
+      Accept all
+    </button>
+  </div>
+  }
+</section>
+}
+<span class="ds-visually-hidden" role="status">{{ news() }}</span>
+
+<app-confirm-modal
+  confirmLabel="Discard"
+  [heading]="'Discard proposal #' + (discarding()?.ref ?? '') + '?'"
+  >It does not go to Archived, so you cannot bring it back.</app-confirm-modal
+>
+<app-undo-request-modal />

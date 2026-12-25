@@ -152,14 +152,27 @@
   &__actions {
     display: flex;
     flex: none;
-    justify-content: space-between;
     gap: var(--ds-space-3);
     padding: var(--ds-space-4) var(--ds-space-6);
     border-top: 1px solid var(--tf-line);
 
     @include phone {
+      gap: var(--ds-space-2);
       padding: var(--ds-space-3) var(--tf-page-padding);
     }
+  }
+
+  &__edit {
+    margin-left: auto;
+  }
+
+  &__proposal {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-3);
+    border: 1px dashed var(--tf-line-strong);
+    border-radius: var(--tf-radius);
   }
 
   &__line {

@@ -6,6 +6,7 @@ import { StoryListService } from '../../core/services/story-list.service';
 import { formatDay } from '../../core/utils/format-date.util';
 import { ListNotice } from '../../shared/components/list-notice/list-notice';
 import { ListProblem } from '../../shared/components/list-problem/list-problem';
+import { ProposalRequests } from '../../shared/components/proposal-requests/proposal-requests';
 import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
 import { Toast } from '../../shared/components/toast/toast';
 import { CreateStoryModal } from '../../shared/modals/create-story/create-story.modal';
@@ -21,6 +22,7 @@ import { StoryMoverService } from './services/story-mover.service';
     CreateStoryModal,
     ListNotice,
     ListProblem,
+    ProposalRequests,
     RouterOutlet,
     ScreenHeader,
     Toast,

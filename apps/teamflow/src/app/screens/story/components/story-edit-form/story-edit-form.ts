@@ -15,6 +15,7 @@ import {
 import { form, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import {
+  isSameDraft,
   rebaseDraft,
   storyDraftSchema,
   toContent,
@@ -84,15 +85,9 @@ export class StoryEditForm {
       }));
   });
 
-  readonly hasChanges = computed(() => {
-    const draft = this.draft();
-    const base = toDraft(this.base());
-    return (
-      draft.title !== base.title ||
-      draft.description !== base.description ||
-      draft.assigneeId !== base.assigneeId
-    );
-  });
+  readonly hasChanges = computed(
+    () => !isSameDraft(this.draft(), toDraft(this.base())),
+  );
 
   constructor() {
     afterNextRender(() => this.fields().focus());
@@ -109,18 +104,23 @@ export class StoryEditForm {
     await submit(this.storyForm, {
       onInvalid: () => this.fields().focus(),
       action: async () => {
-        const { id, version } = this.base();
         try {
-          const content = toContent(this.draft());
-          this.saved.emit(
-            await firstValueFrom(this.storyService.edit(id, version, content)),
-          );
+          await this.save(this.base().version);
         } catch (error) {
           await this.explain(error);
         }
         return undefined;
       },
     });
+  }
+
+  private async save(version: number): Promise<void> {
+    const content = toContent(this.draft());
+    this.saved.emit(
+      await firstValueFrom(
+        this.storyService.edit(this.story().id, version, content),
+      ),
+    );
   }
 
   private async explain(error: unknown): Promise<void> {
@@ -139,7 +139,13 @@ export class StoryEditForm {
         this.storyService.detail(this.story().id),
       );
       const base = toDraft(this.base());
-      this.draft.update((mine) => rebaseDraft(mine, base, toDraft(story)));
+      const newest = toDraft(story);
+      if (isSameDraft(base, newest)) {
+        // Nothing to compare: somebody accepted it, or archived it and back.
+        await this.save(story.version);
+        return;
+      }
+      this.draft.update((mine) => rebaseDraft(mine, base, newest));
       this.theirs.set(story);
     } catch (readError) {
       this.failure.set(

@@ -8,11 +8,28 @@
   <a class="backlog__archived" routerLink="/backlog/archived">Archived</a>
 </app-screen-header>
 
+<app-proposal-requests #proposals />
+
 <div class="backlog__content">
   @if (data) {
   <ul class="backlog__list" aria-labelledby="screen-title">
     @for (story of data.stories; track story.id) {
-    <li class="backlog__item">
+    <li
+      class="backlog__item"
+      [class.tf-arrived]="backlog.arrivals().has(story.id)"
+      [style.--tf-turn]="backlog.arrivals().get(story.id)"
+    >
+      @if (story.proposal; as proposal) {
+      <app-proposal-card
+        class="backlog__proposal"
+        [story]="story"
+        [proposal]="proposal"
+        [url]="backlog.storyUrl(story.id)"
+        [assignee]="backlog.members().get(story.assigneeId ?? 0)"
+        (accept)="proposals.accept(story)"
+        (discard)="proposals.discard(story)"
+      />
+      } @else {
       <app-backlog-row
         [story]="story"
         [url]="backlog.storyUrl(story.id)"
@@ -23,6 +40,7 @@
         (addToSprint)="onAddToSprint(story)"
         (shift)="onShift(story, $event)"
       />
+      }
     </li>
     } @empty {
     <li class="backlog__empty">
