@@ -2,7 +2,7 @@ import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Story } from '../../core/models/story.model';
-import { StoryListService } from '../../core/services/story-list.service';
+import { StoryListService } from '../../core/services/story-list/story-list.service';
 import { formatDay } from '../../core/utils/format-date.util';
 import { ListNotice } from '../../shared/components/list-notice/list-notice';
 import { ListProblem } from '../../shared/components/list-problem/list-problem';
@@ -11,8 +11,8 @@ import { ScreenHeader } from '../../shared/components/screen-header/screen-heade
 import { Toast } from '../../shared/components/toast/toast';
 import { CreateStoryModal } from '../../shared/modals/create-story/create-story.modal';
 import { BoardColumn } from './components/board-column/board-column';
-import { BoardService } from './services/board.service';
-import { StoryMoverService } from './services/story-mover.service';
+import { BoardService } from './services/board/board.service';
+import { StoryMoverService } from './services/story-mover/story-mover.service';
 
 @Component({
   selector: 'app-board',

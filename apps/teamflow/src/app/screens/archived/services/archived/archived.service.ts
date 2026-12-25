@@ -1,11 +1,11 @@
 import { httpResource } from '@angular/common/http';
 import { computed, inject, linkedSignal, Service, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { API } from '../../../core/constants/api.constant';
-import { Page } from '../../../core/models/page.model';
-import { Story } from '../../../core/models/story.model';
-import { ProjectService } from '../../../core/services/project.service';
-import { StoryService } from '../../../core/services/story.service';
+import { API } from '../../../../core/constants/api.constant';
+import { Page } from '../../../../core/models/page.model';
+import { Story } from '../../../../core/models/story.model';
+import { ProjectService } from '../../../../core/services/project/project.service';
+import { StoryService } from '../../../../core/services/story/story.service';
 
 const PAGE_SIZE = 50;
 

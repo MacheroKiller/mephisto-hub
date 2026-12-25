@@ -6,9 +6,9 @@ import {
   Service,
   signal,
 } from '@angular/core';
-import { Story, StoryStatus } from '../../../core/models/story.model';
-import { focusFirst } from '../../../core/utils/focus-first.util';
-import { BoardService } from './board.service';
+import { Story, StoryStatus } from '../../../../core/models/story.model';
+import { focusFirst } from '../../../../core/utils/focus-first.util';
+import { BoardService } from '../board/board.service';
 
 interface Grab {
   story: Story;

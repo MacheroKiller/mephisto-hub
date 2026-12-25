@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Story } from '../../core/models/story.model';
-import { StoryListService } from '../../core/services/story-list.service';
+import { StoryListService } from '../../core/services/story-list/story-list.service';
 import { focusFirst } from '../../core/utils/focus-first.util';
 import { ListNotice } from '../../shared/components/list-notice/list-notice';
 import { ListProblem } from '../../shared/components/list-problem/list-problem';
@@ -18,7 +18,7 @@ import { ScreenHeader } from '../../shared/components/screen-header/screen-heade
 import { Toast } from '../../shared/components/toast/toast';
 import { CreateStoryModal } from '../../shared/modals/create-story/create-story.modal';
 import { BacklogRow } from './components/backlog-row/backlog-row';
-import { BacklogService } from './services/backlog.service';
+import { BacklogService } from './services/backlog/backlog.service';
 
 @Component({
   selector: 'app-backlog',

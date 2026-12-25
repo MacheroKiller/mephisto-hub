@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth.service';
+import { AuthService } from '../auth/auth.service';
 import { LiveChange, LiveService } from './live.service';
 
 const EVENTS = '/api/v1/projects/7/events';

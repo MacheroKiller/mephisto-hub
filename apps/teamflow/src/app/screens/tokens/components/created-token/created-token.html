@@ -12,10 +12,21 @@
     it again.</span
   >
   <app-copy-box label="Your token" [text]="created().token" />
+  @if (isAssistant()) {
+  <h3 class="created-token__subtitle">Connect your assistant</h3>
+  <span class="created-token__text"
+    >In Claude Code, run the command. In any other, add the address and the
+    header.</span
+  >
+  <app-copy-box label="Command for Claude Code" [text]="command()" />
+  <app-copy-box label="MCP server address" [text]="mcpUrl" />
+  <app-copy-box label="Header" [text]="header()" />
+  } @else {
   <app-copy-box
     label="Try it: the stories assigned to you"
     [text]="example()"
   />
+  }
   <button
     class="created-token__done tf-button"
     type="button"

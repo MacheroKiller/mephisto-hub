@@ -23,10 +23,24 @@ export class CreatedToken {
 
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
 
-  /** Something that works as it is, with the address of this same site. */
+  protected readonly isAssistant = computed(
+    () => this.created().details.kind === 'ASSISTANT',
+  );
+
+  // Everything works as it is, with the address of this same site.
+  protected readonly mcpUrl = `${location.origin}/api/mcp`;
+  protected readonly header = computed(
+    () => `Authorization: Bearer ${this.created().token}`,
+  );
+  /** For every folder: without the scope, it would only work in the current one. */
+  protected readonly command = computed(
+    () => `claude mcp add --transport http --scope user teamflow \\
+  ${this.mcpUrl} \\
+  --header "${this.header()}"`,
+  );
   protected readonly example = computed(
     () => `curl "${location.origin}/api/v1/stories?assignee=me" \\
-  -H "Authorization: Bearer ${this.created().token}"`,
+  -H "${this.header()}"`,
   );
 
   constructor() {

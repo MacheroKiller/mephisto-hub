@@ -9,8 +9,8 @@ import { Story, StoryStatus } from '../../../../core/models/story.model';
 import { User } from '../../../../core/models/user.model';
 import { ProposalCard } from '../../../../shared/components/proposal-card/proposal-card';
 import { Column } from '../../models/column.model';
-import { BoardService } from '../../services/board.service';
-import { StoryMoverService } from '../../services/story-mover.service';
+import { BoardService } from '../../services/board/board.service';
+import { StoryMoverService } from '../../services/story-mover/story-mover.service';
 import { StoryCard } from '../story-card/story-card';
 
 @Component({

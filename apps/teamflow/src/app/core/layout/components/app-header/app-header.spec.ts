@@ -9,7 +9,7 @@ import { provideRouter, Router } from '@angular/router';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { testToken } from '../../../utils/testing-token.util';
 import { TEAMFLOW_ICONS } from '../../../constants/icons.constant';
-import { AuthService } from '../../../services/auth.service';
+import { AuthService } from '../../../services/auth/auth.service';
 import { AppHeader } from './app-header';
 
 @Component({ template: '' })

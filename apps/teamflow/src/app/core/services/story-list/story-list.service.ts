@@ -9,15 +9,15 @@ import {
   untracked,
 } from '@angular/core';
 import { firstValueFrom, Observable, Subject, tap } from 'rxjs';
-import { API } from '../constants/api.constant';
-import { Notice } from '../models/notice.model';
-import { ProjectStories } from '../models/project-stories.model';
-import { Story, StoryContent, StoryStatus } from '../models/story.model';
-import { focusFirst } from '../utils/focus-first.util';
-import { placeStory } from '../utils/place-story.util';
-import { LiveChange, LiveService } from './live.service';
-import { ProjectService } from './project.service';
-import { StoryService } from './story.service';
+import { API } from '../../constants/api.constant';
+import { Notice } from '../../models/notice.model';
+import { ProjectStories } from '../../models/project-stories.model';
+import { Story, StoryContent, StoryStatus } from '../../models/story.model';
+import { focusFirst } from '../../utils/focus-first.util';
+import { placeStory } from '../../utils/place-story.util';
+import { LiveChange, LiveService } from '../live/live.service';
+import { ProjectService } from '../project/project.service';
+import { StoryService } from '../story/story.service';
 
 export type StoryListView = 'board' | 'backlog';
 

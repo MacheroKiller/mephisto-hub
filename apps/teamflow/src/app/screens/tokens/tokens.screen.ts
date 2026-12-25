@@ -18,7 +18,7 @@ import { CreatedToken } from './components/created-token/created-token';
 import { TokenRow } from './components/token-row/token-row';
 import { CreateTokenModal } from './modals/create-token/create-token.modal';
 import { CreatedToken as Created, PersonalToken } from './models/token.model';
-import { TokenService } from './services/token.service';
+import { TokenService } from './services/token/token.service';
 
 @Component({
   selector: 'app-tokens',

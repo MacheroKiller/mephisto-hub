@@ -19,13 +19,13 @@ import {
   ProjectStories,
   StoryDetail,
 } from '../../core/models/project-stories.model';
-import { StoryListService } from '../../core/services/story-list.service';
-import { LiveService } from '../../core/services/live.service';
+import { StoryListService } from '../../core/services/story-list/story-list.service';
+import { LiveService } from '../../core/services/live/live.service';
 import { TestLive } from '../../core/utils/testing-live.util';
 import { testPage } from '../../core/utils/testing-page.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
-import { BacklogService } from '../backlog/services/backlog.service';
+import { BacklogService } from '../backlog/services/backlog/backlog.service';
 import { StoryScreen } from './story.screen';
 
 const STORY = testStory({

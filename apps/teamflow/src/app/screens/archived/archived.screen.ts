@@ -14,7 +14,7 @@ import { focusFirst } from '../../core/utils/focus-first.util';
 import { Problem } from '../../shared/components/problem/problem';
 import { Toast } from '../../shared/components/toast/toast';
 import { ArchivedRow } from './components/archived-row/archived-row';
-import { ArchivedService } from './services/archived.service';
+import { ArchivedService } from './services/archived/archived.service';
 
 @Component({
   selector: 'app-archived',

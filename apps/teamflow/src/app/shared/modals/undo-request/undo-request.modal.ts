@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { KeptStory } from '../../../core/models/story-change.model';
-import { StoryListService } from '../../../core/services/story-list.service';
-import { StoryService } from '../../../core/services/story.service';
+import { StoryListService } from '../../../core/services/story-list/story-list.service';
+import { StoryService } from '../../../core/services/story/story.service';
 import {
   describeAuthor,
   describeChange,

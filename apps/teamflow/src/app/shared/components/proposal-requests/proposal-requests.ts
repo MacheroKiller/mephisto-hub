@@ -10,8 +10,8 @@ import {
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
 import { Proposal, Story } from '../../../core/models/story.model';
-import { StoryListService } from '../../../core/services/story-list.service';
-import { StoryService } from '../../../core/services/story.service';
+import { StoryListService } from '../../../core/services/story-list/story-list.service';
+import { StoryService } from '../../../core/services/story/story.service';
 import { focusFirst } from '../../../core/utils/focus-first.util';
 import { ConfirmModal } from '../../modals/confirm/confirm.modal';
 import { UndoRequestModal } from '../../modals/undo-request/undo-request.modal';

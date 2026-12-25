@@ -8,7 +8,7 @@ import { provideRouter } from '@angular/router';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { TEAMFLOW_ICONS } from '../../core/constants/icons.constant';
 import { ProjectStories } from '../../core/models/project-stories.model';
-import { LiveService } from '../../core/services/live.service';
+import { LiveService } from '../../core/services/live/live.service';
 import { TestLive } from '../../core/utils/testing-live.util';
 import { testPage } from '../../core/utils/testing-page.util';
 import { testStory } from '../../core/utils/testing-story.util';

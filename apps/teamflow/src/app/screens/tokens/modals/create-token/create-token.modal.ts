@@ -22,7 +22,7 @@ import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
 import { firstError } from '../../../../core/utils/first-error.util';
 import { CreatedToken, TokenKind, TokenScope } from '../../models/token.model';
-import { TokenService } from '../../services/token.service';
+import { TokenService } from '../../services/token/token.service';
 
 const EMPTY_DRAFT = {
   kind: 'PROGRAM' as TokenKind,

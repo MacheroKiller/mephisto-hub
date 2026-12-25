@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { StoryListService } from '../../../core/services/story-list.service';
+import { StoryListService } from '../../../core/services/story-list/story-list.service';
 import { Toast } from '../toast/toast';
 
 /** The last notice of a list of stories, until the user dismisses it. */

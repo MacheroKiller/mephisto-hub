@@ -1,9 +1,9 @@
 import { httpResource } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
-import { API } from '../constants/api.constant';
-import { Page } from '../models/page.model';
-import { Project } from '../models/project.model';
-import { AuthService } from './auth.service';
+import { API } from '../../constants/api.constant';
+import { Page } from '../../models/page.model';
+import { Project } from '../../models/project.model';
+import { AuthService } from '../auth/auth.service';
 
 const PROJECT_STORAGE_KEY = 'teamflow-project';
 

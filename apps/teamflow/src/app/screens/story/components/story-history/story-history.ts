@@ -15,7 +15,7 @@ import {
   StoryChange,
 } from '../../../../core/models/story-change.model';
 import { Story } from '../../../../core/models/story.model';
-import { StoryService } from '../../../../core/services/story.service';
+import { StoryService } from '../../../../core/services/story/story.service';
 import {
   describeAuthor,
   describeChange,

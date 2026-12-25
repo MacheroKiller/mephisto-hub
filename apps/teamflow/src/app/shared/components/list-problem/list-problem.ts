@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { StoryListService } from '../../../core/services/story-list.service';
+import { StoryListService } from '../../../core/services/story-list/story-list.service';
 import { Problem } from '../problem/problem';
 
 /** Why a list of stories cannot be shown. */

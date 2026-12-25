@@ -1,4 +1,4 @@
-import { LiveChange, LiveService } from '../services/live.service';
+import { LiveChange, LiveService } from '../services/live/live.service';
 
 /** What the server tells to an open list, decided by the test. */
 export class TestLive implements Pick<LiveService, 'follow'> {
