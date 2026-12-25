@@ -1,0 +1,98 @@
+@if (stories.reportResource.error()) { @if (isMissing()) {
+<app-problem heading="Sprint not found"
+  >Somebody deleted it, or you do not belong to its workspace.
+  <a class="tf-button" problemAction routerLink="/sprints"
+    >See the sprints</a
+  ></app-problem
+>
+} @else {
+<app-problem
+  heading="Could not load the sprint"
+  [isError]="true"
+  (retry)="stories.refreshReport()"
+  >Check your connection and try again. Your stories are safe.</app-problem
+>
+} } @else { @let data = report();
+<header class="sprint__header tf-screen-header">
+  <div class="tf-screen-header__heading">
+    <a class="sprint__back tf-label" routerLink="/sprints">
+      <app-icon name="arrow-back" [size]="18" />
+      Sprints
+    </a>
+    <h1 class="tf-screen-header__title" id="screen-title" tabindex="-1">
+      @if (data) { {{ data.sprint.name }} } @else {
+      <span class="ds-visually-hidden">Loading the sprint…</span>
+      <span class="sprint__bar tf-skeleton"></span>
+      }
+    </h1>
+    <span class="tf-screen-header__note tf-label"
+      >@if (status(); as status) { {{ status }} @if (days(); as days) { ·
+      <span class="sprint__days">{{ days }}</span> } } @else {
+      <span class="sprint__bar tf-skeleton"></span> }&nbsp;</span
+    >
+  </div>
+  @if (data && data.sprint.status !== 'CLOSED') {
+  <div class="sprint__actions">
+    @if (data.sprint.status === 'PLANNED') {
+    <button
+      class="tf-button"
+      type="button"
+      [disabled]="!stories.data()"
+      (click)="creating.set(true)"
+    >
+      <app-icon name="add" [size]="20" />
+      New story
+    </button>
+    } @else {
+    <a class="tf-button" routerLink="/">Open the board</a>
+    }
+    <app-sprint-actions
+      [projectId]="data.project.id"
+      [sprint]="data.sprint"
+      [hasActive]="activeSprint() !== null"
+      (changed)="onChanged()"
+      (deleted)="onDeleted()"
+    />
+  </div>
+  }
+</header>
+
+@if (data?.sprint?.status === 'PLANNED') { @if (data?.sprint?.goal ||
+activeSprint()) {
+<div class="sprint__intro">
+  @if (data?.sprint?.goal; as goal) {
+  <span class="sprint__goal">{{ goal }}</span>
+  } @if (activeSprint(); as active) {
+  <span class="sprint__hint"
+    >Finish {{ active.name }} first, and then you can start this one.</span
+  >
+  }
+</div>
+} @if (stories.state() === 'error') {
+<app-list-problem listName="stories" />
+} @else {
+<app-proposal-requests #proposals />
+
+<app-story-rows
+  (accept)="proposals.accept($event)"
+  (discard)="proposals.discard($event)"
+>
+  This sprint has no stories yet. Create one here, or bring them from the
+  backlog.
+  <a class="tf-button" routerLink="/backlog">Go to the backlog</a>
+</app-story-rows>
+
+@defer (when creating(); prefetch on idle) {
+<app-create-story-modal [(open)]="creating" />
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} } } @else if (data) {
+<app-sprint-report [report]="data" />
+} }
+
+<app-list-notice />
+
+<!-- The open story. Outside the states: reloading must not close it. -->
+<router-outlet />

@@ -23,6 +23,7 @@ import { StoryListService } from '../../core/services/story-list/story-list.serv
 import { LiveService } from '../../core/services/live/live.service';
 import { TestLive } from '../../core/utils/testing-live.util';
 import { testPage } from '../../core/utils/testing-page.util';
+import { testSprint } from '../../core/utils/testing-sprint.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
 import { BacklogService } from '../backlog/services/backlog/backlog.service';
@@ -39,7 +40,12 @@ const STORY = testStory({
 const DETAIL: StoryDetail = {
   story: STORY,
   project: { id: 7, workspaceId: 1, name: 'Payments' },
-  sprint: { id: 3, name: 'Sprint 1', startsOn: null, endsOn: null },
+  sprint: testSprint(),
+  openSprints: [
+    testSprint(),
+    testSprint({ id: 4, name: 'Sprint 2', status: 'PLANNED' }),
+  ],
+  storySprint: null,
   members: [{ id: 5, username: 'maya', displayName: 'Maya Chen' }],
 };
 const BACKLOG: ProjectStories = { ...DETAIL, stories: [STORY], lastChange: 40 };
@@ -181,6 +187,35 @@ describe('StoryScreen', () => {
     expect(document.title).toBe('#9 Export report · TeamFlow');
     await click('Close story');
     expect(url()).toBe('/backlog');
+  });
+
+  it('goes to a planned sprint', async () => {
+    const { page, answer, settle } = await openStory();
+    const place = page.querySelector('#story-place') as HTMLSelectElement;
+    place.value = '4';
+    place.dispatchEvent(new Event('change'));
+    await settle();
+    const moved = { ...STORY, sprintId: 4, version: 2 };
+    const request = await answer('PATCH', '/api/v1/stories/42/place', moved);
+    expect(request.body).toEqual({ sprintId: 4, status: 'TODO' });
+    expect(place.value).toBe('4');
+  });
+
+  it('is read only in a finished sprint, also with a link to edit it', async () => {
+    const closed = testSprint({ id: 2, name: 'Sprint 0', status: 'CLOSED' });
+    const { page } = await openStory(
+      {
+        ...DETAIL,
+        story: { ...STORY, sprintId: 2, status: 'DONE' },
+        storySprint: closed,
+      },
+      200,
+      '?edit=true',
+    );
+    expect(page.textContent).toContain('Sprint 0 · Finished');
+    expect(page.querySelector('#story-place')).toBeNull();
+    expect(page.querySelector('.story__actions')).toBeNull();
+    expect(page.querySelector('.story-edit')).toBeNull();
   });
 
   it.each([
@@ -458,7 +493,7 @@ describe('StoryScreen', () => {
         },
       ]),
     );
-    const lines = [...page.querySelectorAll('.story-history__change')].map(
+    const lines = [...page.querySelectorAll('.change-list__change')].map(
       (line) => line.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(lines[0]).toContain(

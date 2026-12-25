@@ -46,10 +46,11 @@
       [story]="story"
       [url]="board.storyUrl(story.id)"
       [assignee]="members().get(story.assigneeId ?? 0)"
+      [plannedSprints]="board.plannedSprints()"
       [isFirst]="$first"
       [isLast]="$last"
       (sendTo)="mover.sendTo(story, $event)"
-      (sendToBacklog)="mover.sendToBacklog(story)"
+      (transfer)="mover.transfer(story, $event)"
       (shift)="mover.shift(story, $event)"
     />
     }

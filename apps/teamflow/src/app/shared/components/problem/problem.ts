@@ -11,6 +11,7 @@ import { Icon } from '@mephisto-hub/design-system-ui';
     }
     <h1 class="problem__title">{{ heading() }}</h1>
     <span class="problem__text"><ng-content /></span>
+    <ng-content select="[problemAction]" />
     @if (isError()) {
       <button class="tf-button" type="button" (click)="retry.emit()">
         Retry

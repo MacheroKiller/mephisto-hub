@@ -1,0 +1,56 @@
+<section class="sprint-report__summary" aria-label="Summary">
+  @if (report().sprint.goal; as goal) {
+  <span class="sprint-report__goal">{{ goal }}</span>
+  }
+  <app-progress [totals]="report().totals" />
+</section>
+
+@if (report().byAssignee.length) {
+<section class="sprint-report__section" aria-labelledby="report-people">
+  <h2 class="sprint-report__title tf-label" id="report-people">By person</h2>
+  <ul class="sprint-report__people">
+    @for (person of report().byAssignee; track person.assignee?.id) {
+    <li class="sprint-report__person">
+      <app-avatar aria-hidden="true" [user]="person.assignee ?? undefined" />
+      <span class="sprint-report__name"
+        >{{ person.assignee?.displayName ?? 'Unassigned' }}</span
+      >
+      <app-progress class="sprint-report__progress" [totals]="person.totals" />
+    </li>
+    }
+  </ul>
+</section>
+} @for (group of groups(); track group.id) {
+<section class="sprint-report__section" [attr.aria-labelledby]="group.id">
+  <h2 class="sprint-report__title tf-label" [id]="group.id">
+    {{ group.title }}
+    <span class="sprint-report__count">{{ group.stories.length }}</span>
+  </h2>
+  @if (group.id === 'report-pending' && isClosed() && group.stories.length) {
+  <span class="sprint-report__note"
+    >As they were when the sprint finished. They continue in the backlog or in
+    another sprint.</span
+  >
+  } @if (group.stories.length) {
+  <ul class="sprint-report__stories">
+    @for (story of group.stories; track story.id) {
+    <li class="sprint-report__story">
+      <span class="sprint-report__ref">#{{ story.ref }}</span>
+      <a
+        class="sprint-report__link"
+        [id]="'story-' + story.id"
+        [routerLink]="story.url"
+        >{{ story.title }}</a
+      >
+      @if (story.status !== 'DONE') {
+      <span class="sprint-report__column">{{ story.column }}</span>
+      }
+      <app-avatar [user]="story.assignee" />
+    </li>
+    }
+  </ul>
+  } @else {
+  <span class="sprint-report__note">{{ group.empty }}</span>
+  }
+</section>
+}

@@ -1,0 +1,62 @@
+@if (project(); as project) {
+<button
+  class="project-menu__button tf-label"
+  id="project-menu"
+  type="button"
+  [cdkMenuTriggerFor]="menu"
+>
+  <span class="ds-visually-hidden">Project:</span>
+  <span class="project-menu__name">{{ project.name }}</span>
+  <app-icon name="keyboard-arrow-down" [size]="20" />
+</button>
+} @else {
+<span class="project-menu__bar tf-skeleton"></span>
+}
+
+<ng-template #menu>
+  <div class="project-menu__menu tf-menu" cdkMenu>
+    @for (option of projects(); track option.id) {
+    <button
+      class="project-menu__option tf-menu__item"
+      type="button"
+      cdkMenuItemRadio
+      [cdkMenuItemChecked]="option.id === project()?.id"
+      (cdkMenuItemTriggered)="projectService.select(option.id)"
+    >
+      <!-- Its place stays, so every name starts at the same point. -->
+      <span class="project-menu__check"
+        >@if (option.id === project()?.id) {
+        <app-icon name="check" [size]="18" /> }</span
+      >
+      <span class="project-menu__option-name">{{ option.name }}</span>
+    </button>
+    }
+    <div class="tf-menu__separator" role="separator"></div>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="action.set('create')"
+    >
+      <app-icon name="add" [size]="18" />
+      New project
+    </button>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="action.set('rename')"
+    >
+      <app-icon name="edit" [size]="18" />
+      Rename project
+    </button>
+  </div>
+</ng-template>
+
+@defer (when action() !== null; prefetch on idle) {
+<app-project-name-modal [(action)]="action" />
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+}

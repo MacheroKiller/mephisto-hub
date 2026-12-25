@@ -1,0 +1,76 @@
+<span class="story-row__ref">#{{ story().ref }}</span>
+<h2 class="story-row__title">
+  <a class="story-row__link" [id]="'story-' + story().id" [routerLink]="url()"
+    >{{ story().title }}</a
+  >
+</h2>
+<app-avatar class="story-row__avatar" [user]="assignee()" />
+@if (quickSprint(); as sprint) {
+<button
+  class="story-row__add tf-button tf-button--quiet"
+  type="button"
+  [attr.aria-label]="'Add story ' + story().ref + ' to ' + sprint.name"
+  (click)="transfer.emit(sprint.id)"
+>
+  Add to sprint
+</button>
+}
+<button
+  class="story-row__menu tf-icon-button"
+  type="button"
+  [attr.aria-label]="'Move story ' + story().ref"
+  [cdkMenuTriggerFor]="moveMenu"
+>
+  <app-icon name="more-vert" [size]="20" />
+</button>
+
+<ng-template #moveMenu>
+  <div class="tf-menu" cdkMenu>
+    @for (sprint of sprints(); track sprint.id) {
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="transfer.emit(sprint.id)"
+    >
+      <app-icon
+        [name]="sprint.status === 'ACTIVE' ? 'view-kanban' : 'sprint'"
+        [size]="18"
+      />
+      Move to {{ sprint.name }}
+    </button>
+    } @if (canGoToBacklog()) {
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="transfer.emit(null)"
+    >
+      <app-icon name="list" [size]="18" />
+      Move to Backlog
+    </button>
+    } @if (sprints().length || canGoToBacklog()) {
+    <div class="tf-menu__separator" role="separator"></div>
+    }
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isFirst()"
+      (cdkMenuItemTriggered)="shift.emit(-1)"
+    >
+      <app-icon name="arrow-upward" [size]="18" />
+      Move up
+    </button>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="isLast()"
+      (cdkMenuItemTriggered)="shift.emit(1)"
+    >
+      <app-icon name="arrow-downward" [size]="18" />
+      Move down
+    </button>
+  </div>
+</ng-template>

@@ -11,6 +11,7 @@ import { ProjectStories } from '../../core/models/project-stories.model';
 import { LiveService } from '../../core/services/live/live.service';
 import { TestLive } from '../../core/utils/testing-live.util';
 import { testPage } from '../../core/utils/testing-page.util';
+import { testSprint } from '../../core/utils/testing-sprint.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
 import { BoardScreen } from './board.screen';
@@ -19,7 +20,8 @@ const PROJECT = { id: 7, workspaceId: 1, name: 'Payments' };
 
 const BOARD: ProjectStories = {
   project: PROJECT,
-  sprint: { id: 3, name: 'Sprint 1', startsOn: null, endsOn: null },
+  sprint: testSprint(),
+  openSprints: [testSprint()],
   stories: [
     testStory({ id: 11, ref: 1, title: 'Rotate keys', assigneeId: 5 }),
     testStory({ id: 12, ref: 2, title: 'Retry webhooks' }),
@@ -101,8 +103,10 @@ describe('BoardScreen', () => {
     HTMLDialogElement.prototype.showModal = function () {
       this.open = true;
     };
-    HTMLDialogElement.prototype.close = function () {
+    HTMLDialogElement.prototype.close = function (value?: string) {
       this.open = false;
+      if (value !== undefined) this.returnValue = value;
+      this.dispatchEvent(new Event('close'));
     };
   });
   afterEach(() => document.body.replaceChildren());
@@ -118,12 +122,7 @@ describe('BoardScreen', () => {
 
   it('shows the dates of the sprint only when it has them', async () => {
     const { page, open } = setUp();
-    const sprint = {
-      id: 3,
-      name: 'Sprint 1',
-      startsOn: '2026-03-14',
-      endsOn: '2026-03-28',
-    };
+    const sprint = testSprint({ startsOn: '2026-03-14', endsOn: '2026-03-28' });
     await open({ sprint });
     expect(
       page.querySelector('.tf-screen-header__note')?.textContent?.trim(),
@@ -146,17 +145,19 @@ describe('BoardScreen', () => {
 
   it('changes project, and opens the same one next time', async () => {
     const other = { ...PROJECT, id: 8, name: 'Mobile app' };
-    const { page, answer } = setUp();
+    const { page, answer, settle } = setUp();
     await answer('/api/v1/projects?size=100', testPage([PROJECT, other]));
     await answer('/api/v1/projects/7/board', BOARD);
 
-    const select = page.querySelector('select') as HTMLSelectElement;
-    select.value = '8';
-    select.dispatchEvent(new Event('change'));
+    page.querySelector<HTMLElement>('#project-menu')?.click();
+    await settle();
+    [...document.querySelectorAll<HTMLElement>('[role=menuitemradio]')]
+      .find((option) => option.textContent?.trim() === 'Mobile app')
+      ?.click();
     await answer('/api/v1/projects/8/board', { ...BOARD, project: other });
-    expect(
-      page.querySelector('.screen-header__project-name')?.textContent,
-    ).toBe('Mobile app');
+    expect(page.querySelector('.project-menu__name')?.textContent).toBe(
+      'Mobile app',
+    );
     expect(localStorage.getItem('teamflow-project')).toBe('8');
   });
 
@@ -175,25 +176,41 @@ describe('BoardScreen', () => {
     TestBed.resetTestingModule();
 
     const noSprint = setUp();
-    await noSprint.open({ sprint: null, stories: [] });
+    await noSprint.open({ sprint: null, openSprints: [], stories: [] });
     expect(noSprint.page.textContent).toContain('No active sprint');
+    expect(noSprint.page.querySelector('app-no-sprint')?.textContent).toContain(
+      'Create a sprint',
+    );
     noSprint.page
       .querySelector<HTMLElement>('.tf-screen-header__action')
       ?.click();
     const place = await vi.waitFor(() => {
       const select =
-        noSprint.page.querySelector<HTMLSelectElement>('#new-story-view');
+        noSprint.page.querySelector<HTMLSelectElement>('#new-story-place');
       if (!select) throw new Error('The form is still loading');
       return select;
     });
-    expect([...place.options].map((option) => option.value)).toEqual([
-      'backlog',
-    ]);
+    expect([...place.options].map((option) => option.value)).toEqual(['']);
     TestBed.resetTestingModule();
 
     const noStories = setUp();
     await noStories.open({ stories: [] });
     expect(noStories.page.textContent).toContain('Create the first one');
+  });
+
+  it('starts the planned sprint when none is active', async () => {
+    const { page, open, answer, settle } = setUp();
+    const next = testSprint({ id: 4, name: 'Sprint 2', status: 'PLANNED' });
+    await open({ sprint: null, openSprints: [next], stories: [] });
+    expect(page.textContent).toContain('Sprint 2 is ready');
+    page.querySelector<HTMLElement>('[aria-label="Start Sprint 2"]')?.click();
+    await settle();
+    page.querySelector<HTMLDialogElement>('.confirm[open]')?.close('confirm');
+    await settle();
+    await answer('/api/v1/sprints/4/start', next);
+    const active = testSprint({ id: 4, name: 'Sprint 2' });
+    await answer('/api/v1/projects/7/board', { ...BOARD, sprint: active });
+    expect(page.querySelector('h1')?.textContent?.trim()).toBe('Sprint 2');
   });
 
   it('moves a story from its menu', async () => {
@@ -528,11 +545,11 @@ describe('BoardScreen', () => {
 
     it('suggests the sprint, and can go to the backlog instead', async () => {
       const { page, form, submit, answer, columns } = await openForm();
-      const place = form.querySelector<HTMLSelectElement>('#new-story-view');
+      const place = form.querySelector<HTMLSelectElement>('#new-story-place');
       if (!place) throw new Error('There is no place to choose');
-      expect(place.value).toBe('board');
+      expect(place.value).toBe('3');
 
-      place.value = 'backlog';
+      place.value = '';
       place.dispatchEvent(new Event('input'));
       await submit('Export report');
       const request = await answer(

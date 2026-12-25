@@ -1,0 +1,98 @@
+@let current = sprint(); @if (current.status === 'ACTIVE') {
+<button
+  class="tf-button"
+  type="button"
+  [attr.aria-label]="'Finish ' + current.name"
+  (click)="finishing.set(true)"
+>
+  Finish sprint
+</button>
+} @else if (canStart()) {
+<button
+  class="tf-button tf-button--primary"
+  type="button"
+  [attr.aria-label]="'Start ' + current.name"
+  [disabled]="isWorking()"
+  (click)="start()"
+>
+  Start sprint
+</button>
+}
+<button
+  class="tf-icon-button"
+  type="button"
+  [attr.aria-label]="'More about ' + current.name"
+  [cdkMenuTriggerFor]="menu"
+>
+  <app-icon name="more-vert" [size]="20" />
+</button>
+
+<ng-template #menu>
+  <div class="tf-menu" cdkMenu>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="editing.set(true)"
+    >
+      <app-icon name="edit" [size]="18" />
+      Edit
+    </button>
+    @if (current.status === 'PLANNED') {
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="delete()"
+    >
+      <app-icon name="delete" [size]="18" />
+      Delete
+    </button>
+    }
+  </div>
+</ng-template>
+
+<app-confirm-modal
+  #startConfirm
+  confirmLabel="Start"
+  [heading]="'Start ' + current.name + '?'"
+  >Its stories become the board of the project.</app-confirm-modal
+>
+<app-confirm-modal
+  #deleteConfirm
+  confirmLabel="Delete"
+  [heading]="'Delete ' + current.name + '?'"
+  >Its stories go back to the backlog. The sprint does not come
+  back.</app-confirm-modal
+>
+@defer (when editing()) {
+<app-sprint-form-modal
+  [(open)]="editing"
+  [projectId]="projectId()"
+  [sprint]="current"
+  (saved)="changed.emit()"
+/>
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} @defer (when finishing()) {
+<app-finish-sprint-modal
+  [(open)]="finishing"
+  [projectId]="projectId()"
+  [sprint]="current"
+  (finished)="changed.emit()"
+/>
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} @if (failure(); as failure) {
+<app-toast
+  role="alert"
+  [isError]="true"
+  [canDismiss]="true"
+  (dismissed)="this.failure.set(null)"
+  >{{ failure }}</app-toast
+>
+}

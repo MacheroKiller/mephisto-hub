@@ -22,7 +22,7 @@
     }
   </header>
 
-  @if (detail(); as detail) { @if (isEditing()) {
+  @if (detail(); as detail) { @if (isEditing() && !isClosed()) {
   <h2 class="ds-visually-hidden" id="story-heading">
     Edit story {{ detail.story.ref }}
   </h2>
@@ -41,6 +41,14 @@
     <div class="story__proposal">
       <app-icon name="smart-toy" />
       Proposed by {{ proposer }}
+    </div>
+    } @else if (isClosed()) {
+    <div class="story__fact">
+      <span class="story__label">Place</span>
+      <span>{{ detail.storySprint?.name }} · Finished</span>
+      <span class="story__empty"
+        >A finished sprint is read only, so this story cannot change.</span
+      >
     </div>
     } @else {
     <div class="tf-field">
@@ -63,6 +71,10 @@
             </option>
             }
           </optgroup>
+          } @for (sprint of plannedSprints(); track sprint.id) {
+          <option [value]="sprint.id" [selected]="place() === sprint.id">
+            {{ sprint.name }} (planned)
+          </option>
           }
           <option value="BACKLOG" [selected]="place() === 'BACKLOG'">
             Backlog
@@ -101,6 +113,7 @@
     <app-story-history [story]="detail.story" />
   </div>
 
+  @if (!isClosed()) {
   <footer class="story__actions">
     @if (detail.story.proposal) {
     <button class="tf-button" type="button" (click)="reject()">Discard</button>
@@ -131,7 +144,7 @@
     </button>
     }
   </footer>
-  } } @else if (resource.error()) {
+  } } } @else if (resource.error()) {
   <div class="story__problem" role="alert">
     <h2 class="story__title" id="story-heading">
       {{ isMissing() ? 'Story not found' : 'Could not load the story' }}

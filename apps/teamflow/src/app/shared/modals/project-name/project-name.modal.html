@@ -1,0 +1,79 @@
+<dialog
+  #dialog
+  class="tf-dialog"
+  aria-labelledby="project-name-title"
+  (close)="action.set(null)"
+>
+  <form class="tf-dialog__form" novalidate (submit)="onSubmit($event)">
+    <header class="tf-dialog__header">
+      <h2 class="tf-dialog__title" id="project-name-title">
+        {{ isNew() ? 'New project' : 'Rename project' }}
+      </h2>
+      <button
+        class="tf-icon-button"
+        type="button"
+        aria-label="Close"
+        (click)="action.set(null)"
+      >
+        <app-icon name="close" />
+      </button>
+    </header>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="project-name">Name</label>
+      <input
+        class="tf-field__control"
+        id="project-name"
+        autocomplete="off"
+        aria-describedby="project-name-error"
+        [attr.aria-invalid]="nameError() !== null"
+        [formField]="projectForm.name"
+      />
+      <span class="tf-field__error" id="project-name-error"
+        >{{ nameError() }}</span
+      >
+    </div>
+
+    @if (isNew() && workspaces().length > 1) {
+    <div class="tf-field">
+      <label class="tf-field__label" for="project-workspace">Workspace</label>
+      <div class="tf-select">
+        <select
+          class="tf-field__control tf-select__control"
+          id="project-workspace"
+          [formField]="projectForm.workspaceId"
+        >
+          @for (workspace of workspaces(); track workspace.id) {
+          <option [value]="workspace.id">{{ workspace.name }}</option>
+          }
+        </select>
+        <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
+      </div>
+    </div>
+    } @if (isNew() && hasNoWorkspace()) {
+    <span class="tf-field__error" role="alert"
+      >You do not belong to any workspace yet.</span
+    >
+    } @else if (failed()) {
+    <span class="tf-field__error" role="alert"
+      >{{ isNew() ? 'Could not create the project. Try again.' : 'Could not
+      rename the project. Try again.' }}</span
+    >
+    }
+
+    <footer class="tf-dialog__footer">
+      <button class="tf-button" type="button" (click)="action.set(null)">
+        Cancel
+      </button>
+      <button
+        class="tf-button tf-button--primary"
+        type="submit"
+        [disabled]="projectForm().submitting()"
+      >
+        @if (isNew()) { {{ projectForm().submitting() ? 'Creating…' : 'Create
+        project' }} } @else { {{ projectForm().submitting() ? 'Saving…' : 'Save'
+        }} }
+      </button>
+    </footer>
+  </form>
+</dialog>

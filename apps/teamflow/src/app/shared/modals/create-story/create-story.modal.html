@@ -24,17 +24,20 @@
     />
 
     <div class="tf-field">
-      <label class="tf-field__label" for="new-story-view">Place</label>
+      <label class="tf-field__label" for="new-story-place">Place</label>
       <div class="tf-select">
         <select
           class="tf-field__control tf-select__control"
-          id="new-story-view"
-          [formField]="storyForm.view"
+          id="new-story-place"
+          [formField]="storyForm.place"
         >
-          @if (list.data()?.sprint; as sprint) {
-          <option value="board">Current sprint: {{ sprint.name }}</option>
+          @for (sprint of list.data()?.openSprints; track sprint.id) {
+          <option [value]="sprint.id">
+            {{ sprint.status === 'ACTIVE' ? 'Current sprint' : 'Planned' }}: {{
+            sprint.name }}
+          </option>
           }
-          <option value="backlog">Backlog</option>
+          <option value="">Backlog</option>
         </select>
         <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
       </div>

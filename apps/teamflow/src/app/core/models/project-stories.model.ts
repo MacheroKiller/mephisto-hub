@@ -1,20 +1,15 @@
 import { Project } from './project.model';
+import { Sprint } from './sprint.model';
 import { Story } from './story.model';
 import { User } from './user.model';
 
-export interface Sprint {
-  id: number;
-  name: string;
-  /** Dates without time, `YYYY-MM-DD`. */
-  startsOn: string | null;
-  endsOn: string | null;
-}
-
-/** The board or the backlog of a project. */
+/** The board or the backlog of a project, or one of its sprints. */
 export interface ProjectStories {
   project: Project;
   /** The active sprint, or null. */
   sprint: Sprint | null;
+  /** Where a story can go: the active sprint first, and the planned ones. */
+  openSprints: Sprint[];
   /** In order. On the board, the order inside their column. */
   stories: Story[];
   members: User[];
@@ -26,4 +21,6 @@ export interface ProjectStories {
 export interface StoryDetail
   extends Omit<ProjectStories, 'stories' | 'lastChange'> {
   story: Story;
+  /** The one that has the story. When it is closed, the story cannot change. */
+  storySprint: Sprint | null;
 }

@@ -9,7 +9,6 @@ import {
   untracked,
 } from '@angular/core';
 import { firstValueFrom, Observable, Subject, tap } from 'rxjs';
-import { API } from '../../constants/api.constant';
 import { Notice } from '../../models/notice.model';
 import { ProjectStories } from '../../models/project-stories.model';
 import { Story, StoryContent, StoryStatus } from '../../models/story.model';
@@ -18,8 +17,6 @@ import { placeStory } from '../../utils/place-story.util';
 import { LiveChange, LiveService } from '../live/live.service';
 import { ProjectService } from '../project/project.service';
 import { StoryService } from '../story/story.service';
-
-export type StoryListView = 'board' | 'backlog';
 
 const READ_AGAIN_MS = 5_000;
 
@@ -38,7 +35,17 @@ export abstract class StoryListService {
   private readonly projectService = inject(ProjectService);
   private readonly storyService = inject(StoryService);
 
-  abstract readonly view: StoryListView;
+  /** Where its screen is. */
+  abstract homeUrl(): string;
+
+  /** Where the server has it. Undefined while there is nothing to read. */
+  protected abstract listUrl(projectId: number): string | undefined;
+
+  /**
+   * The sprint whose stories it lists: null is the backlog, and undefined, a
+   * board without a sprint.
+   */
+  abstract sprintId(): number | null | undefined;
 
   /** The stories that share an order with this one. */
   protected abstract siblings(storyId: number): Story[];
@@ -48,7 +55,7 @@ export abstract class StoryListService {
   );
   private readonly url = computed(() => {
     const id = this.projectId();
-    return id && `${API}/projects/${id}/${this.view}`;
+    return id && this.listUrl(id);
   });
   private readonly list = httpResource<ProjectStories>(
     () => this.url() || undefined,
@@ -103,8 +110,15 @@ export abstract class StoryListService {
       const projectId = this.projectId();
       if (!projectId) return;
       this.newestChange.set(0);
+      let isConnected = false;
       onCleanup(
         this.liveService.follow(projectId, (change) => {
+          // Anything may have changed, also the projects. The first one only
+          // says that it is connected.
+          if (change.storyId === null && isConnected) {
+            this.projectService.refresh();
+          }
+          isConnected = true;
           this.newestChange.update((id) => Math.max(id, change.id));
           this.liveChanges.next(change);
         }),
@@ -115,13 +129,8 @@ export abstract class StoryListService {
     });
   }
 
-  homeUrl(): string {
-    return this.view === 'board' ? '/' : '/backlog';
-  }
-
   storyUrl(storyId: number): string {
-    const home = this.view === 'board' ? '' : '/backlog';
-    return `${home}/stories/${storyId}`;
+    return `${this.homeUrl().replace(/\/$/, '')}/stories/${storyId}`;
   }
 
   retry(): void {
@@ -156,42 +165,31 @@ export abstract class StoryListService {
     );
   }
 
-  /** Takes the story to the other list: from the board to the backlog or back. */
-  transfer(story: Story): void {
-    const sprint = this.view === 'board' ? null : this.data()?.sprint;
-    if (sprint === undefined) return;
-
+  /** Takes the story to another sprint, or to the backlog (null). */
+  transfer(story: Story, sprintId: number | null): void {
     this.remove(story.id);
     this.send(
       story,
-      () => this.storyService.place(story.id, sprint?.id ?? null, 'TODO'),
-      `#${story.ref} is now in ${sprint?.name ?? 'the backlog'}`,
+      () => this.storyService.place(story.id, sprintId, 'TODO'),
+      `#${story.ref} is now in ${this.placeName(sprintId)}`,
     );
   }
 
-  /** Adds the story at the end of the active sprint or of the backlog. */
-  create(content: StoryContent, view: StoryListView): Observable<Story> {
-    const data = this.data();
-    if (!data) throw new Error('There is no project to add the story to');
-    const sprint = view === 'board' ? data.sprint : null;
+  /** Adds the story at the end of a sprint, or of the backlog (null). */
+  create(content: StoryContent, sprintId: number | null): Observable<Story> {
+    const projectId = this.data()?.project.id;
+    if (!projectId) throw new Error('There is no project to add the story to');
 
-    return this.storyService
-      .create({
-        ...content,
-        projectId: data.project.id,
-        sprintId: sprint?.id ?? null,
-      })
-      .pipe(
-        tap((story) => {
-          this.apply(story);
-          if (view === this.view) return;
-          const place = sprint?.name ?? 'the backlog';
-          this.notice.set({
-            text: `#${story.ref} was created in ${place}`,
-            isError: false,
-          });
-        }),
-      );
+    return this.storyService.create({ ...content, projectId, sprintId }).pipe(
+      tap((story) => {
+        this.apply(story);
+        if (sprintId === this.sprintId()) return;
+        this.notice.set({
+          text: `#${story.ref} was created in ${this.placeName(sprintId)}`,
+          isError: false,
+        });
+      }),
+    );
   }
 
   /** Shows a story that the server has just saved, wherever it belongs now. */
@@ -200,8 +198,7 @@ export abstract class StoryListService {
     // The user may have opened another project while it was saved.
     if (!data || data.project.id !== story.projectId) return;
 
-    const listSprintId = this.view === 'board' ? data.sprint?.id : null;
-    if (story.sprintId !== listSprintId) {
+    if (story.sprintId !== this.sprintId()) {
       this.remove(story.id);
       return;
     }
@@ -218,6 +215,11 @@ export abstract class StoryListService {
 
   remove(storyId: number): void {
     this.update((stories) => stories.filter((s) => s.id !== storyId));
+  }
+
+  private placeName(sprintId: number | null): string {
+    const sprint = this.data()?.openSprints.find((s) => s.id === sprintId);
+    return sprint?.name ?? 'the backlog';
   }
 
   private send(

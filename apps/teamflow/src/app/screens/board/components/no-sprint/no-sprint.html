@@ -1,0 +1,41 @@
+@if (board.data()?.project; as project) { @if (next(); as next) {
+<h2 class="no-sprint__title">{{ next.name }} is ready</h2>
+@if (days(); as days) {
+<span class="no-sprint__text tf-label">{{ days }}</span>
+}
+<span class="no-sprint__text"
+  >{{ next.goal ?? 'Start it, and its stories become this board.' }}</span
+>
+<app-sprint-actions
+  class="no-sprint__actions"
+  [projectId]="project.id"
+  [sprint]="next"
+  [hasActive]="false"
+  (changed)="board.refresh()"
+  (deleted)="board.refresh()"
+/>
+<a class="no-sprint__link" routerLink="/sprints">See all the sprints</a>
+} @else {
+<h2 class="no-sprint__title">Create a sprint</h2>
+<span class="no-sprint__text"
+  >The board shows the active sprint, and this project has none. Give it a name,
+  add stories and start it when you are ready.</span
+>
+<button
+  class="no-sprint__actions tf-button tf-button--primary"
+  type="button"
+  (click)="creating.set(true)"
+>
+  Create a sprint
+</button>
+} @defer (when creating(); prefetch on idle) {
+<app-sprint-form-modal
+  [(open)]="creating"
+  [projectId]="project.id"
+  (saved)="board.refresh()"
+/>
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} }

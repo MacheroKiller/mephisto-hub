@@ -1,0 +1,48 @@
+@if (list.data(); as data) {
+<ul class="story-rows__list" aria-labelledby="screen-title">
+  @for (story of data.stories; track story.id) {
+  <li
+    class="story-rows__item"
+    [class.tf-arrived]="list.arrivals().has(story.id)"
+    [style.--tf-turn]="list.arrivals().get(story.id)"
+  >
+    @if (story.proposal; as proposal) {
+    <app-proposal-card
+      class="story-rows__proposal"
+      [story]="story"
+      [proposal]="proposal"
+      [url]="list.storyUrl(story.id)"
+      [assignee]="list.members().get(story.assigneeId ?? 0)"
+      (accept)="accept.emit(story)"
+      (discard)="discard.emit(story)"
+    />
+    } @else {
+    <app-story-row
+      [story]="story"
+      [url]="list.storyUrl(story.id)"
+      [assignee]="list.members().get(story.assigneeId ?? 0)"
+      [quickSprint]="quickSprint()"
+      [sprints]="otherSprints()"
+      [canGoToBacklog]="!isBacklog()"
+      [isFirst]="$first"
+      [isLast]="$last"
+      (transfer)="onTransfer(story, $event)"
+      (shift)="onShift(story, $event)"
+    />
+    }
+  </li>
+  } @empty {
+  <li class="story-rows__empty"><ng-content /></li>
+  }
+</ul>
+} @else {
+<span class="ds-visually-hidden" role="status">Loading the stories…</span>
+<div class="story-rows__list" aria-hidden="true">
+  @for (row of skeletonRows; track $index) {
+  <div class="story-rows__item story-rows__skeleton">
+    <span class="tf-skeleton"></span>
+    <span class="story-rows__skeleton-title tf-skeleton"></span>
+  </div>
+  }
+</div>
+}

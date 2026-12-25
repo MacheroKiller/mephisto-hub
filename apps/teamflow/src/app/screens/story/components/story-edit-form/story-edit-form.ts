@@ -28,6 +28,8 @@ import { StoryFields } from '../../../../shared/components/story-fields/story-fi
 
 const ARCHIVED_MESSAGE =
   'This story was archived. Copy your text before closing: it cannot be saved here.';
+const CLOSED_MESSAGE =
+  'Its sprint has just finished. Copy your text before closing: it cannot be saved here.';
 
 @Component({
   selector: 'app-story-edit-form',
@@ -135,9 +137,13 @@ export class StoryEditForm {
     }
 
     try {
-      const { story } = await firstValueFrom(
+      const { story, storySprint } = await firstValueFrom(
         this.storyService.detail(this.story().id),
       );
+      if (storySprint?.status === 'CLOSED') {
+        this.failure.set(CLOSED_MESSAGE);
+        return;
+      }
       const base = toDraft(this.base());
       const newest = toDraft(story);
       if (isSameDraft(base, newest)) {

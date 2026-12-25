@@ -11,6 +11,7 @@ import { ProjectStories } from '../../core/models/project-stories.model';
 import { LiveService } from '../../core/services/live/live.service';
 import { TestLive } from '../../core/utils/testing-live.util';
 import { testPage } from '../../core/utils/testing-page.util';
+import { testSprint } from '../../core/utils/testing-sprint.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
 import { BacklogScreen } from './backlog.screen';
@@ -19,7 +20,11 @@ const PROJECT = { id: 7, workspaceId: 1, name: 'Payments' };
 
 const BACKLOG: ProjectStories = {
   project: PROJECT,
-  sprint: { id: 3, name: 'Sprint 1', startsOn: null, endsOn: null },
+  sprint: testSprint(),
+  openSprints: [
+    testSprint(),
+    testSprint({ id: 4, name: 'Sprint 2', status: 'PLANNED' }),
+  ],
   stories: [1, 2, 3].map((id) => testStory({ id, sprintId: null })),
   members: [],
   lastChange: 40,
@@ -61,7 +66,7 @@ function setUp() {
       await answer('/api/v1/projects/7/backlog', { ...BACKLOG, ...backlog });
     },
     rows: () =>
-      [...page.querySelectorAll('.backlog-row__ref')].map((ref) =>
+      [...page.querySelectorAll('.story-row__ref')].map((ref) =>
         ref.textContent?.trim(),
       ),
     async click(selector: string) {
@@ -98,6 +103,21 @@ describe('BacklogScreen', () => {
     );
   });
 
+  it('takes a story to a planned sprint from its menu', async () => {
+    const { page, open, click, settle, answer } = setUp();
+    await open();
+    await click('[aria-label="Move story 1"]');
+    [...document.querySelectorAll<HTMLElement>('[cdkMenuItem]')]
+      .find((item) => item.textContent?.trim().endsWith('Move to Sprint 2'))
+      ?.click();
+    await settle();
+    const request = await answer('/api/v1/stories/1/place', {});
+    expect(request.body).toEqual({ sprintId: 4, status: 'TODO' });
+    expect(page.querySelector('app-toast')?.textContent).toContain(
+      '#1 is now in Sprint 2',
+    );
+  });
+
   it('brings the story back when the server refuses', async () => {
     const { page, open, rows, click, answer } = setUp();
     await open();
@@ -125,9 +145,9 @@ describe('BacklogScreen', () => {
 
   it('offers no sprint when none is active, and explains an empty list', async () => {
     const { page, open } = setUp();
-    await open({ sprint: null, stories: [] });
+    await open({ sprint: null, openSprints: [], stories: [] });
     expect(page.textContent).toContain('The backlog is empty');
-    expect(page.querySelector('.backlog-row__add')).toBeNull();
+    expect(page.querySelector('.story-row__add')).toBeNull();
   });
 
   it('shows an error instead of an empty list', async () => {

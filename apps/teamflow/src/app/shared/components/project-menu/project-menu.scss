@@ -1,0 +1,65 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  min-height: 1lh;
+}
+
+.project-menu {
+  &__bar {
+    align-self: center;
+    width: 7rem;
+  }
+
+  // Its margin gives back the space that makes it easy to touch.
+  &__button {
+    @include button-reset;
+
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    margin: calc(-1 * var(--ds-space-3)) 0;
+    padding: var(--ds-space-3) 0;
+    border-radius: var(--tf-radius);
+    color: var(--tf-text-muted);
+
+    &:hover {
+      color: var(--tf-text);
+    }
+
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--ds-space-2));
+    }
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__menu {
+    max-width: min(360px, calc(100vw - var(--ds-space-8)));
+    max-height: min(420px, 60vh);
+    overflow-y: auto;
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+  }
+
+  &__option {
+    flex: none;
+  }
+
+  &__check {
+    display: flex;
+    flex: none;
+    width: 18px;
+    color: var(--tf-accent);
+  }
+
+  &__option-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

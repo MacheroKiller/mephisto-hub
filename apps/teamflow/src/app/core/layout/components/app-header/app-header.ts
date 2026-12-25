@@ -10,6 +10,7 @@ import { UserService } from '../../../services/user/user.service';
 const LINKS: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Board', icon: 'view-kanban' },
   { path: '/backlog', label: 'Backlog', icon: 'list' },
+  { path: '/sprints', label: 'Sprints', icon: 'sprint' },
 ];
 
 @Component({
@@ -40,6 +41,7 @@ export class AppHeader {
   protected readonly activePath = computed(() => {
     const url = this.router.lastSuccessfulNavigation()?.finalUrl?.toString();
     if (url?.startsWith('/tokens')) return null;
+    if (url?.startsWith('/sprints')) return '/sprints';
     return url?.startsWith('/backlog') ? '/backlog' : '/';
   });
 

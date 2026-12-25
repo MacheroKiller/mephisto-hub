@@ -56,6 +56,21 @@ export const appRoutes: Route[] = [
         children: [STORY_ROUTE],
       },
       {
+        path: 'sprints',
+        title: 'Sprints · TeamFlow',
+        loadComponent: () =>
+          import('./screens/sprints/sprints.screen').then(
+            (m) => m.SprintsScreen,
+          ),
+      },
+      {
+        path: 'sprints/:sprintId',
+        title: 'Sprint · TeamFlow',
+        loadComponent: () =>
+          import('./screens/sprint/sprint.screen').then((m) => m.SprintScreen),
+        children: [STORY_ROUTE],
+      },
+      {
         path: '',
         title: 'Board · TeamFlow',
         loadComponent: () =>

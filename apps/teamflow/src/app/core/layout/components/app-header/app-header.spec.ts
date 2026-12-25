@@ -61,6 +61,8 @@ describe('AppHeader', () => {
     ['/backlog', 'Backlog'],
     ['/backlog/stories/42', 'Backlog'],
     ['/backlog/archived', 'Backlog'],
+    ['/sprints', 'Sprints'],
+    ['/sprints/7/stories/42', 'Sprints'],
     ['/tokens', undefined],
   ])('at %s marks %s as the current screen', async (url, label) => {
     TestBed.configureTestingModule({

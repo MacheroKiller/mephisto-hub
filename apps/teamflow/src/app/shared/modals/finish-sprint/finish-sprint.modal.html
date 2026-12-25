@@ -1,0 +1,93 @@
+<dialog
+  #dialog
+  class="tf-dialog"
+  [attr.aria-labelledby]="id + '-title'"
+  (close)="open.set(false)"
+>
+  <form class="tf-dialog__form" novalidate (submit)="onSubmit($event)">
+    <h2 class="finish-sprint__title tf-dialog__title" [id]="id + '-title'">
+      Finish {{ sprint().name }}?
+    </h2>
+
+    @if (summary(); as summary) {
+    <span class="finish-sprint__text"
+      >{{ doneText() }} After that, the sprint is read only and shows its
+      report.</span
+    >
+
+    @if (hasLeftovers()) {
+    <div class="tf-field">
+      <label class="tf-field__label" [attr.for]="id + '-place'"
+        >{{ placeLabel() }}</label
+      >
+      <div class="tf-select">
+        <select
+          class="tf-field__control tf-select__control"
+          [id]="id + '-place'"
+          [formField]="endingForm.moveTo"
+        >
+          @for (sprint of planned(); track sprint.id) {
+          <option [value]="sprint.id">{{ sprint.name }}</option>
+          }
+          <option value="">Backlog</option>
+        </select>
+        <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
+      </div>
+    </div>
+    } @if (summary.proposals) {
+    <fieldset
+      class="finish-sprint__proposals tf-choice"
+      [attr.aria-describedby]="id + '-proposals-error'"
+    >
+      <legend class="finish-sprint__legend">
+        <app-icon name="smart-toy" />
+        {{ summary.proposals === 1 ? 'A proposal is' : summary.proposals + '
+        proposals are' }} still waiting for a decision
+      </legend>
+      <label class="tf-choice__option">
+        <input
+          class="tf-choice__radio"
+          type="radio"
+          value="KEEP"
+          [formField]="endingForm.proposals"
+        />
+        Keep waiting in that place
+      </label>
+      <label class="tf-choice__option">
+        <input
+          class="tf-choice__radio"
+          type="radio"
+          value="DISCARD"
+          [formField]="endingForm.proposals"
+        />
+        Discard for good
+      </label>
+      <span class="tf-field__error" [id]="id + '-proposals-error'"
+        >{{ proposalsError() }}</span
+      >
+    </fieldset>
+    } } @else if (list.error()) {
+    <span class="tf-field__error" role="alert"
+      >Could not load the sprint. Close this and try again.</span
+    >
+    } @else {
+    <span class="ds-visually-hidden" role="status">Loading the sprint…</span>
+    <span class="finish-sprint__bar tf-skeleton"></span>
+    } @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+
+    <footer class="tf-dialog__footer">
+      <button class="tf-button" type="button" (click)="open.set(false)">
+        Cancel
+      </button>
+      <button
+        class="tf-button tf-button--primary"
+        type="submit"
+        [disabled]="!summary() || endingForm().submitting()"
+      >
+        {{ endingForm().submitting() ? 'Finishing…' : 'Finish sprint' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

@@ -35,12 +35,22 @@
       <app-icon [name]="column.icon" [size]="18" />
       Move to {{ column.label }}
     </button>
+    } @for (sprint of plannedSprints(); track sprint.id) {
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="transfer.emit(sprint.id)"
+    >
+      <app-icon name="sprint" [size]="18" />
+      Move to {{ sprint.name }}
+    </button>
     }
     <button
       class="tf-menu__item"
       type="button"
       cdkMenuItem
-      (cdkMenuItemTriggered)="sendToBacklog.emit()"
+      (cdkMenuItemTriggered)="transfer.emit(null)"
     >
       <app-icon name="list" [size]="18" />
       Move to Backlog
