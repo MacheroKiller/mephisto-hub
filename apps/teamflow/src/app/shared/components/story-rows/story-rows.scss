@@ -11,9 +11,10 @@
   // The rows and what stands for them while they load.
   --story-row-height: 56px;
 
-  // The number and two lines of title, even if the title needs only one.
+  // The spaces, the number and one line of title. A longer title makes its own
+  // row taller, and nothing reserves that line.
   @include phone {
-    --story-row-height: 105px;
+    --story-row-height: calc(60px + 1.4rem);
 
     overflow: visible;
   }

@@ -74,8 +74,6 @@ test('the title is there from the start and nothing moves when the rows arrive',
   page,
   api,
 }) => {
-  api.stories[1].title =
-    'A title that needs two lines on a phone, or even more';
   const release = api.holdLists();
   await page.goto('/backlog');
   const title = page.getByRole('heading', { name: 'Backlog', level: 1 });
@@ -87,4 +85,18 @@ test('the title is there from the start and nothing moves when the rows arrive',
   const rows = page.getByRole('listitem');
   await expect(rows).toHaveCount(3);
   expect(await places(...fixed, rows, rows.nth(1))).toEqual(before);
+});
+
+test('on phones a row is only as tall as its title @phone', async ({
+  page,
+  api,
+}) => {
+  api.stories[1].title =
+    'A title that needs two lines on a phone, or even more';
+  await page.goto('/backlog');
+  const rows = page.getByRole('listitem');
+  await expect(rows).toHaveCount(3);
+  const [[, , , short], [, , , long]] = await places(rows, rows.nth(1));
+  expect(short).toBeLessThan(90);
+  expect(long).toBeGreaterThan(short);
 });

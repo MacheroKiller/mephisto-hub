@@ -37,7 +37,7 @@
       (cdkMenuItemTriggered)="transfer.emit(sprint.id)"
     >
       <app-icon
-        [name]="sprint.status === 'ACTIVE' ? 'view-kanban' : 'sprint'"
+        [name]="sprint.status === 'ACTIVE' ? 'view-kanban' : 'flag'"
         [size]="18"
       />
       Move to {{ sprint.name }}

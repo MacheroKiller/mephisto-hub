@@ -27,11 +27,8 @@
       overflow: visible;
     }
 
-    // Wider, the eye loses the line between a name and its buttons.
     > * {
       flex: none;
-      width: 100%;
-      max-width: 960px;
     }
   }
 

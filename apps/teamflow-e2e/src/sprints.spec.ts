@@ -1,3 +1,4 @@
+import { Locator } from '@playwright/test';
 import { places } from './support/layout';
 import { expect, test } from './support/test';
 
@@ -226,3 +227,26 @@ for (const path of ['/', '/sprints', '/sprints/13', '/sprints/15']) {
     expect(extra).toBeLessThanOrEqual(0);
   });
 }
+
+test('the lists are as wide as the header @desktop', async ({ page, api }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  api.addSprint({ id: 13, name: 'Sprint 13', status: 'CLOSED' });
+  api.add(['Refund by store credit'], 'DONE', 13);
+
+  // From the title on the left to the last button on the right.
+  const wide = async (path: string, list: Locator) => {
+    await page.goto(path);
+    await expect(list.first()).toBeVisible();
+    await expect(page.locator('.tf-skeleton')).toHaveCount(0);
+    const [[x], [left, , width]] = await places(
+      page.getByRole('heading', { level: 1 }),
+      list,
+    );
+    expect(left).toBe(x);
+    expect(left + width).toBe(1920 - x);
+  };
+  await wide('/sprints', page.locator('app-sprint-card'));
+  await wide('/sprints', page.locator('.sprints__closed'));
+  await wide('/sprints/13', page.locator('.sprint-report__stories'));
+  await wide('/members', page.locator('.members__list'));
+});

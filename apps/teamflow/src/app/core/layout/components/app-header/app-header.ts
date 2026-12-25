@@ -15,7 +15,7 @@ import { ChangePasswordModal } from './modals/change-password/change-password.mo
 const LINKS: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Board', icon: 'view-kanban' },
   { path: '/backlog', label: 'Backlog', icon: 'list' },
-  { path: '/sprints', label: 'Sprints', icon: 'sprint' },
+  { path: '/sprints', label: 'Sprints', icon: 'flag' },
 ];
 
 @Component({

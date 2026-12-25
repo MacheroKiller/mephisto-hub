@@ -15,11 +15,8 @@
     overflow: visible;
   }
 
-  // Wider, the eye loses the line between a title and its person.
   > * {
     flex: none;
-    width: 100%;
-    max-width: 960px;
   }
 }
 
