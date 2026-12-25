@@ -37,7 +37,9 @@ export class ConfirmModal {
   ask(): Promise<boolean> {
     const dialog = this.dialog().nativeElement;
     // Already asking: everyone waits for the same answer.
-    if (this.resolve) return this.answer;
+    if (dialog.open) return this.answer;
+    // It has just closed, and its event is still on the way.
+    this.settle();
 
     this.answer = new Promise((resolve) => (this.resolve = resolve));
     // It keeps the answer of the last time, and Escape does not write one.
@@ -47,6 +49,11 @@ export class ConfirmModal {
   }
 
   protected onClose(): void {
+    // The event of the last time can arrive when it is asking again.
+    if (!this.dialog().nativeElement.open) this.settle();
+  }
+
+  private settle(): void {
     this.resolve?.(this.dialog().nativeElement.returnValue === 'confirm');
     this.resolve = undefined;
   }

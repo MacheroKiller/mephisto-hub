@@ -43,7 +43,7 @@ async function openLogin(url = '/login') {
       }
       page.querySelector('form')?.dispatchEvent(new Event('submit'));
       const request = await vi.waitFor(() =>
-        TestBed.inject(HttpTestingController).expectOne('/api/auth/login'),
+        TestBed.inject(HttpTestingController).expectOne('/api/v1/auth/login'),
       );
       if (status === 200) request.flush({ token: testToken(60) });
       else request.flush(null, { status, statusText: 'x' });
@@ -68,13 +68,19 @@ describe('LoginScreen', () => {
     await harness.fixture.whenStable();
     expect(page.textContent).toContain('Enter your username');
     expect(page.textContent).toContain('Enter your password');
-    TestBed.inject(HttpTestingController).expectNone('/api/auth/login');
+    TestBed.inject(HttpTestingController).expectNone('/api/v1/auth/login');
   });
 
   it('does not blame the password when the server fails', async () => {
     const { page, submit } = await openLogin();
     await submit(500);
     expect(page.textContent).toContain('Could not log in. Try again.');
+  });
+
+  it('asks to wait after too many attempts', async () => {
+    const { page, submit } = await openLogin();
+    await submit(429);
+    expect(page.textContent).toContain('Too many failed attempts');
   });
 
   it('says that the session expired, until a login fails', async () => {

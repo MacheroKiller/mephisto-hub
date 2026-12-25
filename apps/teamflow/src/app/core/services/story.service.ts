@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { API } from '../constants/api.constant';
 import { StoryDetail } from '../models/project-stories.model';
 import {
   NewStory,
@@ -8,7 +9,7 @@ import {
   StoryStatus,
 } from '../models/story.model';
 
-const STORIES_ENDPOINT = '/api/stories';
+const STORIES_ENDPOINT = `${API}/stories`;
 
 @Service()
 export class StoryService {
@@ -52,5 +53,10 @@ export class StoryService {
 
   archive(storyId: number) {
     return this.http.post<void>(`${this.detailUrl(storyId)}/archive`, null);
+  }
+
+  /** Back to its column, or to the backlog if its sprint is over. */
+  restore(storyId: number) {
+    return this.http.post<Story>(`${this.detailUrl(storyId)}/restore`, null);
   }
 }

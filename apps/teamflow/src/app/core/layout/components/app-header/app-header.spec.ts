@@ -35,7 +35,7 @@ describe('AppHeader', () => {
     const fixture = TestBed.createComponent(AppHeader);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne('/api/me')
+      .expectOne('/api/v1/me')
       .flush(
         status === 200
           ? { id: 5, username: 'maya', displayName: 'Maya Chen' }
@@ -49,7 +49,8 @@ describe('AppHeader', () => {
     await fixture.whenStable();
     const menu = document.querySelector('[role=menu]');
     expect(menu?.textContent?.includes('Maya Chen')).toBe(status === 200);
-    menu?.querySelector('button')?.click();
+    const items = [...(menu?.querySelectorAll('button') ?? [])];
+    items.find((item) => item.textContent?.includes('Log out'))?.click();
 
     expect(logout).toHaveBeenCalledOnce();
   });
@@ -59,6 +60,8 @@ describe('AppHeader', () => {
     ['/stories/42', 'Board'],
     ['/backlog', 'Backlog'],
     ['/backlog/stories/42', 'Backlog'],
+    ['/backlog/archived', 'Backlog'],
+    ['/tokens', undefined],
   ])('at %s marks %s as the current screen', async (url, label) => {
     TestBed.configureTestingModule({
       providers: [
@@ -74,8 +77,8 @@ describe('AppHeader', () => {
     const current = (fixture.nativeElement as HTMLElement).querySelectorAll(
       'nav [aria-current=page]',
     );
-    expect([...current].map((link) => link.textContent?.trim())).toEqual([
-      label,
-    ]);
+    expect([...current].map((link) => link.textContent?.trim())).toEqual(
+      label ? [label] : [],
+    );
   });
 });

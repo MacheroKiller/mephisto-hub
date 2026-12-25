@@ -1,0 +1,83 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tokens {
+  &__bar {
+    width: 7rem;
+  }
+
+  &__content {
+    flex: 1;
+    min-height: 0;
+    padding: var(--ds-space-1) var(--tf-page-padding) var(--ds-space-8);
+    overflow-y: auto;
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+
+    @include phone {
+      overflow: visible;
+    }
+  }
+
+  &__intro {
+    display: block;
+    max-width: 72ch;
+    margin-bottom: var(--ds-space-5);
+    color: var(--tf-text-muted);
+  }
+
+  &__link {
+    color: var(--tf-accent);
+  }
+
+  &__list {
+    @include list-reset;
+
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__item:not(:first-child) {
+    border-top: 1px solid var(--tf-line);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-10) var(--ds-space-4);
+    color: var(--tf-text-muted);
+    text-align: center;
+  }
+
+  // As tall as a row with its three lines.
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--ds-space-3);
+    box-sizing: content-box;
+    height: 96.4px;
+    padding: 0 var(--ds-space-4);
+
+    @include phone {
+      height: 152px;
+    }
+  }
+
+  &__skeleton-name {
+    width: min(240px, 60%);
+  }
+
+  &__skeleton-facts {
+    width: min(420px, 90%);
+  }
+}

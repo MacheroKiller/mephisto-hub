@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
 import { tap } from 'rxjs';
+import { API } from '../constants/api.constant';
 import { isTokenUsable } from '../utils/is-token-usable.util';
 
 const TOKEN_STORAGE_KEY = 'teamflow-auth-token';
 
-export const LOGIN_ENDPOINT = '/api/auth/login';
+export const LOGIN_ENDPOINT = `${API}/auth/login`;
 
 interface LoginRequest {
   username: string;

@@ -1,17 +1,12 @@
 @if (list.state() === 'error') {
-<div class="list-problem" role="alert">
-  <app-icon class="list-problem__icon" name="error" [size]="32" />
-  <h1 class="list-problem__title">Could not load the {{ listName() }}</h1>
-  <span class="list-problem__text"
-    >Check your connection and try again. Your stories are safe.</span
-  >
-  <button class="tf-button" type="button" (click)="list.retry()">Retry</button>
-</div>
+<app-problem
+  [heading]="'Could not load the ' + listName()"
+  [isError]="true"
+  (retry)="list.retry()"
+  >Check your connection and try again. Your stories are safe.</app-problem
+>
 } @else {
-<div class="list-problem">
-  <h1 class="list-problem__title">You have no projects yet</h1>
-  <span class="list-problem__text"
-    >Projects appear here once you belong to their workspace.</span
-  >
-</div>
+<app-problem heading="You have no projects yet"
+  >Projects appear here once you belong to their workspace.</app-problem
+>
 }

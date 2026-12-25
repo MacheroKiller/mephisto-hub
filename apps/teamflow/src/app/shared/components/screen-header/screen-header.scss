@@ -1,21 +1,4 @@
-@use 'ds' as *;
-
 .screen-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--ds-space-4);
-  padding: var(--ds-space-6) var(--tf-page-padding) var(--ds-space-5);
-
-  @include phone {
-    align-items: center;
-    padding: var(--ds-space-4) var(--tf-page-padding) var(--ds-space-3);
-  }
-
-  &__heading {
-    min-width: 0;
-  }
-
   // While its text loads, in the line that the text will have.
   &__bar {
     width: 7rem;
@@ -50,33 +33,5 @@
     width: 100%;
     opacity: 0;
     cursor: pointer;
-  }
-
-  &__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-
-  &__note {
-    color: var(--tf-text-muted);
-  }
-
-  &__new {
-    flex: none;
-
-    @include phone {
-      width: 44px;
-      padding: 0;
-    }
-  }
-
-  &__new-text {
-    @include phone {
-      display: none;
-    }
   }
 }

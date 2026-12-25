@@ -1,0 +1,85 @@
+<dialog
+  #dialog
+  class="tf-dialog"
+  aria-labelledby="create-token-title"
+  (close)="open.set(false)"
+>
+  <form class="tf-dialog__form" novalidate (submit)="onSubmit($event)">
+    <header class="tf-dialog__header">
+      <h2 class="tf-dialog__title" id="create-token-title">New token</h2>
+      <button
+        class="tf-icon-button"
+        type="button"
+        aria-label="Close"
+        (click)="open.set(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    </header>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="token-name">Name</label>
+      <input
+        class="tf-field__control"
+        id="token-name"
+        autocomplete="off"
+        placeholder="What will use it, such as Weekly report"
+        aria-describedby="token-name-error"
+        [attr.aria-invalid]="nameError() !== null"
+        [formField]="tokenForm.name"
+      />
+      <span class="tf-field__error" id="token-name-error"
+        >{{ nameError() }}</span
+      >
+    </div>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="token-scope">Permission</label>
+      <div class="tf-select">
+        <select
+          class="tf-field__control tf-select__control"
+          id="token-scope"
+          [formField]="tokenForm.scope"
+        >
+          <option value="READ">Read only</option>
+          <option value="READ_WRITE">Read and write</option>
+        </select>
+        <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
+      </div>
+    </div>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="token-expiry">Expires in</label>
+      <div class="tf-select">
+        <select
+          class="tf-field__control tf-select__control"
+          id="token-expiry"
+          [formField]="tokenForm.expiresInDays"
+        >
+          <option value="7">7 days</option>
+          <option value="30">30 days</option>
+          <option value="90">90 days</option>
+          <option value="365">1 year</option>
+        </select>
+        <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
+      </div>
+    </div>
+
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+
+    <footer class="tf-dialog__footer">
+      <button class="tf-button" type="button" (click)="open.set(false)">
+        Cancel
+      </button>
+      <button
+        class="tf-button tf-button--primary"
+        type="submit"
+        [disabled]="tokenForm().submitting()"
+      >
+        {{ tokenForm().submitting() ? 'Creating…' : 'Create token' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

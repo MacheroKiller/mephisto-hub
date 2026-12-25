@@ -28,6 +28,20 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     children: [
       {
+        path: 'tokens',
+        title: 'API tokens · TeamFlow',
+        loadComponent: () =>
+          import('./screens/tokens/tokens.screen').then((m) => m.TokensScreen),
+      },
+      {
+        path: 'backlog/archived',
+        title: 'Archived stories · TeamFlow',
+        loadComponent: () =>
+          import('./screens/archived/archived.screen').then(
+            (m) => m.ArchivedScreen,
+          ),
+      },
+      {
         path: 'backlog',
         title: 'Backlog · TeamFlow',
         loadComponent: () =>

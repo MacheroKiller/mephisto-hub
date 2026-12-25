@@ -15,6 +15,7 @@ export function testStory(values: Partial<Story> = {}): Story {
     version: 0,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
+    archivedAt: null,
     ...values,
   };
 }

@@ -4,7 +4,9 @@
   heading="Backlog"
   [note]="count()"
   (create)="creating.set(true)"
-/>
+>
+  <a class="backlog__archived" routerLink="/backlog/archived">Archived</a>
+</app-screen-header>
 
 <div class="backlog__content">
   @if (data) {

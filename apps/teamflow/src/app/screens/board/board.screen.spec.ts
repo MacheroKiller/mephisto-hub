@@ -8,6 +8,7 @@ import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { provideRouter } from '@angular/router';
 import { TEAMFLOW_ICONS } from '../../core/constants/icons.constant';
 import { ProjectStories } from '../../core/models/project-stories.model';
+import { testPage } from '../../core/utils/testing-page.util';
 import { testStory } from '../../core/utils/testing-story.util';
 import { testToken } from '../../core/utils/testing-token.util';
 import { BoardScreen } from './board.screen';
@@ -59,8 +60,8 @@ function setUp() {
     answer,
     settle,
     async open(board: Partial<ProjectStories> = {}) {
-      await answer('/api/projects', [PROJECT]);
-      await answer('/api/projects/7/board', { ...BOARD, ...board });
+      await answer('/api/v1/projects?size=100', testPage([PROJECT]));
+      await answer('/api/v1/projects/7/board', { ...BOARD, ...board });
     },
     /** The numbers of the stories in each column. */
     columns: () =>
@@ -119,34 +120,34 @@ describe('BoardScreen', () => {
     };
     await open({ sprint });
     expect(
-      page.querySelector('.screen-header__note')?.textContent?.trim(),
+      page.querySelector('.tf-screen-header__note')?.textContent?.trim(),
     ).toBe('Mar 14 – Mar 28');
   });
 
   it('shows an error instead of an empty board, and retries', async () => {
     const { page, answer } = setUp();
-    await answer('/api/projects', [PROJECT]);
-    await answer('/api/projects/7/board', null, 500);
+    await answer('/api/v1/projects?size=100', testPage([PROJECT]));
+    await answer('/api/v1/projects/7/board', null, 500);
     expect(page.querySelector('[role=alert]')?.textContent).toContain(
       'Could not load the board',
     );
     expect(page.querySelector('.board__columns')).toBeNull();
 
     page.querySelector<HTMLElement>('[role=alert] button')?.click();
-    await answer('/api/projects/7/board', BOARD);
+    await answer('/api/v1/projects/7/board', BOARD);
     expect(page.textContent).toContain('Rotate keys');
   });
 
   it('changes project, and opens the same one next time', async () => {
     const other = { ...PROJECT, id: 8, name: 'Mobile app' };
     const { page, answer } = setUp();
-    await answer('/api/projects', [PROJECT, other]);
-    await answer('/api/projects/7/board', BOARD);
+    await answer('/api/v1/projects?size=100', testPage([PROJECT, other]));
+    await answer('/api/v1/projects/7/board', BOARD);
 
     const select = page.querySelector('select') as HTMLSelectElement;
     select.value = '8';
     select.dispatchEvent(new Event('change'));
-    await answer('/api/projects/8/board', { ...BOARD, project: other });
+    await answer('/api/v1/projects/8/board', { ...BOARD, project: other });
     expect(
       page.querySelector('.screen-header__project-name')?.textContent,
     ).toBe('Mobile app');
@@ -155,7 +156,7 @@ describe('BoardScreen', () => {
 
   it('retries the projects when they are what failed', async () => {
     const { page, answer, open } = setUp();
-    await answer('/api/projects', null, 500);
+    await answer('/api/v1/projects?size=100', null, 500);
     page.querySelector<HTMLElement>('[role=alert] button')?.click();
     await open();
     expect(page.textContent).toContain('Rotate keys');
@@ -163,14 +164,16 @@ describe('BoardScreen', () => {
 
   it('explains that there are no projects, sprint or stories', async () => {
     const { page, answer } = setUp();
-    await answer('/api/projects', []);
+    await answer('/api/v1/projects?size=100', testPage([]));
     expect(page.textContent).toContain('You have no projects yet');
     TestBed.resetTestingModule();
 
     const noSprint = setUp();
     await noSprint.open({ sprint: null, stories: [] });
     expect(noSprint.page.textContent).toContain('No active sprint');
-    noSprint.page.querySelector<HTMLElement>('.screen-header__new')?.click();
+    noSprint.page
+      .querySelector<HTMLElement>('.tf-screen-header__action')
+      ?.click();
     const place = await vi.waitFor(() => {
       const select =
         noSprint.page.querySelector<HTMLSelectElement>('#new-story-view');
@@ -193,7 +196,7 @@ describe('BoardScreen', () => {
     await choose(1, 'Move to Done');
     expect(columns()).toEqual([['#2'], [], ['#3', '#1']]);
 
-    const request = await answer('/api/stories/11/position', {});
+    const request = await answer('/api/v1/stories/11/position', {});
     expect(request.body).toEqual({ status: 'DONE', afterId: 13 });
     expect(document.activeElement?.id).toBe('story-11');
   });
@@ -205,7 +208,7 @@ describe('BoardScreen', () => {
     expect(columns()).toEqual([['#2'], [], ['#3']]);
     expect(document.activeElement?.id).toBe('story-12');
 
-    const request = await answer('/api/stories/11/place', {});
+    const request = await answer('/api/v1/stories/11/place', {});
     expect(request.body).toEqual({ sprintId: null, status: 'TODO' });
     expect(page.querySelector('app-toast')?.textContent).toContain(
       '#1 is now in the backlog',
@@ -217,7 +220,7 @@ describe('BoardScreen', () => {
     await open();
     await choose(2, 'Move up');
     expect(columns()[0]).toEqual(['#2', '#1']);
-    const request = await answer('/api/stories/12/position', {});
+    const request = await answer('/api/v1/stories/12/position', {});
     expect(request.body).toEqual({ status: 'TODO', afterId: null });
   });
 
@@ -231,10 +234,10 @@ describe('BoardScreen', () => {
     await press('ArrowRight');
     await press('ArrowDown');
     expect(columns()).toEqual([['#1'], [], ['#3', '#2']]);
-    backend.expectNone('/api/stories/12/position');
+    backend.expectNone('/api/v1/stories/12/position');
 
     await press('Enter');
-    const request = await answer('/api/stories/12/position', {});
+    const request = await answer('/api/v1/stories/12/position', {});
     expect(request.body).toEqual({ status: 'DONE', afterId: 13 });
     expect(page.querySelector('[role=status]')?.textContent).toBe(
       'Story 2 dropped in Done, position 2 of 2',
@@ -260,7 +263,7 @@ describe('BoardScreen', () => {
 
     await giveUp(board);
     expect(board.columns()).toEqual([['#1', '#2'], [], ['#3']]);
-    board.backend.expectNone('/api/stories/11/position');
+    board.backend.expectNone('/api/v1/stories/11/position');
     expect(board.page.querySelector('.board-column__item--grabbed')).toBeNull();
   });
 
@@ -268,11 +271,11 @@ describe('BoardScreen', () => {
     const { page, open, choose, columns, answer } = setUp();
     await open();
     await choose(1, 'Move to In progress');
-    await answer('/api/stories/11/position', null, 500);
+    await answer('/api/v1/stories/11/position', null, 500);
     expect(page.querySelector('[role=alert]')?.textContent).toContain(
       'Could not move #1',
     );
-    await answer('/api/projects/7/board', BOARD);
+    await answer('/api/v1/projects/7/board', BOARD);
     expect(columns()).toEqual([['#1', '#2'], [], ['#3']]);
   });
 
@@ -281,9 +284,9 @@ describe('BoardScreen', () => {
     await open();
     await choose(1, 'Move to In progress');
     await choose(2, 'Move to In progress');
-    backend.expectNone('/api/stories/12/position');
-    await answer('/api/stories/11/position', {});
-    const second = await answer('/api/stories/12/position', {});
+    backend.expectNone('/api/v1/stories/12/position');
+    await answer('/api/v1/stories/11/position', {});
+    const second = await answer('/api/v1/stories/12/position', {});
     expect(second.body).toEqual({ status: 'IN_PROGRESS', afterId: 11 });
   });
 
@@ -291,7 +294,9 @@ describe('BoardScreen', () => {
     async function openForm() {
       const board = setUp();
       await board.open();
-      board.page.querySelector<HTMLElement>('.screen-header__new')?.click();
+      board.page
+        .querySelector<HTMLElement>('.tf-screen-header__action')
+        ?.click();
       await board.settle();
       const form = await vi.waitFor(() => {
         const found = board.page.querySelector('form');
@@ -317,14 +322,14 @@ describe('BoardScreen', () => {
       expect(document.activeElement).toBe(title);
       await submit('   ');
       expect(form.textContent).toContain('Write a title');
-      backend.expectNone('/api/stories');
+      backend.expectNone('/api/v1/stories');
     });
 
     it('adds the story to the board and closes', async () => {
       const { page, title, submit, answer, columns } = await openForm();
       await submit('  Export report  ');
       const request = await answer(
-        '/api/stories',
+        '/api/v1/stories',
         testStory({ id: 14, ref: 4, title: 'Export report' }),
       );
       expect(request.body).toEqual({
@@ -349,7 +354,7 @@ describe('BoardScreen', () => {
       place.dispatchEvent(new Event('input'));
       await submit('Export report');
       const request = await answer(
-        '/api/stories',
+        '/api/v1/stories',
         testStory({ id: 14, ref: 4, sprintId: null }),
       );
       expect(request.body).toMatchObject({ sprintId: null });
@@ -362,7 +367,7 @@ describe('BoardScreen', () => {
     it('keeps what was written when it fails', async () => {
       const { page, form, title, submit, answer } = await openForm();
       await submit('Export report');
-      await answer('/api/stories', null, 500);
+      await answer('/api/v1/stories', null, 500);
       expect(form.textContent).toContain('Could not create the story');
       expect(page.querySelector('dialog')?.open).toBe(true);
       expect(title.value).toBe('Export report');

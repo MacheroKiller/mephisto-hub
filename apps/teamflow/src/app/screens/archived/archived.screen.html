@@ -1,0 +1,91 @@
+@let state = archived.state(); @if (state === 'loading' || state === 'ready') {
+@let data = archived.data();
+<header class="tf-screen-header">
+  <div class="tf-screen-header__heading">
+    <a class="archived__back tf-label" routerLink="/backlog">
+      <app-icon name="arrow-back" [size]="18" />
+      Backlog
+    </a>
+    <h1 class="tf-screen-header__title" id="screen-title" tabindex="-1">
+      Archived stories
+    </h1>
+    <!-- Its line stays while it loads, so the list never changes place. -->
+    <span class="tf-screen-header__note tf-label"
+      >@if (note(); as note) { {{ note }} } @else {
+      <span class="archived__bar tf-skeleton"></span> }&nbsp;</span
+    >
+  </div>
+</header>
+
+<div class="archived__content">
+  @if (data) {
+  <ul class="archived__list" aria-labelledby="screen-title">
+    @for (story of data.items; track story.id) {
+    <li class="archived__item">
+      <app-archived-row
+        [story]="story"
+        [isRestoring]="archived.restoring().has(story.id)"
+        (restore)="onRestore(story)"
+      />
+    </li>
+    } @empty {
+    <li class="archived__empty">
+      Nothing is archived. The stories you archive wait here, in case you need
+      them again.
+    </li>
+    }
+  </ul>
+  @if (data.totalPages > 1) {
+  <nav class="archived__pages" aria-label="Pages">
+    <button
+      class="tf-button"
+      type="button"
+      [disabled]="data.page <= 1"
+      (click)="archived.page.set(data.page - 1)"
+    >
+      Newer
+    </button>
+    <span class="tf-label">{{ data.page }} of {{ data.totalPages }}</span>
+    <button
+      class="tf-button"
+      type="button"
+      [disabled]="data.page >= data.totalPages"
+      (click)="archived.page.set(data.page + 1)"
+    >
+      Older
+    </button>
+  </nav>
+  } } @else {
+  <span class="ds-visually-hidden" role="status"
+    >Loading the archived stories…</span
+  >
+  <div class="archived__list" aria-hidden="true">
+    @for (row of skeletonRows; track $index) {
+    <div class="archived__item archived__skeleton">
+      <span class="tf-skeleton"></span>
+      <span class="archived__skeleton-title tf-skeleton"></span>
+    </div>
+    }
+  </div>
+  }
+</div>
+} @else if (state === 'error') {
+<app-problem
+  heading="Could not load the archived stories"
+  [isError]="true"
+  (retry)="archived.retry()"
+  >Check your connection and try again. Your stories are safe.</app-problem
+>
+} @else {
+<app-problem heading="You have no projects yet"
+  >Projects appear here once you belong to their workspace.</app-problem
+>
+} @if (notice(); as notice) {
+<app-toast
+  [attr.role]="notice.isError ? 'alert' : 'status'"
+  [isError]="notice.isError"
+  [canDismiss]="true"
+  (dismissed)="this.notice.set(null)"
+  >{{ notice.text }}</app-toast
+>
+}

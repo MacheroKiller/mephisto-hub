@@ -1,0 +1,21 @@
+<div class="token-row__main">
+  <h2 class="token-row__name">{{ token().name }}</h2>
+  <span class="token-row__facts">
+    <span class="token-row__hint">{{ token().hint }}</span>
+    <span>{{ permission() }}</span>
+  </span>
+  <span class="token-row__facts token-row__facts--dates">
+    <span [class.token-row__expired]="isExpired()">{{ expiry() }}</span>
+    <span>{{ lastUse() }}</span>
+    <span>{{ created() }}</span>
+  </span>
+</div>
+<button
+  class="tf-button tf-button--quiet"
+  type="button"
+  [id]="'revoke-' + token().id"
+  [attr.aria-label]="'Revoke ' + token().name"
+  (click)="revoke.emit()"
+>
+  Revoke
+</button>
