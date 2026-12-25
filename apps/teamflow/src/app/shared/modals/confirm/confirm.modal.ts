@@ -1,18 +1,23 @@
 import { Component, ElementRef, input, viewChild } from '@angular/core';
 
+// A page has several, and each one is read by its own title.
+let count = 0;
+
 /** Asks before something that is hard to take back. */
 @Component({
   selector: 'app-confirm-modal',
   template: `<dialog
     #dialog
     class="confirm"
-    aria-labelledby="confirm-title"
-    aria-describedby="confirm-text"
+    [attr.aria-labelledby]="id + '-title'"
+    [attr.aria-describedby]="id + '-text'"
     (close)="onClose()"
   >
     <form class="confirm__form" method="dialog">
-      <h2 class="confirm__title" id="confirm-title">{{ heading() }}</h2>
-      <span class="confirm__text" id="confirm-text"><ng-content /></span>
+      <h2 class="confirm__title" [id]="id + '-title'">
+        {{ heading() }}
+      </h2>
+      <span class="confirm__text" [id]="id + '-text'"><ng-content /></span>
       <div class="confirm__actions">
         <button class="tf-button" value="cancel">Cancel</button>
         <button class="tf-button tf-button--primary" value="confirm">
@@ -24,6 +29,8 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
   styleUrl: './confirm.modal.scss',
 })
 export class ConfirmModal {
+  protected readonly id = `confirm-${count++}`;
+
   readonly heading = input.required<string>();
   readonly confirmLabel = input.required<string>();
 

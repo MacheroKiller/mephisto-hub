@@ -1,22 +1,40 @@
-import { httpResource } from '@angular/common/http';
-import { computed, inject, signal } from '@angular/core';
-import { firstValueFrom, Observable, tap } from 'rxjs';
+import { HttpClient, httpResource } from '@angular/common/http';
+import {
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  Injector,
+  signal,
+  untracked,
+} from '@angular/core';
+import { firstValueFrom, Observable, Subject, tap } from 'rxjs';
 import { API } from '../constants/api.constant';
 import { Notice } from '../models/notice.model';
 import { ProjectStories } from '../models/project-stories.model';
 import { Story, StoryContent, StoryStatus } from '../models/story.model';
+import { focusFirst } from '../utils/focus-first.util';
 import { placeStory } from '../utils/place-story.util';
+import { LiveChange, LiveService } from './live.service';
 import { ProjectService } from './project.service';
 import { StoryService } from './story.service';
 
 export type StoryListView = 'board' | 'backlog';
 
+const READ_AGAIN_MS = 5_000;
+
 /**
  * The stories of the current project that a screen shows, and the changes made
  * to them. Each screen provides its own; the story opened over it uses the same
  * one, so what changes there shows here.
+ *
+ * It also shows what others change: when the server tells that something is
+ * newer, it reads the list again, but never while the user moves a story.
  */
 export abstract class StoryListService {
+  private readonly injector = inject(Injector);
+  private readonly http = inject(HttpClient);
+  private readonly liveService = inject(LiveService);
   private readonly projectService = inject(ProjectService);
   private readonly storyService = inject(StoryService);
 
@@ -25,10 +43,16 @@ export abstract class StoryListService {
   /** The stories that share an order with this one. */
   protected abstract siblings(storyId: number): Story[];
 
-  private readonly list = httpResource<ProjectStories>(() => {
-    const project = this.projectService.current();
-    return project && `${API}/projects/${project.id}/${this.view}`;
+  private readonly projectId = computed(
+    () => this.projectService.current()?.id,
+  );
+  private readonly url = computed(() => {
+    const id = this.projectId();
+    return id && `${API}/projects/${id}/${this.view}`;
   });
+  private readonly list = httpResource<ProjectStories>(
+    () => this.url() || undefined,
+  );
 
   /** Undefined while there is nothing to show. */
   readonly data = computed(() =>
@@ -49,10 +73,47 @@ export abstract class StoryListService {
   /** The last thing worth telling that the list itself does not show. */
   readonly notice = signal<Notice | null>(null);
 
+  /** What others change, as the server tells it. */
+  readonly liveChanges = new Subject<LiveChange>();
+  /** The stories that have just come in, and their turn to appear. */
+  readonly arrivals = signal<ReadonlyMap<number, number>>(new Map());
+  /** True while the user has a story in the hand. */
+  readonly isHeld = signal(false);
+
   // One change at a time, so the server gets them in the order they were made.
   private queue = Promise.resolve();
-  private waiting = 0;
-  private hasFailed = false;
+  private readonly waiting = signal(0);
+
+  private readonly newestChange = signal(0);
+  private readonly mustRead = signal(false);
+  private readonly isReading = signal(false);
+  /** Grows with each change made here: a list read before it is already old. */
+  private revision = 0;
+
+  private readonly shouldRead = computed(() => {
+    const data = this.data();
+    const isOld =
+      this.mustRead() || this.newestChange() > (data?.lastChange ?? Infinity);
+    const isBusy = this.isHeld() || this.waiting() > 0 || this.isReading();
+    return data !== undefined && isOld && !isBusy;
+  });
+
+  constructor() {
+    effect((onCleanup) => {
+      const projectId = this.projectId();
+      if (!projectId) return;
+      this.newestChange.set(0);
+      onCleanup(
+        this.liveService.follow(projectId, (change) => {
+          this.newestChange.update((id) => Math.max(id, change.id));
+          this.liveChanges.next(change);
+        }),
+      );
+    });
+    effect(() => {
+      if (this.shouldRead()) untracked(() => this.read());
+    });
+  }
 
   homeUrl(): string {
     return this.view === 'board' ? '/' : '/backlog';
@@ -71,8 +132,15 @@ export abstract class StoryListService {
     }
   }
 
+  /** Reads the list again as soon as no change is on its way. */
+  refresh(): void {
+    this.mustRead.set(true);
+  }
+
   /** Moves the story on the screen only; `save` tells the server. */
   place(storyId: number, status: StoryStatus, index: number): void {
+    // A card that goes to another column is new there, and would arrive again.
+    this.arrivals.set(new Map());
     this.update((stories) => placeStory(stories, storyId, status, index));
   }
 
@@ -158,7 +226,7 @@ export abstract class StoryListService {
     done?: string,
   ): void {
     this.notice.set(null);
-    this.waiting++;
+    this.waiting.update((count) => count + 1);
     this.queue = this.queue
       .then(() => firstValueFrom(request()))
       .then(
@@ -166,25 +234,59 @@ export abstract class StoryListService {
           if (done) this.notice.set({ text: done, isError: false });
         },
         () => {
-          this.hasFailed = true;
+          // Once nothing is pending, show again what the server has.
+          this.refresh();
           this.notice.set({
             text: `Could not move #${story.ref}. It is back where it was.`,
             isError: true,
           });
         },
       )
-      .then(() => {
-        this.waiting--;
-        if (!this.hasFailed || this.waiting > 0) return;
-        // Once nothing is pending, show again what the server has.
-        this.hasFailed = false;
-        this.list.reload();
-      });
+      .then(() => this.waiting.update((count) => count - 1));
+  }
+
+  private async read(): Promise<void> {
+    const url = this.url();
+    if (!url) return;
+    const { revision } = this;
+    this.isReading.set(true);
+    try {
+      const next = await firstValueFrom(this.http.get<ProjectStories>(url));
+      // The user moved something, or opened another project, in the meantime.
+      const isLate =
+        this.isHeld() || this.waiting() > 0 || revision !== this.revision;
+      if (isLate || url !== this.url()) return;
+      this.mustRead.set(false);
+      this.show(next);
+    } catch {
+      await new Promise((done) => setTimeout(done, READ_AGAIN_MS));
+    } finally {
+      this.isReading.set(false);
+    }
+  }
+
+  private show(next: ProjectStories): void {
+    if (!this.list.hasValue()) return;
+    const before = new Map(
+      this.data()?.stories.map(({ id, status }) => [id, status]),
+    );
+    const isNew = (s: Story) => before.get(s.id) !== s.status;
+    this.arrivals.set(
+      new Map(next.stories.filter(isNew).map((s, turn) => [s.id, turn])),
+    );
+    const focused = document.activeElement?.id;
+    this.list.set(next);
+    if (!focused?.startsWith('story-')) return;
+    // A card that changes place loses the focus.
+    afterNextRender(() => focusFirst(focused, 'screen-title'), {
+      injector: this.injector,
+    });
   }
 
   private update(change: (stories: Story[]) => Story[]): void {
     // The session may have ended, or the list failed, in the meantime.
     if (!this.list.hasValue()) return;
+    this.revision++;
     this.list.update(
       (list) => list && { ...list, stories: change(list.stories) },
     );

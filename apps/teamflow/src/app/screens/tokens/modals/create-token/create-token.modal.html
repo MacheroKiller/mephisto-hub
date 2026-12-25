@@ -17,13 +17,48 @@
       </button>
     </header>
 
+    <fieldset class="create-token__kind">
+      <legend class="create-token__legend tf-field__label">It is for</legend>
+      <div class="create-token__kinds">
+        <label class="create-token__option">
+          <input
+            class="create-token__radio"
+            type="radio"
+            value="PROGRAM"
+            [formField]="tokenForm.kind"
+          />
+          Program
+        </label>
+        <label class="create-token__option">
+          <input
+            class="create-token__radio"
+            type="radio"
+            value="ASSISTANT"
+            [formField]="tokenForm.kind"
+          />
+          AI assistant
+        </label>
+      </div>
+      @if (isAssistant()) {
+      <span class="create-token__hint"
+        >The stories it creates are proposals until you accept them.</span
+      >
+      }
+    </fieldset>
+
     <div class="tf-field">
-      <label class="tf-field__label" for="token-name">Name</label>
+      <label class="tf-field__label" for="token-name"
+        >{{ isAssistant() ? 'Name of the assistant' : 'Name' }}</label
+      >
       <input
         class="tf-field__control"
         id="token-name"
         autocomplete="off"
-        placeholder="What will use it, such as Weekly report"
+        [placeholder]="
+          isAssistant()
+            ? 'Such as Claude'
+            : 'What will use it, such as Weekly report'
+        "
         aria-describedby="token-name-error"
         [attr.aria-invalid]="nameError() !== null"
         [formField]="tokenForm.name"

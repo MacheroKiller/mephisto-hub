@@ -21,10 +21,11 @@ import {
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
 import { firstError } from '../../../../core/utils/first-error.util';
-import { CreatedToken, TokenScope } from '../../models/token.model';
+import { CreatedToken, TokenKind, TokenScope } from '../../models/token.model';
 import { TokenService } from '../../services/token.service';
 
 const EMPTY_DRAFT = {
+  kind: 'PROGRAM' as TokenKind,
   name: '',
   scope: 'READ' as TokenScope,
   // Text, as the value of a select is.
@@ -36,6 +37,7 @@ const EMPTY_DRAFT = {
   selector: 'app-create-token-modal',
   imports: [FormField, Icon],
   templateUrl: './create-token.modal.html',
+  styleUrl: './create-token.modal.scss',
 })
 export class CreateTokenModal {
   private readonly tokenService = inject(TokenService);
@@ -57,6 +59,9 @@ export class CreateTokenModal {
     );
     maxLength(path.name, 60, { message: 'Use 60 characters at most' });
   });
+  protected readonly isAssistant = computed(
+    () => this.draft().kind === 'ASSISTANT',
+  );
   protected readonly nameError = computed(() =>
     firstError(this.tokenForm.name()),
   );
@@ -67,7 +72,7 @@ export class CreateTokenModal {
       if (this.open()) {
         dialog.showModal();
         // The browser would start at the first control, the close button.
-        this.focusName();
+        this.tokenForm.kind().focusBoundControl();
       } else {
         dialog.close();
       }
@@ -81,10 +86,11 @@ export class CreateTokenModal {
     await submit(this.tokenForm, {
       onInvalid: () => this.focusName(),
       action: async () => {
-        const { name, scope, expiresInDays } = this.draft();
+        const { kind, name, scope, expiresInDays } = this.draft();
         try {
           const created = await firstValueFrom(
             this.tokenService.create({
+              kind,
               name: name.trim(),
               scope,
               expiresInDays: Number(expiresInDays),

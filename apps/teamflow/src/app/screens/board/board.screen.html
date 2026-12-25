@@ -6,6 +6,8 @@
   (create)="creating.set(true)"
 />
 
+<app-proposal-requests #proposals />
+
 @if (!data || data.sprint) {
 <div class="board__tabs" role="group" aria-label="Column">
   @for (column of board.columns(); track column.status) {
@@ -18,7 +20,7 @@
   >
     {{ column.label }}
     <span class="board__tab-count"
-      >@if (data) { {{ column.stories.length }} } @else { &nbsp; }</span
+      >@if (data) { {{ column.count }} } @else { &nbsp; }</span
     >
   </button>
   }
@@ -40,6 +42,8 @@
     [column]="column"
     [members]="board.members()"
     [isLoading]="!data"
+    (accept)="proposals.accept($event)"
+    (discard)="proposals.discard($event)"
   />
   } }
 </div>

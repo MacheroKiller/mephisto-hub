@@ -48,6 +48,10 @@
     border-top: 1px solid var(--tf-line);
   }
 
+  &__proposal {
+    margin: var(--ds-space-3);
+  }
+
   &__empty {
     display: flex;
     flex-direction: column;

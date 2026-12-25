@@ -71,8 +71,8 @@
     cursor: grab;
     -webkit-touch-callout: none;
 
-    &--arrived {
-      animation: arrive 700ms var(--tf-ease);
+    &--proposal {
+      cursor: default;
     }
 
     &--grabbed {
@@ -167,25 +167,7 @@
   }
 }
 
-@keyframes arrive {
-  from {
-    box-shadow: 0 0 0 4px var(--tf-accent-soft);
-    opacity: 0;
-    translate: 0 -8px;
-  }
-
-  40% {
-    box-shadow: 0 0 0 4px var(--tf-accent-soft);
-    opacity: 1;
-    translate: 0;
-  }
-}
-
 @include reduced-motion {
-  .board-column__item--arrived {
-    animation: none;
-  }
-
   .cdk-drag-preview {
     rotate: none;
     animation: none;

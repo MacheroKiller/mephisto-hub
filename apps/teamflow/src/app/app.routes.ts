@@ -2,8 +2,6 @@ import { Route } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
-import { AuthenticatedLayout } from './core/layout/authenticated-layout';
-import { BoardScreen } from './screens/board/board.screen';
 
 /** A story opens over the list it came from; a plain link, over the board. */
 const STORY_ROUTE: Route = {
@@ -14,6 +12,10 @@ const STORY_ROUTE: Route = {
   canDeactivate: [unsavedChangesGuard],
 };
 
+/**
+ * Nothing is in the first file: the login does not need the board, and the
+ * board brings the code to drag cards.
+ */
 export const appRoutes: Route[] = [
   {
     path: 'login',
@@ -24,7 +26,10 @@ export const appRoutes: Route[] = [
   },
   {
     path: '',
-    component: AuthenticatedLayout,
+    loadComponent: () =>
+      import('./core/layout/authenticated-layout').then(
+        (m) => m.AuthenticatedLayout,
+      ),
     canActivate: [authGuard],
     children: [
       {
@@ -53,7 +58,8 @@ export const appRoutes: Route[] = [
       {
         path: '',
         title: 'Board · TeamFlow',
-        component: BoardScreen,
+        loadComponent: () =>
+          import('./screens/board/board.screen').then((m) => m.BoardScreen),
         children: [STORY_ROUTE],
       },
     ],

@@ -16,6 +16,7 @@ const VALUE = 'tf_pat_3nJ0c5kq8Yv2LmR7tWb1ZdXs6HpQf4UgAe9iOoN_x9Qe';
 function testToken(values: Partial<PersonalToken> = {}): PersonalToken {
   return {
     id: 7,
+    kind: 'PROGRAM',
     name: 'Weekly report',
     hint: 'tf_pat_…x9Qe',
     scope: 'READ',
@@ -118,6 +119,7 @@ describe('TokensScreen', () => {
     });
     expect(request.body).toEqual({
       name: 'Weekly report',
+      kind: 'PROGRAM',
       scope: 'READ',
       expiresInDays: 90,
     });

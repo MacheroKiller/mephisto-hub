@@ -12,6 +12,8 @@ import { StoryListService } from '../../core/services/story-list.service';
 import { focusFirst } from '../../core/utils/focus-first.util';
 import { ListNotice } from '../../shared/components/list-notice/list-notice';
 import { ListProblem } from '../../shared/components/list-problem/list-problem';
+import { ProposalCard } from '../../shared/components/proposal-card/proposal-card';
+import { ProposalRequests } from '../../shared/components/proposal-requests/proposal-requests';
 import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
 import { Toast } from '../../shared/components/toast/toast';
 import { CreateStoryModal } from '../../shared/modals/create-story/create-story.modal';
@@ -25,6 +27,8 @@ import { BacklogService } from './services/backlog.service';
     CreateStoryModal,
     ListNotice,
     ListProblem,
+    ProposalCard,
+    ProposalRequests,
     RouterLink,
     RouterOutlet,
     ScreenHeader,
@@ -44,8 +48,11 @@ export class BacklogScreen {
   protected readonly creating = signal(false);
   protected readonly skeletonRows = Array(5);
 
+  /** The proposals do not count until somebody accepts them. */
   protected readonly count = computed(() => {
-    const count = this.backlog.data()?.stories.length;
+    const count = this.backlog
+      .data()
+      ?.stories.filter((s) => !s.proposal).length;
     if (count === undefined) return null;
     return count === 1 ? '1 story' : `${count} stories`;
   });

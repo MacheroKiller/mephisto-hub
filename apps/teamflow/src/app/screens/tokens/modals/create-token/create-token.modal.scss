@@ -1,0 +1,56 @@
+@use 'ds' as *;
+
+.create-token {
+  &__kind {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1-5);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__legend {
+    margin-bottom: var(--ds-space-1-5);
+    padding: 0;
+  }
+
+  &__kinds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ds-space-3);
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    min-height: 44px;
+    padding: 0 var(--ds-space-3);
+    border: 1px solid var(--tf-line-strong);
+    border-radius: var(--tf-radius);
+    cursor: pointer;
+
+    &:has(:checked) {
+      border-color: var(--tf-accent);
+      background-color: var(--tf-accent-soft);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--tf-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__radio {
+    margin: 0;
+    accent-color: var(--tf-accent);
+    outline: none;
+  }
+
+  &__hint {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+}

@@ -16,6 +16,18 @@ export interface Story {
   updatedAt: string;
   /** Null while it is not archived. */
   archivedAt: string | null;
+  /** Null unless it waits for a person to accept it. */
+  proposal: Proposal | null;
+}
+
+/** Who proposes a story. */
+export interface Proposal {
+  /** The name of the assistant. */
+  author: string;
+  /** The person whose assistant it is. */
+  userId: number;
+  /** Shared by all that was proposed in the same request. */
+  batchId: string;
 }
 
 export type NewStory = StoryContent & Pick<Story, 'projectId' | 'sprintId'>;

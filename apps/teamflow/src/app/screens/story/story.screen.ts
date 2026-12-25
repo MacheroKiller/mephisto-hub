@@ -13,10 +13,12 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
@@ -32,12 +34,13 @@ import { focusFirst } from '../../core/utils/focus-first.util';
 import { formatMoment } from '../../core/utils/format-date.util';
 import { Avatar } from '../../shared/components/avatar/avatar';
 import { ConfirmModal } from '../../shared/modals/confirm/confirm.modal';
+import { StoryHistory } from './components/story-history/story-history';
 import { StoryEditForm } from './components/story-edit-form/story-edit-form';
 
 /** One story, over the list it was opened from. Closing it goes back there. */
 @Component({
   selector: 'app-story',
-  imports: [Avatar, ConfirmModal, Icon, StoryEditForm],
+  imports: [Avatar, ConfirmModal, Icon, StoryEditForm, StoryHistory],
   templateUrl: './story.screen.html',
   styleUrl: './story.screen.scss',
   host: {
@@ -55,17 +58,23 @@ export class StoryScreen implements CanLeave {
 
   /** From the route. */
   readonly storyId = input.required<string>();
+  /** From the address: `true` opens the form at once. */
+  readonly edit = input<string>();
 
   private readonly dialog =
     viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly editForm = viewChild(StoryEditForm);
   private readonly archiveConfirm =
     viewChild.required<ConfirmModal>('archiveConfirm');
+  private readonly rejectConfirm =
+    viewChild.required<ConfirmModal>('rejectConfirm');
   private readonly discardConfirm =
     viewChild.required<ConfirmModal>('discardConfirm');
 
   protected readonly columns = COLUMNS;
-  protected readonly isEditing = signal(false);
+  protected readonly isEditing = linkedSignal(() => this.edit() === 'true');
+  /** Somebody changed it while the form was open, which must not notice. */
+  private isOutdated = false;
   protected readonly isMoving = signal(false);
   protected readonly failure = signal<string | null>(null);
 
@@ -96,6 +105,16 @@ export class StoryScreen implements CanLeave {
     const detail = this.detail();
     return detail?.members.find((m) => m.id === detail.story.assigneeId);
   });
+  /** Who proposes it, while it is a proposal. */
+  protected readonly proposer = computed(() => {
+    const detail = this.detail();
+    const proposal = detail?.story.proposal;
+    if (!proposal) return null;
+    const owner = detail.members.find((m) => m.id === proposal.userId);
+    return owner
+      ? `${proposal.author}, for ${owner.displayName}`
+      : proposal.author;
+  });
   protected readonly createdAt = computed(() =>
     formatMoment(this.detail()?.story.createdAt ?? ''),
   );
@@ -121,6 +140,14 @@ export class StoryScreen implements CanLeave {
           this.projectService.select(detail.project.id);
         }
       });
+    });
+
+    this.list.liveChanges.pipe(takeUntilDestroyed()).subscribe((change) => {
+      const isHere =
+        change.storyId === null || change.storyId === Number(this.storyId());
+      if (!isHere) return;
+      if (this.isEditing()) this.isOutdated = true;
+      else this.resource.reload();
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -163,6 +190,15 @@ export class StoryScreen implements CanLeave {
     if (this.hasChanges()) event.preventDefault();
   }
 
+  protected startEditing(): void {
+    if (this.resource.isLoading()) {
+      // An answer on its way would replace what is being written.
+      this.resource.update((detail) => detail && { ...detail });
+      this.isOutdated = true;
+    }
+    this.isEditing.set(true);
+  }
+
   protected onSaved(story: Story): void {
     this.show(story);
     this.closeForm();
@@ -198,6 +234,33 @@ export class StoryScreen implements CanLeave {
     }
   }
 
+  protected async accept(): Promise<void> {
+    const story = this.detail()?.story;
+    if (!story) return;
+    this.failure.set(null);
+    try {
+      this.show(await firstValueFrom(this.storyService.accept(story.id)));
+      this.focusLater('story-edit');
+    } catch {
+      this.failure.set('Could not accept the proposal. Try again.');
+    }
+  }
+
+  protected async reject(): Promise<void> {
+    const story = this.detail()?.story;
+    if (!story || !(await this.rejectConfirm().ask())) return;
+
+    this.failure.set(null);
+    try {
+      await firstValueFrom(this.storyService.discard(story.id));
+      this.list.remove(story.id);
+      await this.leave();
+    } catch {
+      this.failure.set('Could not discard the proposal. Try again.');
+      this.resource.reload();
+    }
+  }
+
   protected async archive(): Promise<void> {
     const story = this.detail()?.story;
     if (!story || !(await this.archiveConfirm().ask())) return;
@@ -224,8 +287,12 @@ export class StoryScreen implements CanLeave {
 
   private closeForm(): void {
     this.isEditing.set(false);
-    afterNextRender(() => focusFirst('story-edit'), {
-      injector: this.injector,
-    });
+    if (this.isOutdated) this.resource.reload();
+    this.isOutdated = false;
+    this.focusLater('story-edit');
+  }
+
+  private focusLater(id: string): void {
+    afterNextRender(() => focusFirst(id), { injector: this.injector });
   }
 }

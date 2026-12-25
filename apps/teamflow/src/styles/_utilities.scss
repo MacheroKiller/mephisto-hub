@@ -111,6 +111,30 @@
   }
 }
 
+// A story that has just come in. With `--tf-turn`, several enter one by one.
+.tf-arrived {
+  animation: tf-arrive 700ms calc(var(--tf-turn, 0) * 120ms) var(--tf-ease)
+    backwards;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes tf-arrive {
+  from {
+    box-shadow: 0 0 0 4px var(--tf-accent-soft);
+    opacity: 0;
+    translate: 0 -8px;
+  }
+
+  40% {
+    box-shadow: 0 0 0 4px var(--tf-accent-soft);
+    opacity: 1;
+    translate: 0;
+  }
+}
+
 // The top of a screen: what it belongs to, its title and its main action.
 .tf-screen-header {
   display: flex;

@@ -18,9 +18,12 @@ export interface ProjectStories {
   /** In order. On the board, the order inside their column. */
   stories: Story[];
   members: User[];
+  /** The last change of the project that they include. */
+  lastChange: number;
 }
 
 /** A story with what is needed to change it. */
-export interface StoryDetail extends Omit<ProjectStories, 'stories'> {
+export interface StoryDetail
+  extends Omit<ProjectStories, 'stories' | 'lastChange'> {
   story: Story;
 }

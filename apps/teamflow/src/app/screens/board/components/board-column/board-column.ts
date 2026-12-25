@@ -4,9 +4,10 @@ import {
   CdkDropList,
   DragStartDelay,
 } from '@angular/cdk/drag-drop';
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { Story, StoryStatus } from '../../../../core/models/story.model';
 import { User } from '../../../../core/models/user.model';
+import { ProposalCard } from '../../../../shared/components/proposal-card/proposal-card';
 import { Column } from '../../models/column.model';
 import { BoardService } from '../../services/board.service';
 import { StoryMoverService } from '../../services/story-mover.service';
@@ -14,7 +15,7 @@ import { StoryCard } from '../story-card/story-card';
 
 @Component({
   selector: 'app-board-column',
-  imports: [CdkDrag, CdkDropList, StoryCard],
+  imports: [CdkDrag, CdkDropList, ProposalCard, StoryCard],
   templateUrl: './board-column.html',
   styleUrl: './board-column.scss',
   host: {
@@ -31,6 +32,9 @@ export class BoardColumn {
   readonly column = input.required<Column>();
   readonly members = input.required<ReadonlyMap<number, User>>();
   readonly isLoading = input(false);
+
+  readonly accept = output<Story>();
+  readonly discard = output<Story>();
 
   protected readonly skeletonCards = Array(2);
 

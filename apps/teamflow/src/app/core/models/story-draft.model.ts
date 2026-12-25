@@ -40,6 +40,14 @@ export function toContent(draft: StoryDraft): StoryContent {
   };
 }
 
+export function isSameDraft(one: StoryDraft, other: StoryDraft): boolean {
+  return (
+    one.title === other.title &&
+    one.description === other.description &&
+    one.assigneeId === other.assigneeId
+  );
+}
+
 /**
  * What is written here, over a newer version of the story: a field that was not
  * touched since `base` takes the value of `theirs`.

@@ -3,7 +3,7 @@
     {{ column().label }}
   </h2>
   <span class="board-column__count tf-label"
-    >@if (isLoading()) { &nbsp; } @else { {{ column().stories.length }} }</span
+    >@if (isLoading()) { &nbsp; } @else { {{ column().count }} }</span
   >
 </header>
 
@@ -18,11 +18,28 @@
   <li
     class="board-column__item"
     cdkDrag
+    [cdkDragDisabled]="story.proposal !== null"
+    [class.board-column__item--proposal]="story.proposal"
     [class.board-column__item--grabbed]="mover.grabbed()?.id === story.id"
-    [class.board-column__item--arrived]="mover.arrivedId() === story.id"
+    [class.tf-arrived]="
+      mover.arrivedId() === story.id || board.arrivals().has(story.id)
+    "
+    [style.--tf-turn]="board.arrivals().get(story.id)"
     [cdkDragData]="story"
     [cdkDragStartDelay]="dragDelay"
+    (cdkDragStarted)="mover.onDrag(true)"
+    (cdkDragEnded)="mover.onDrag(false)"
   >
+    @if (story.proposal; as proposal) {
+    <app-proposal-card
+      [story]="story"
+      [proposal]="proposal"
+      [url]="board.storyUrl(story.id)"
+      [assignee]="members().get(story.assigneeId ?? 0)"
+      (accept)="accept.emit(story)"
+      (discard)="discard.emit(story)"
+    />
+    } @else {
     <app-story-card
       (keydown)="mover.onKeydown($event, story)"
       (focusout)="mover.onFocusout()"
@@ -35,6 +52,7 @@
       (sendToBacklog)="mover.sendToBacklog(story)"
       (shift)="mover.shift(story, $event)"
     />
+    }
   </li>
   } @empty { @if (isLoading()) { @for (card of skeletonCards; track $index) {
   <li class="board-column__skeleton" aria-hidden="true">

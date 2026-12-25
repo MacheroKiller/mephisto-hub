@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { API } from '../constants/api.constant';
+import { UndoResult } from '../models/story-change.model';
 import { StoryDetail } from '../models/project-stories.model';
 import {
   NewStory,
@@ -49,6 +50,27 @@ export class StoryService {
       sprintId,
       status,
     });
+  }
+
+  accept(storyId: number) {
+    return this.http.post<Story>(`${this.detailUrl(storyId)}/accept`, null);
+  }
+
+  discard(storyId: number) {
+    return this.http.post<void>(`${this.detailUrl(storyId)}/discard`, null);
+  }
+
+  /** What is left to accept of a request. */
+  acceptBatch(batchId: string) {
+    return this.http.post<{ stories: Story[] }>(
+      `${API}/batches/${batchId}/accept`,
+      null,
+    );
+  }
+
+  /** All that a request did, except what somebody changed afterwards. */
+  undoBatch(batchId: string) {
+    return this.http.post<UndoResult>(`${API}/batches/${batchId}/undo`, null);
   }
 
   archive(storyId: number) {

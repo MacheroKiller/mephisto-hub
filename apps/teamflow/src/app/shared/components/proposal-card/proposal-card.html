@@ -1,0 +1,47 @@
+<div class="proposal-card__top">
+  <span class="proposal-card__ref">#{{ story().ref }}</span>
+  <span class="proposal-card__author">
+    <app-icon name="smart-toy" [size]="18" />
+    <span class="ds-visually-hidden">Proposed by</span>
+    {{ proposal().author }}
+  </span>
+  @if (assignee(); as assignee) {
+  <app-avatar [user]="assignee" />
+  }
+</div>
+<h3 class="proposal-card__title">
+  <a
+    class="proposal-card__link"
+    [id]="'story-' + story().id"
+    [routerLink]="url()"
+    >{{ story().title }}</a
+  >
+</h3>
+@if (summary(); as summary) {
+<span class="proposal-card__description">{{ summary }}</span>
+}
+<div class="proposal-card__actions">
+  <button
+    class="proposal-card__action tf-button tf-button--primary"
+    type="button"
+    [attr.aria-label]="'Accept story ' + story().ref"
+    (click)="accept.emit()"
+  >
+    Accept
+  </button>
+  <a
+    class="proposal-card__action tf-button"
+    [attr.aria-label]="'Edit story ' + story().ref"
+    [routerLink]="url()"
+    [queryParams]="{ edit: true }"
+    >Edit</a
+  >
+  <button
+    class="proposal-card__action proposal-card__action--last tf-button tf-button--quiet"
+    type="button"
+    [attr.aria-label]="'Discard story ' + story().ref"
+    (click)="discard.emit()"
+  >
+    Discard
+  </button>
+</div>

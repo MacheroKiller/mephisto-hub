@@ -15,10 +15,12 @@ export interface FakeStory {
   createdAt: string;
   updatedAt: string;
   archivedAt: string | null;
+  proposal: { author: string; userId: number; batchId: string } | null;
 }
 
 export interface FakeToken {
   id: number;
+  kind: 'PROGRAM' | 'ASSISTANT';
   name: string;
   hint: string;
   scope: 'READ' | 'READ_WRITE';
@@ -57,6 +59,10 @@ export class FakeApi {
   readonly archived: FakeStory[] = [];
   readonly tokens: FakeToken[] = [];
   private listsAllowed = Promise.resolve();
+  /** Grows with each change, as the ids of the real one. */
+  private lastChange = 1;
+  private toldChange = 1;
+  private readonly boards: ((changed: number) => void)[] = [];
 
   /** Answers every call of the page, which starts with an open session. */
   async install(page: Page): Promise<void> {
@@ -90,6 +96,7 @@ export class FakeApi {
   addToken(values: Partial<FakeToken> = {}): FakeToken {
     const token: FakeToken = {
       id: Math.max(0, ...this.tokens.map((t) => t.id)) + 1,
+      kind: 'PROGRAM',
       name: 'Weekly report',
       hint: 'tf_pat_…x9Qe',
       scope: 'READ',
@@ -112,7 +119,24 @@ export class FakeApi {
   /** As if another person had saved the story from another computer. */
   editAsSomeoneElse(id: number, values: Partial<FakeStory>): void {
     const story = this.find(id);
-    if (story) Object.assign(story, values, { version: story.version + 1 });
+    if (!story) return;
+    Object.assign(story, values, { version: story.version + 1 });
+    this.changed(id);
+  }
+
+  /** As if an assistant had proposed several stories in one request. */
+  propose(titles: string[], sprintId: number | null = SPRINT.id): void {
+    const batchId = `batch-${this.lastChange}`;
+    const proposal = { author: 'Claude', userId: 1, batchId };
+    titles.forEach((title) => this.create({ title, sprintId, proposal }));
+    this.changed();
+  }
+
+  /** The open boards learn it, as from the real server. */
+  private changed(storyId?: number): void {
+    this.lastChange++;
+    if (this.boards.length) this.toldChange = this.lastChange;
+    this.boards.splice(0).forEach((tell) => tell(storyId ?? 0));
   }
 
   titles(status: Status): string[] {
@@ -142,6 +166,7 @@ export class FakeApi {
       createdAt: now,
       updatedAt: now,
       archivedAt: null,
+      proposal: null,
       ...values,
     };
     this.stories.push(story);
@@ -152,7 +177,7 @@ export class FakeApi {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace('/api/v1', '');
     const body = request.postDataJSON() ?? {};
-    const call = `${request.method()} ${path.replace(/\/\d+/, '/:id')}`;
+    const call = `${request.method()} ${path.replace(/\/(\d+|batch-\d+)/, '/:id')}`;
     const story = this.find(Number(path.match(/\/stories\/(\d+)/)?.[1]));
     if (call.includes('/stories/:id') && !call.endsWith('/restore') && !story) {
       return route.fulfill({ status: 404 });
@@ -180,6 +205,34 @@ export class FakeApi {
         this.stories.push({ ...restored, archivedAt: null });
         return route.fulfill({ json: restored });
       }
+      // A fulfilled route cannot stay open: it ends with each event, and the
+      // page connects again.
+      case 'GET /projects/:id/events': {
+        // What changed while it was away is told at once.
+        const isLate = this.toldChange < this.lastChange;
+        this.toldChange = this.lastChange;
+        const storyId = isLate
+          ? 0
+          : await new Promise<number>((tell) => this.boards.push(tell));
+        return route.fulfill({
+          contentType: 'text/event-stream',
+          body: `id:${this.lastChange}\ndata:${JSON.stringify(storyId ? { storyId } : {})}\n\n`,
+        });
+      }
+      case 'POST /batches/:id/accept': {
+        const stories = this.stories.filter((s) =>
+          path.includes(`/${s.proposal?.batchId}/`),
+        );
+        stories.forEach((s) => (s.proposal = null));
+        return route.fulfill({ json: { stories } });
+      }
+      case 'POST /batches/:id/undo': {
+        const stories = this.stories.filter((s) =>
+          path.includes(`/${s.proposal?.batchId}/`),
+        );
+        stories.forEach((s) => this.remove(s));
+        return route.fulfill({ json: { undone: stories.length, kept: [] } });
+      }
       case 'GET /tokens':
         await this.listsAllowed;
         return route.fulfill({ json: page(this.tokens) });
@@ -188,7 +241,11 @@ export class FakeApi {
           status: 201,
           json: {
             token: NEW_TOKEN,
-            details: this.addToken({ name: body.name, scope: body.scope }),
+            details: this.addToken({
+              kind: body.kind,
+              name: body.name,
+              scope: body.scope,
+            }),
           },
         });
       case 'DELETE /tokens/:id': {
@@ -209,6 +266,14 @@ export class FakeApi {
         return route.fulfill({
           json: { story, project: PROJECT, sprint: SPRINT, members: MEMBERS },
         });
+      case 'GET /stories/:id/history':
+        return route.fulfill({ json: page([]) });
+      case 'POST /stories/:id/accept':
+        story.proposal = null;
+        return route.fulfill({ json: story });
+      case 'POST /stories/:id/discard':
+        this.remove(story);
+        return route.fulfill({ status: 204 });
       case 'PUT /stories/:id':
         if (body.version !== story.version) {
           return route.fulfill({ status: 409 });
@@ -239,6 +304,7 @@ export class FakeApi {
       project: PROJECT,
       sprint: SPRINT,
       members: MEMBERS,
+      lastChange: this.lastChange,
       stories: this.stories.filter((s) => s.sprintId === sprintId),
     };
   }

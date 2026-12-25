@@ -1,0 +1,54 @@
+<dialog #dialog class="tf-dialog" [attr.aria-labelledby]="id">
+  <div class="tf-dialog__form">
+    @if (kept(); as kept) {
+    <h2 class="tf-dialog__title" [id]="id">Request undone</h2>
+    <span class="undo-request__text"
+      >These changes came after it, so they stay:</span
+    >
+    <ul class="undo-request__kept">
+      @for (story of kept; track story.ref) {
+      <li class="undo-request__story">
+        <span class="undo-request__title"
+          ><span class="undo-request__ref">#{{ story.ref }}</span> {{
+          story.title }}</span
+        >
+        @for (change of story.changes; track change) {
+        <span class="undo-request__text">{{ change }}</span>
+        }
+      </li>
+      }
+    </ul>
+    <footer class="tf-dialog__footer">
+      <button
+        class="tf-button tf-button--primary"
+        type="button"
+        (click)="close()"
+      >
+        Close
+      </button>
+    </footer>
+    } @else {
+    <h2 class="tf-dialog__title" [id]="id">
+      Undo the request of {{ author() }}?
+    </h2>
+    <span class="undo-request__text"
+      >Its new stories go away, also the ones you accepted, and the rest goes
+      back to how it was. What somebody changed afterwards stays.</span
+    >
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+    <footer class="tf-dialog__footer">
+      <button class="tf-button" type="button" (click)="close()">Cancel</button>
+      <button
+        class="tf-button tf-button--primary"
+        type="button"
+        [disabled]="isWorking()"
+        (click)="undo()"
+      >
+        {{ isWorking() ? 'Undoing…' : 'Undo request' }}
+      </button>
+    </footer>
+    }
+  </div>
+</dialog>
