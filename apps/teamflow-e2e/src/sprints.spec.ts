@@ -74,6 +74,7 @@ test('finishing a sprint moves what is left and leaves a report', async ({
   const dialog = page.getByRole('dialog', { name: 'Finish Sprint 14?' });
   await expect(dialog.getByText('1 story done stays in it')).toBeVisible();
   await expect(dialog.getByLabel('1 story not done goes to')).toHaveValue('15');
+  await expect(dialog.getByText('Each one keeps its column')).toBeVisible();
   const finish = dialog.getByRole('button', { name: 'Finish sprint' });
   await finish.click();
   await expect(dialog.getByText('Choose what to do with them')).toBeVisible();
@@ -96,6 +97,48 @@ test('finishing a sprint moves what is left and leaves a report', async ({
   await expect(story.getByRole('button', { name: 'Edit' })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL('/sprints/14');
+});
+
+test('what was started keeps its column in the next sprint', async ({
+  page,
+  api,
+}) => {
+  api.addSprint();
+  api.add(['Validate the tax id'], 'TODO', 15);
+  api.add(['Refund by store credit'], 'IN_PROGRESS');
+  api.add(['Offer gift cards']);
+  await page.goto('/sprints');
+  await page.getByRole('button', { name: 'Finish Sprint 14' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Finish Sprint 14?' });
+  await dialog.getByRole('button', { name: 'Finish sprint' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto('/sprints/15');
+  const rows = page.getByRole('main').getByRole('listitem');
+  await expect(rows.nth(1)).toContainText('Refund by store credit');
+  await expect(rows.nth(1)).toContainText('In progress');
+  await expect(page.getByText('In progress')).toHaveCount(1);
+
+  // Its order is one single list, whatever the column of each story.
+  await page.getByRole('button', { name: 'Move story 2' }).click();
+  await page.getByRole('menuitem', { name: 'Move up' }).click();
+  await expect(rows.first()).toContainText('Refund by store credit');
+  await expect.poll(() => api.stories[0].title).toBe('Refund by store credit');
+  expect(api.stories[0]).toMatchObject({ sprintId: 15, status: 'IN_PROGRESS' });
+});
+
+test('in the backlog, what was started goes back to Todo', async ({
+  page,
+  api,
+}) => {
+  api.add(['Refund by store credit'], 'IN_PROGRESS');
+  await page.goto('/sprints');
+  await page.getByRole('button', { name: 'Finish Sprint 14' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Finish Sprint 14?' });
+  await expect(dialog.getByText('they go back to Todo')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Finish sprint' }).click();
+  await expect(dialog).toBeHidden();
+  expect(api.stories[0]).toMatchObject({ sprintId: null, status: 'TODO' });
 });
 
 test('a planned sprint gets stories, and its place shows everywhere', async ({

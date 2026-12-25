@@ -25,6 +25,12 @@ describe('placeStory', () => {
     expect(columns(placeStory(STORIES, id, status, index))).toEqual(expected);
   });
 
+  it('orders a list without columns, where each story keeps its own', () => {
+    const placed = placeStory(STORIES, 4, null, 1);
+    expect(placed.map((s) => s.id)).toEqual([1, 4, 2, 3]);
+    expect(placed[1].status).toBe('TODO');
+  });
+
   it('changes nothing when the story is not there', () => {
     expect(placeStory(STORIES, 99, 'DONE', 0)).toBe(STORIES);
   });

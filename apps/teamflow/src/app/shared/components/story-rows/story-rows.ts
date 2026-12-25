@@ -54,7 +54,7 @@ export class StoryRows {
 
   protected onShift(story: Story, step: -1 | 1): void {
     const index = this.stories().indexOf(story);
-    this.list.place(story.id, story.status, index + step);
+    this.list.place(story.id, null, index + step);
     this.list.save(story);
     this.focusLater(`story-${story.id}`);
   }

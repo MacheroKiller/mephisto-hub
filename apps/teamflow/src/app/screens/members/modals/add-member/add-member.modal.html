@@ -1,0 +1,61 @@
+<dialog
+  #dialog
+  class="tf-dialog"
+  aria-labelledby="add-member-title"
+  (close)="open.set(false)"
+>
+  <form class="tf-dialog__form" novalidate (submit)="onSubmit($event)">
+    <header class="tf-dialog__header">
+      <h2 class="tf-dialog__title" id="add-member-title">Add a member</h2>
+      <button
+        class="tf-icon-button"
+        type="button"
+        aria-label="Close"
+        (click)="open.set(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    </header>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="member-username"
+        >Their username</label
+      >
+      <input
+        class="tf-field__control"
+        id="member-username"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-describedby="member-username-error member-note"
+        [attr.aria-invalid]="usernameError() !== null"
+        [formField]="memberForm.username"
+      />
+      <span class="tf-field__error" id="member-username-error"
+        >{{ usernameError() }}</span
+      >
+    </div>
+
+    <span class="add-member__note" id="member-note"
+      >They need an account first. They will see and change every project of
+      this workspace.</span
+    >
+
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+
+    <footer class="tf-dialog__footer">
+      <button class="tf-button" type="button" (click)="open.set(false)">
+        Cancel
+      </button>
+      <button
+        class="tf-button tf-button--primary"
+        type="submit"
+        [disabled]="memberForm().submitting()"
+      >
+        {{ memberForm().submitting() ? 'Adding…' : 'Add member' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

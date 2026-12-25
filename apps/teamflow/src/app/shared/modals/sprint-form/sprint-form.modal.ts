@@ -1,4 +1,3 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -23,6 +22,7 @@ import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
 import { Sprint } from '../../../core/models/sprint.model';
 import { SprintService } from '../../../core/services/sprint/sprint.service';
+import { conflictMessage } from '../../../core/utils/api-error.util';
 import { firstError } from '../../../core/utils/first-error.util';
 
 /** Inputs only handle text: what is empty goes to the server as null. */
@@ -112,7 +112,7 @@ export class SprintFormModal {
           this.open.set(false);
           this.saved.emit(saved);
         } catch (error) {
-          this.failure.set(describe(error));
+          this.failure.set(describe(error, sprint !== undefined));
         }
         return undefined;
       },
@@ -136,11 +136,10 @@ export class SprintFormModal {
   }
 }
 
-function describe(error: unknown): string {
-  const isClosed =
-    error instanceof HttpErrorResponse &&
-    error.status === HttpStatusCode.Conflict;
-  return isClosed
+function describe(error: unknown, isEdit: boolean): string {
+  const conflict = conflictMessage(error);
+  if (!conflict) return 'Could not save the sprint. Try again.';
+  return isEdit
     ? 'Somebody finished this sprint, so it cannot change.'
-    : 'Could not save the sprint. Try again.';
+    : conflict;
 }

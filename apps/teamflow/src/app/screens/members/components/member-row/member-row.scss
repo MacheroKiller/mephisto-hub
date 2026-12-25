@@ -1,0 +1,43 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 68px;
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2)
+    var(--ds-space-4);
+}
+
+.member-row {
+  &__main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  &__you {
+    color: var(--tf-text-muted);
+    font-weight: 400;
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ds-space-4);
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+
+  &__username {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+}

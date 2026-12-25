@@ -1,0 +1,66 @@
+<app-entry-page>
+  <form class="sign-up" novalidate (submit)="onSubmit($event)">
+    <h2 class="sign-up__title">Create your account</h2>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="display-name">Your name</label>
+      <input
+        class="tf-field__control"
+        id="display-name"
+        autocomplete="name"
+        aria-describedby="display-name-error"
+        [attr.aria-invalid]="nameError() !== null"
+        [formField]="accountForm.displayName"
+      />
+      <span class="tf-field__error" id="display-name-error"
+        >{{ nameError() }}</span
+      >
+    </div>
+
+    <div class="tf-field">
+      <label class="tf-field__label" for="username">Username</label>
+      <input
+        class="tf-field__control"
+        id="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-describedby="username-error"
+        [attr.aria-invalid]="usernameError() !== null"
+        [formField]="accountForm.username"
+      />
+      <span class="tf-field__error" id="username-error"
+        >{{ usernameError() }}</span
+      >
+    </div>
+
+    <app-password-field
+      label="Password"
+      fieldId="password"
+      autocomplete="new-password"
+      hint="10 characters or more"
+      [field]="accountForm.password"
+    />
+
+    <span class="sign-up__notice"
+      ><strong class="sign-up__strong">Keep your password safe.</strong> We do
+      not ask for an email, so nobody can recover it for you.</span
+    >
+
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+
+    <button
+      class="tf-button tf-button--primary"
+      type="submit"
+      [disabled]="accountForm().submitting()"
+    >
+      {{ accountForm().submitting() ? 'Creating…' : 'Create account' }}
+    </button>
+  </form>
+  <span class="sign-up__other"
+    >Already have an account?
+    <a class="sign-up__link" routerLink="/login">Log in</a></span
+  >
+</app-entry-page>

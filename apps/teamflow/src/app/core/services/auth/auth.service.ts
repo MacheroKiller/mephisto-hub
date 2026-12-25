@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
-import { tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { API } from '../../constants/api.constant';
 import { isTokenUsable } from '../../utils/is-token-usable.util';
+import { readSession } from '../../utils/read-session.util';
 
 const TOKEN_STORAGE_KEY = 'teamflow-auth-token';
 
@@ -12,6 +13,16 @@ export const LOGIN_ENDPOINT = `${API}/auth/login`;
 interface LoginRequest {
   username: string;
   password: string;
+}
+
+export interface NewAccount extends LoginRequest {
+  displayName: string;
+}
+
+export interface PasswordChange {
+  currentPassword: string;
+  newPassword: string;
+  revokeTokens: boolean;
 }
 
 interface LoginResponse {
@@ -27,24 +38,46 @@ export class AuthService {
     localStorage.getItem(TOKEN_STORAGE_KEY),
   );
   readonly token = this.storedToken.asReadonly();
+  /** Unlike the token, it stays the same when the password changes. */
+  readonly isOpen = computed(() => this.storedToken() !== null);
 
   private readonly expired = signal(false);
   /** True when the login appears because the session ended on its own. */
   readonly sessionExpired = this.expired.asReadonly();
 
-  login(username: string, password: string) {
-    return this.http
-      .post<LoginResponse>(LOGIN_ENDPOINT, {
+  constructor() {
+    // Changing the password in another tab renews the session of all of them.
+    addEventListener('storage', ({ key, newValue }) => {
+      const current = this.storedToken();
+      if (key !== TOKEN_STORAGE_KEY || !newValue || !current) return;
+      const user = readSession(current)?.username;
+      if (user && user === readSession(newValue)?.username) {
+        this.storedToken.set(newValue);
+      }
+    });
+  }
+
+  login(username: string, password: string): Observable<LoginResponse> {
+    return this.open(
+      this.http.post<LoginResponse>(LOGIN_ENDPOINT, {
         username,
         password,
-      } satisfies LoginRequest)
-      .pipe(
-        tap((response) => {
-          this.storedToken.set(response.token);
-          this.expired.set(false);
-          localStorage.setItem(TOKEN_STORAGE_KEY, response.token);
-        }),
-      );
+      } satisfies LoginRequest),
+    );
+  }
+
+  /** The new account is already in. */
+  signUp(account: NewAccount): Observable<LoginResponse> {
+    return this.open(
+      this.http.post<LoginResponse>(`${API}/auth/signup`, account),
+    );
+  }
+
+  /** The other sessions close; this one goes on with another token. */
+  changePassword(change: PasswordChange): Observable<LoginResponse> {
+    return this.open(
+      this.http.put<LoginResponse>(`${API}/me/password`, change),
+    );
   }
 
   logout(): void {
@@ -80,6 +113,16 @@ export class AuthService {
     return this.router.createUrlTree(['/login'], {
       queryParams: returnUrl === '/' ? {} : { returnUrl },
     });
+  }
+
+  private open(request: Observable<LoginResponse>): Observable<LoginResponse> {
+    return request.pipe(
+      tap(({ token }) => {
+        this.storedToken.set(token);
+        this.expired.set(false);
+        localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      }),
+    );
   }
 
   private clearToken(): void {

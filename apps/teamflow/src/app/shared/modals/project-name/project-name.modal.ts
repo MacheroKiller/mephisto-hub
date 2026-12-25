@@ -22,6 +22,7 @@ import { Icon } from '@mephisto-hub/design-system-ui';
 import { API } from '../../../core/constants/api.constant';
 import { Page } from '../../../core/models/page.model';
 import { ProjectService } from '../../../core/services/project/project.service';
+import { conflictMessage } from '../../../core/utils/api-error.util';
 import { firstError } from '../../../core/utils/first-error.util';
 
 export type ProjectAction = 'create' | 'rename';
@@ -48,7 +49,7 @@ export class ProjectNameModal {
     viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly isNew = signal(true);
-  protected readonly failed = signal(false);
+  protected readonly failure = signal<string | null>(null);
 
   private readonly workspaceList = httpResource<Page<Workspace>>(() =>
     this.action() === 'create' ? `${API}/workspaces?size=100` : undefined,
@@ -88,7 +89,7 @@ export class ProjectNameModal {
 
   protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
-    this.failed.set(false);
+    this.failure.set(null);
 
     await submit(this.projectForm, {
       onInvalid: () => this.projectForm.name().focusBoundControl(),
@@ -107,8 +108,13 @@ export class ProjectNameModal {
             await this.router.navigateByUrl('/');
           }
           this.action.set(null);
-        } catch {
-          this.failed.set(true);
+        } catch (error) {
+          this.failure.set(
+            conflictMessage(error) ??
+              (this.isNew()
+                ? 'Could not create the project. Try again.'
+                : 'Could not rename the project. Try again.'),
+          );
         }
         return undefined;
       },
@@ -118,7 +124,7 @@ export class ProjectNameModal {
   private start(action: ProjectAction): void {
     const current = this.projectService.current();
     this.isNew.set(action === 'create');
-    this.failed.set(false);
+    this.failure.set(null);
     this.projectForm().reset({
       name: action === 'rename' ? (current?.name ?? '') : '',
       workspaceId: String(current?.workspaceId ?? ''),

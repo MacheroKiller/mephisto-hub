@@ -17,7 +17,7 @@ export class ProjectService {
 
   /** The projects of the user. It empties when the session ends. */
   readonly projects = httpResource<Project[]>(
-    () => (this.authService.token() ? PROJECTS_URL : undefined),
+    () => (this.authService.isOpen() ? PROJECTS_URL : undefined),
     { parse: (page) => (page as Page<Project>).items },
   );
 

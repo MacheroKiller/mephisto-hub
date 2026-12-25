@@ -81,6 +81,12 @@
     }
   }
 
+  &__column {
+    color: var(--tf-progress);
+    font-size: var(--tf-fs-small);
+    white-space: nowrap;
+  }
+
   &__add,
   &__menu {
     position: relative;

@@ -5,6 +5,7 @@ import {
   CdkMenuTrigger,
 } from '@angular/cdk/menu';
 import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { ProjectService } from '../../../core/services/project/project.service';
 import {
@@ -29,6 +30,7 @@ import { Toast } from '../toast/toast';
   styleUrl: './project-menu.scss',
 })
 export class ProjectMenu {
+  private readonly router = inject(Router);
   protected readonly projectService = inject(ProjectService);
 
   protected readonly project = this.projectService.current;
@@ -39,4 +41,8 @@ export class ProjectMenu {
   );
 
   protected readonly action = signal<ProjectAction | null>(null);
+
+  protected openMembers(): void {
+    this.router.navigateByUrl('/members');
+  }
 }

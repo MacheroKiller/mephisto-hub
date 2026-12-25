@@ -1,12 +1,5 @@
-<app-theme-toggle class="login__theme" />
-
-<main class="login">
-  <form class="login__form" novalidate (submit)="onSubmit($event)">
-    <h1 class="login__title">
-      <app-icon class="login__logo" name="grid-view" />
-      TEAMFLOW
-    </h1>
-
+<app-entry-page>
+  <form class="login" novalidate (submit)="onSubmit($event)">
     @if (sessionExpired() && !errorMessage()) {
     <span class="login__notice" role="status"
       >Your session expired. Log in to continue.</span
@@ -61,4 +54,8 @@
       {{ loginForm().submitting() ? 'Logging in…' : 'Log in' }}
     </button>
   </form>
-</main>
+  <span class="login__other"
+    >New here?
+    <a class="login__link" routerLink="/signup">Create an account</a></span
+  >
+</app-entry-page>

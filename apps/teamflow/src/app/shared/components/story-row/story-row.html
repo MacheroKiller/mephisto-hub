@@ -4,6 +4,9 @@
     >{{ story().title }}</a
   >
 </h2>
+@if (startedIn(); as column) {
+<span class="story-row__column">{{ column }}</span>
+}
 <app-avatar class="story-row__avatar" [user]="assignee()" />
 @if (quickSprint(); as sprint) {
 <button

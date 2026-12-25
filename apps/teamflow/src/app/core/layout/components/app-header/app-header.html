@@ -48,6 +48,15 @@
       class="tf-menu__item"
       type="button"
       cdkMenuItem
+      (cdkMenuItemTriggered)="startPasswordChange()"
+    >
+      <app-icon name="password" [size]="18" />
+      Change password
+    </button>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
       (cdkMenuItemTriggered)="authService.logout()"
     >
       <app-icon name="logout" [size]="18" />
@@ -55,3 +64,19 @@
     </button>
   </div>
 </ng-template>
+
+@defer (when isChangingPassword(); prefetch on idle) {
+<app-change-password-modal
+  [(open)]="isChangingPassword"
+  [username]="me()?.username"
+  (changed)="onPasswordChanged($event)"
+/>
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} @if (notice(); as notice) {
+<app-toast role="status" [canDismiss]="true" (dismissed)="this.notice.set(null)"
+  >{{ notice }}</app-toast
+>
+}

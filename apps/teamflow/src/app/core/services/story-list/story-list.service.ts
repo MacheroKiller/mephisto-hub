@@ -113,10 +113,11 @@ export abstract class StoryListService {
       let isConnected = false;
       onCleanup(
         this.liveService.follow(projectId, (change) => {
-          // Anything may have changed, also the projects. The first one only
-          // says that it is connected.
+          // Anything may have changed, also the projects and the people. The
+          // first one only says that it is connected.
           if (change.storyId === null && isConnected) {
             this.projectService.refresh();
+            this.refresh();
           }
           isConnected = true;
           this.newestChange.update((id) => Math.max(id, change.id));
@@ -146,8 +147,11 @@ export abstract class StoryListService {
     this.mustRead.set(true);
   }
 
-  /** Moves the story on the screen only; `save` tells the server. */
-  place(storyId: number, status: StoryStatus, index: number): void {
+  /**
+   * Moves the story on the screen only; `save` tells the server. A list without
+   * columns has no `status` to give.
+   */
+  place(storyId: number, status: StoryStatus | null, index: number): void {
     // A card that goes to another column is new there, and would arrive again.
     this.arrivals.set(new Map());
     this.update((stories) => placeStory(stories, storyId, status, index));

@@ -43,10 +43,8 @@
       </div>
     </div>
 
-    @if (failed()) {
-    <span class="tf-field__error" role="alert"
-      >Could not create the story. Try again.</span
-    >
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
     }
 
     <footer class="tf-dialog__footer">

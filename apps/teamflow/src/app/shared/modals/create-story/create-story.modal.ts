@@ -19,6 +19,7 @@ import {
 } from '../../../core/models/story-draft.model';
 import { Story } from '../../../core/models/story.model';
 import { StoryListService } from '../../../core/services/story-list/story-list.service';
+import { conflictMessage } from '../../../core/utils/api-error.util';
 import { StoryFields } from '../../components/story-fields/story-fields';
 
 /** Closing it keeps what was written; only creating the story clears it. */
@@ -37,7 +38,7 @@ export class CreateStoryModal {
     viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly fields = viewChild.required(StoryFields);
 
-  protected readonly failed = signal(false);
+  protected readonly failure = signal<string | null>(null);
   protected readonly draft = signal({
     story: { ...EMPTY_DRAFT },
     /** The id of a sprint. Empty is the backlog. */
@@ -63,7 +64,7 @@ export class CreateStoryModal {
 
   protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
-    this.failed.set(false);
+    this.failure.set(null);
 
     await submit(this.storyForm, {
       onInvalid: () => this.fields().focus(),
@@ -76,8 +77,10 @@ export class CreateStoryModal {
           this.storyForm().reset({ story: { ...EMPTY_DRAFT }, place });
           this.open.set(false);
           this.created.emit(created);
-        } catch {
-          this.failed.set(true);
+        } catch (error) {
+          this.failure.set(
+            conflictMessage(error) ?? 'Could not create the story. Try again.',
+          );
         }
         return undefined;
       },

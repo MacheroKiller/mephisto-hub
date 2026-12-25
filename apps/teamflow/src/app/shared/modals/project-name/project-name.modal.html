@@ -54,11 +54,8 @@
     <span class="tf-field__error" role="alert"
       >You do not belong to any workspace yet.</span
     >
-    } @else if (failed()) {
-    <span class="tf-field__error" role="alert"
-      >{{ isNew() ? 'Could not create the project. Try again.' : 'Could not
-      rename the project. Try again.' }}</span
-    >
+    } @else if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
     }
 
     <footer class="tf-dialog__footer">

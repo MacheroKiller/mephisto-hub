@@ -24,6 +24,7 @@
         <select
           class="tf-field__control tf-select__control"
           [id]="id + '-place'"
+          [attr.aria-describedby]="id + '-place-note'"
           [formField]="endingForm.moveTo"
         >
           @for (sprint of planned(); track sprint.id) {
@@ -33,6 +34,9 @@
         </select>
         <app-icon class="tf-select__arrow" name="keyboard-arrow-down" />
       </div>
+      <span class="finish-sprint__note" [id]="id + '-place-note'"
+        >{{ placeNote() }}</span
+      >
     </div>
     } @if (summary.proposals) {
     <fieldset

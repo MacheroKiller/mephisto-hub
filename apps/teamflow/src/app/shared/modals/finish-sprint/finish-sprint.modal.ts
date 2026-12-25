@@ -93,6 +93,13 @@ export class FinishSprintModal {
   protected readonly proposalsError = computed(() =>
     firstError(this.endingForm.proposals()),
   );
+  /** What was started stays started, unless nobody will work on it now. */
+  protected readonly placeNote = computed(() => {
+    if (!this.unfinished()) return null;
+    return this.draft().moveTo
+      ? 'Each one keeps its column for when that sprint starts.'
+      : 'In the backlog they go back to Todo.';
+  });
   protected readonly hasLeftovers = computed(
     () => this.unfinished() > 0 || (this.summary()?.proposals ?? 0) > 0,
   );

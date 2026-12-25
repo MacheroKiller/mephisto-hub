@@ -1,7 +1,8 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
+import { COLUMNS } from '../../../core/constants/columns.constant';
 import { Sprint } from '../../../core/models/sprint.model';
 import { Story } from '../../../core/models/story.model';
 import { User } from '../../../core/models/user.model';
@@ -24,6 +25,14 @@ export class StoryRow {
   readonly canGoToBacklog = input(false);
   readonly isFirst = input(false);
   readonly isLast = input(false);
+
+  /** Of what started in another sprint: its place on the board from day one. */
+  protected readonly startedIn = computed(() => {
+    const { status } = this.story();
+    return status === 'TODO'
+      ? null
+      : COLUMNS.find((c) => c.status === status)?.label;
+  });
 
   /** To a sprint, or to the backlog (null). */
   readonly transfer = output<number | null>();

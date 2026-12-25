@@ -9,6 +9,11 @@
     color: var(--tf-text-muted);
   }
 
+  &__note {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+
   &__bar {
     width: 60%;
   }

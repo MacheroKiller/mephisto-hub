@@ -1,0 +1,58 @@
+@use 'ds' as *;
+
+.entry-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--ds-space-14) var(--tf-page-padding);
+
+  // A laptop, where a long form would not fit whole.
+  @media (max-height: 700px) {
+    padding-block: var(--ds-space-5);
+  }
+
+  &__theme {
+    position: absolute;
+    top: var(--ds-space-2);
+    right: var(--tf-page-padding);
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+    width: 100%;
+    max-width: var(--entry-page-width, 360px);
+    padding: var(--ds-space-8);
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+
+    @media (max-height: 700px) {
+      padding-block: var(--ds-space-5);
+    }
+
+    @include phone {
+      max-width: none;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    margin: 0 0 var(--ds-space-2);
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__logo {
+    color: var(--tf-accent);
+  }
+}

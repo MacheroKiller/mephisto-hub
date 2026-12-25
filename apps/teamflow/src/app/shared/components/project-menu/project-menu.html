@@ -50,6 +50,15 @@
       <app-icon name="edit" [size]="18" />
       Rename project
     </button>
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="openMembers()"
+    >
+      <app-icon name="group" [size]="18" />
+      Members
+    </button>
   </div>
 </ng-template>
 
