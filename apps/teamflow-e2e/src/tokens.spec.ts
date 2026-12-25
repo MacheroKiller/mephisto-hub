@@ -103,13 +103,32 @@ test('nothing moves when the tokens arrive', async ({ page, api }) => {
   expect(await places(...fixed, rows, rows.nth(1))).toEqual(before);
 });
 
-test('a token for an assistant says what it is', async ({ page }) => {
+test('a token for an assistant tells how to connect it', async ({ page }) => {
   await page.goto('/tokens');
   await page.getByRole('button', { name: 'New token' }).click();
   await page.getByRole('radio', { name: 'AI assistant' }).check();
   await expect(page.getByText('proposals until you accept them')).toBeVisible();
   await page.getByLabel('Name of the assistant').fill('Claude');
   await page.getByRole('button', { name: 'Create token' }).click();
+
+  const { origin } = new URL(page.url());
+  const header = `Authorization: Bearer ${NEW_TOKEN}`;
+  await expect(
+    page.getByText(`${origin}/api/mcp`, { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(header, { exact: true })).toBeVisible();
+  const command = page.getByText('claude mcp add');
+  await expect(command).toContainText(`${origin}/api/mcp`);
+  await expect(command).toContainText(`--header "${header}"`);
+  for (const name of ['Command for Claude Code', 'MCP server address']) {
+    await expect(
+      page.getByRole('button', { name: `Copy: ${name}` }),
+    ).toBeVisible();
+  }
+  await expect(page.getByText('Try it')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'I have copied it' }).click();
+  await expect(page.getByText(NEW_TOKEN)).toHaveCount(0);
   await expect(
     page.getByRole('listitem').filter({ hasText: 'Claude' }),
   ).toContainText('AI assistant');
