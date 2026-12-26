@@ -23,6 +23,7 @@
   background: none;
   color: var(--tf-text);
   font-weight: 500;
+  text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
@@ -108,6 +109,22 @@
   &:hover {
     background-color: var(--tf-surface-high);
     color: var(--tf-text);
+  }
+}
+
+// An action that reads as a link, beside a text or under a form.
+.tf-text-button {
+  @include button-reset;
+
+  min-height: 44px;
+  padding: 0;
+  color: var(--tf-accent);
+  font: inherit;
+  font-size: var(--tf-fs-small);
+  text-decoration: underline;
+
+  &:disabled {
+    cursor: progress;
   }
 }
 
@@ -273,9 +290,31 @@
     }
   }
 
+  &__hint {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+
   &__error {
     color: var(--tf-error);
     font-size: var(--tf-fs-small);
+  }
+}
+
+// A native checkbox with its text, which can be pressed too.
+.tf-check {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 44px;
+  cursor: pointer;
+
+  &__box {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--tf-accent);
   }
 }
 
