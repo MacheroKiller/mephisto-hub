@@ -2,7 +2,7 @@
 
 # Mephisto Hub
 
-A portfolio and the apps it links to, in one Nx monorepo.<br>
+A portfolio and TeamFlow, one of the projects it shows, in one Nx monorepo.<br>
 Built, deployed and hosted end to end by one person.
 
 [![Hub](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-hub.yml/badge.svg)](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-hub.yml)
@@ -21,10 +21,13 @@ Built, deployed and hosted end to end by one person.
 
 ## Projects
 
-| Project | What it is | Frontend | Backend |
+| Project | What it is | Code | State |
 | --- | --- | --- | --- |
-| [**Mephisto Hub**](https://hub.amuryllis.com) | The portfolio. It reads the list of projects from its API and links to each one. | [`apps/hub`](apps/hub) | [mephisto-hub-backend](https://github.com/MacheroKiller/mephisto-hub-backend) |
-| [**TeamFlow**](https://teamflow.amuryllis.com) | A sprint board where Claude can work through MCP, and people decide what gets in. | [`apps/teamflow`](apps/teamflow) | [teamflow-backend](https://github.com/MacheroKiller/teamflow-backend) |
+| [**TeamFlow**](https://teamflow.amuryllis.com) | A sprint board where Claude can work through MCP, and people decide what gets in. | [`apps/teamflow`](apps/teamflow)<br>[teamflow-backend](https://github.com/MacheroKiller/teamflow-backend) | Deployed |
+| [**Mephisto Hub**](https://hub.amuryllis.com) | The portfolio. It reads the list of projects from its API and links to each one. | [`apps/hub`](apps/hub)<br>[mephisto-hub-backend](https://github.com/MacheroKiller/mephisto-hub-backend) | Deployed |
+| **stark-bot** | A WhatsApp bot for groups: it counts messages, helps admins moderate and writes a weekly summary with AI. | [stark-bot](https://github.com/MacheroKiller/stark-bot) | Deployed on Railway |
+| **sprint-reporter** | A command-line tool that reads sprint stories from Taiga and drafts the report with a local AI model. | [sprint-reporter](https://github.com/MacheroKiller/sprint-reporter) | In progress. Pending: tests, and exporting the report to a file |
+| **Shiori** | A project to learn Rust: it follows anime releases on AniList and announces what is new on Telegram. | [shiori](https://github.com/MacheroKiller/shiori) | In progress, runs locally. Pending: tests, CI and deployment |
 
 <div align="center">
   <a href="apps/teamflow"><img src="apps/teamflow/docs/demo.gif" width="560" alt="Claude proposes five stories in TeamFlow, a person accepts them and moves one to In progress"></a>
@@ -89,4 +92,4 @@ bunx nx graph                    # how they depend on each other
 
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 Amin Esteban Barbosa Vargas

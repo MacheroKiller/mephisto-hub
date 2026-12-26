@@ -55,10 +55,10 @@ It can list, read, propose, edit, assign and move stories, and read the report o
 
 | Decision | Why |
 | --- | --- |
-| What an assistant creates is a proposal, and the server is the one that decides it. | A rule written only in the prompt or in the web can be skipped. This one depends on the kind of token. |
+| What an assistant creates is a proposal, and a person decides what gets into the board. | An AI sometimes repeats stories or misunderstands what was asked. The server applies the rule by the kind of token, so no prompt can skip it. |
 | The web, the scripts and the MCP server share the same services. | A rule is written and tested once. |
 | The changes arrive with Server-Sent Events, and an event says only what changed, not how. | The board reads the data again with its usual permissions, so a stream can never show too much. |
-| Each story has a version. If two people edit it, whoever saves second sees the difference and only replaces the fields that they changed. | Nobody loses work without knowing it. |
+| Each story has a version. If two people edit it, whoever saves second sees the difference and only replaces the fields that they changed. | Nobody loses what they wrote, and nobody deletes the change of another person without noticing. |
 | Changing the password closes the other sessions at once. | A JWT cannot be cancelled one by one, so each one carries the version of its user. |
 | Recovering a password never tells whether an email has an account. The tests compare the answers and also the times. | Otherwise anybody could find out who uses it. |
 | Every screen loads apart, also the board. | The login does not need the code to drag cards. |
@@ -87,3 +87,7 @@ The first time, the browser tests need `bunx playwright install chromium firefox
 
 - A public demo, to try it without an account.
 - ChatGPT as an assistant, which needs OAuth in the MCP server.
+
+## License
+
+[MIT](../../LICENSE) © 2026 Amin Esteban Barbosa Vargas

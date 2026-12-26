@@ -42,7 +42,7 @@ flowchart LR
 
 - **The edge is soft.** The green mixed into each pixel is taken out, instead of cutting at a threshold, which leaves a halo.
 - **Each screen loads its own character first.** A tiny script in `index.html` reads the address and asks for that image before Angular starts.
-- **The picture of a project** goes in `art-src/projects/<id>.webp` or `.png`, with the `id` that the API gives. Without one, its card shows its initials.
+- **The picture of a project** goes in `art-src/projects/<id>.webp` or `.png`, with the `id` that the API gives. Without one, its card shows its initials. If the middle of the picture says little when the card is narrow, add `<id>-narrow` with the crop for short desktops.
 - **To look before publishing:** `bun run hub:art --preview <folder>` leaves each character over red and over black, with its edge enlarged.
 
 It needs [ImageMagick](https://imagemagick.org) and `avifenc`, from [libavif](https://github.com/AOMediaCodec/libavif).
@@ -78,3 +78,7 @@ bunx nx test hub     # unit tests
 bunx nx lint hub
 bunx nx build hub    # dist/apps/hub
 ```
+
+## License
+
+[MIT](../../LICENSE) © 2026 Amin Esteban Barbosa Vargas

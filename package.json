@@ -2,6 +2,7 @@
   "name": "@mephisto-hub/source",
   "version": "0.0.0",
   "license": "MIT",
+  "author": "Amin Esteban Barbosa Vargas",
   "scripts": {
     "start": "nx serve",
     "hub:art": "bun tools/hub-art/build-art.ts"
