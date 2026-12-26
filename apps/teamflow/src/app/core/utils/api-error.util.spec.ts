@@ -1,5 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { conflictMessage, rejectedFields, statusOf } from './api-error.util';
+import {
+  conflictMessage,
+  rejectedFields,
+  statusOf,
+  waitMessage,
+} from './api-error.util';
 
 const failure = (status: number, error: unknown = null) =>
   new HttpErrorResponse({ status, error });
@@ -11,6 +16,12 @@ describe('the errors of the API', () => {
     expect(conflictMessage(failure(409))).toBeNull();
     expect(conflictMessage(failure(500, full))).toBeNull();
     expect(conflictMessage(new Error('offline'))).toBeNull();
+  });
+
+  it('tells how long to wait, only when the server asks for it', () => {
+    const wait = { message: 'Try again in 42 seconds.' };
+    expect(waitMessage(failure(429, wait))).toBe(wait.message);
+    expect(waitMessage(failure(409, wait))).toBeNull();
   });
 
   it('tells which fields are wrong', () => {

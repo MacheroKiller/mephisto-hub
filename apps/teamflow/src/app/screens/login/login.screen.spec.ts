@@ -3,12 +3,13 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { authInterceptor } from '../../core/interceptors/auth.interceptor';
 import { AuthService } from '../../core/services/auth/auth.service';
+import { EntryOptionsService } from '../../core/services/entry-options/entry-options.service';
 import { testToken } from '../../core/utils/testing-token.util';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { TEAMFLOW_ICONS } from '../../core/constants/icons.constant';
@@ -17,7 +18,7 @@ import { LoginScreen } from './login.screen';
 @Component({ template: '' })
 class Page {}
 
-async function openLogin(url = '/login') {
+async function openLogin(url = '/login', canRecover?: boolean) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
@@ -27,6 +28,10 @@ async function openLogin(url = '/login') {
       provideHttpClient(withInterceptors([authInterceptor])),
       provideHttpClientTesting(),
       provideIcons(TEAMFLOW_ICONS),
+      {
+        provide: EntryOptionsService,
+        useValue: { canRecover: signal(canRecover) },
+      },
     ],
   });
   const harness = await RouterTestingHarness.create(url);
@@ -61,6 +66,15 @@ describe('LoginScreen', () => {
     expect(page.textContent).toContain('Incorrect username or password');
     expect(page.textContent).not.toContain('Your session expired');
   });
+
+  it.each([true, false, undefined])(
+    'offers the recovery only when the server has it: %s',
+    async (canRecover) => {
+      const { page } = await openLogin('/login', canRecover);
+      const link = page.querySelector('[href="/forgot-password"]');
+      expect(link !== null).toBe(canRecover === true);
+    },
+  );
 
   it('asks for the empty fields without calling the server', async () => {
     const { page, harness } = await openLogin();

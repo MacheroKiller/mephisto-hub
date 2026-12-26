@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/services/auth/auth.service';
+import { EntryOptionsService } from '../../core/services/entry-options/entry-options.service';
 import { firstError } from '../../core/utils/first-error.util';
 import { safeReturnUrl } from '../../core/utils/safe-return-url.util';
 import { EntryPage } from '../../shared/components/entry-page/entry-page';
@@ -35,6 +36,7 @@ export class LoginScreen {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly canRecover = inject(EntryOptionsService).canRecover;
   protected readonly sessionExpired = this.authService.sessionExpired;
   protected readonly errorMessage = signal<string | null>(null);
 

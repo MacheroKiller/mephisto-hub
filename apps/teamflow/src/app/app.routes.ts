@@ -32,6 +32,15 @@ export const appRoutes: Route[] = [
     canActivate: [guestGuard],
   },
   {
+    path: 'forgot-password',
+    title: 'Change your password · TeamFlow',
+    loadComponent: () =>
+      import('./screens/forgot-password/forgot-password.screen').then(
+        (m) => m.ForgotPasswordScreen,
+      ),
+    canActivate: [guestGuard],
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./core/layout/authenticated-layout').then(

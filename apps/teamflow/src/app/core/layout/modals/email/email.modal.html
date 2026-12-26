@@ -1,0 +1,114 @@
+<dialog
+  #dialog
+  class="tf-dialog"
+  aria-labelledby="email-title"
+  (close)="open.set(false)"
+>
+  @if (isWritingCode()) {
+  <form class="tf-dialog__form" novalidate (submit)="onConfirm($event)">
+    <header class="tf-dialog__header">
+      <h2 class="tf-dialog__title" id="email-title">Confirm your email</h2>
+      <button
+        class="tf-icon-button"
+        type="button"
+        aria-label="Close"
+        (click)="open.set(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    </header>
+
+    <span class="email__text" role="status"
+      >We sent a code to
+      <strong class="email__address">{{ email().pendingEmail }}</strong>. It can
+      take a minute; look in spam too.</span
+    >
+    <app-code-field fieldId="email-code" [field]="codeForm.code" />
+
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    } @if (notice(); as notice) {
+    <span class="email__text" role="status">{{ notice }}</span>
+    }
+
+    <div class="email__others">
+      <button
+        class="tf-text-button"
+        type="button"
+        [disabled]="isSending()"
+        (click)="onSendAgain()"
+      >
+        Send another code
+      </button>
+      <button class="tf-text-button" type="button" (click)="writeAnother()">
+        Use another email
+      </button>
+    </div>
+
+    <footer class="tf-dialog__footer">
+      <button class="tf-button" type="button" (click)="open.set(false)">
+        Later
+      </button>
+      <button
+        class="tf-button tf-button--primary"
+        type="submit"
+        [disabled]="codeForm().submitting()"
+      >
+        {{ codeForm().submitting() ? 'Checking…' : 'Confirm' }}
+      </button>
+    </footer>
+  </form>
+  } @else {
+  <form class="tf-dialog__form" novalidate (submit)="onChange($event)">
+    <header class="tf-dialog__header">
+      <h2 class="tf-dialog__title" id="email-title">
+        {{ email().email ? 'Change your email' : 'Add your email' }}
+      </h2>
+      <button
+        class="tf-icon-button"
+        type="button"
+        aria-label="Close"
+        (click)="open.set(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    </header>
+
+    <span class="email__text">
+      @if (email().email; as current) { Your email is
+      <strong class="email__address">{{ current }}</strong>. It works until you
+      confirm the new one. } @else { It recovers your password if you forget it.
+      Nobody else sees it. }
+    </span>
+
+    <app-email-field
+      fieldId="new-email"
+      [label]="email().email ? 'New email' : 'Email'"
+      [field]="emailForm.email"
+    />
+    <app-password-field
+      label="Current password"
+      fieldId="email-password"
+      autocomplete="current-password"
+      [field]="emailForm.currentPassword"
+    />
+
+    @if (failure(); as failure) {
+    <span class="tf-field__error" role="alert">{{ failure }}</span>
+    }
+
+    <footer class="tf-dialog__footer">
+      <button class="tf-button" type="button" (click)="open.set(false)">
+        Cancel
+      </button>
+      <button
+        class="tf-button tf-button--primary"
+        type="submit"
+        [disabled]="emailForm().submitting()"
+      >
+        {{ emailForm().submitting() ? 'Sending…' : 'Send code' }}
+      </button>
+    </footer>
+  </form>
+  }
+</dialog>

@@ -44,6 +44,17 @@
       <app-icon name="key" [size]="18" />
       API tokens
     </button>
+    @if (canHaveEmail()) {
+    <button
+      class="tf-menu__item"
+      type="button"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="emailRequested.emit()"
+    >
+      <app-icon name="mail" [size]="18" />
+      Email
+    </button>
+    }
     <button
       class="tf-menu__item"
       type="button"

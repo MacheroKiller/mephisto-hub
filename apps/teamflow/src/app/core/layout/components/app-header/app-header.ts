@@ -1,5 +1,5 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Icon, IconName } from '@mephisto-hub/design-system-ui';
 import { Avatar } from '../../../../shared/components/avatar/avatar';
@@ -9,6 +9,7 @@ import {
   AuthService,
   PasswordChange,
 } from '../../../services/auth/auth.service';
+import { EmailService } from '../../../services/email/email.service';
 import { UserService } from '../../../services/user/user.service';
 import { ChangePasswordModal } from './modals/change-password/change-password.modal';
 
@@ -39,7 +40,11 @@ export class AppHeader {
   private readonly userService = inject(UserService);
   protected readonly authService = inject(AuthService);
 
+  readonly emailRequested = output();
+
   protected readonly links = LINKS;
+  /** Null while it is not known, and on a server without email. */
+  protected readonly canHaveEmail = inject(EmailService).current;
 
   /**
    * A story opened over a list keeps the link of that list active. Null in a
