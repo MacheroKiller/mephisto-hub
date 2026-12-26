@@ -1,84 +1,92 @@
+<div align="center">
+
 # Mephisto Hub
 
-![Deploy Hub](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-hub.yml/badge.svg)
-![Deploy TeamFlow](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-teamflow.yml/badge.svg)
+A portfolio and the apps it links to, in one Nx monorepo.<br>
+Built, deployed and hosted end to end by one person.
 
-Personal developer ecosystem: an Nx monorepo hosting a central portfolio/hub application and its satellite projects, all built on shared Angular libraries and self-hosted end-to-end.
+[![Hub](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-hub.yml/badge.svg)](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-hub.yml)
+[![TeamFlow](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-teamflow.yml/badge.svg)](https://github.com/MacheroKiller/mephisto-hub/actions/workflows/deploy-teamflow.yml)
 
-The Hub itself doubles as a project registry — it reads a catalog served by [`mephisto-hub-backend`](https://github.com/MacheroKiller/mephisto-hub-backend) and renders it as an entry point that links out to each satellite project (currently [TeamFlow](https://teamflow.amuryllis.com)).
+![Angular 22](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![Nx 23](https://img.shields.io/badge/Nx-23-143055?logo=nx&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-1-14151A?logo=bun&logoColor=white)
+![Spring Boot 4.1](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![Java 21](https://img.shields.io/badge/Java-21-E76F00?logo=openjdk&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 
-> **Status: active development.** The Hub app and the design system libraries are functional; TeamFlow is the first satellite integrated into the registry and is itself still evolving.
+[**hub.amuryllis.com**](https://hub.amuryllis.com) · [**teamflow.amuryllis.com**](https://teamflow.amuryllis.com)
 
-## What's in this repo
+</div>
 
-This monorepo contains the **Angular frontend** for the whole ecosystem — the Hub and every satellite app share it, along with a common design system. Backends are intentionally kept in separate repositories (Java/Maven doesn't benefit from living alongside a TypeScript monorepo, and it keeps each service's CI pipeline independent):
+## Projects
 
-| Component                 | Repo                                                                            | Description                                                         | CI/CD                                                                                                   |
-| ------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Hub + satellite frontends | _(this repo)_                                                                   | Nx monorepo — Angular apps + shared libs                            | See badges above                                                                                        |
-| Hub backend               | [`mephisto-hub-backend`](https://github.com/MacheroKiller/mephisto-hub-backend) | Spring Boot — serves the project registry/catalog                   | ![Deploy](https://github.com/MacheroKiller/mephisto-hub-backend/actions/workflows/deploy.yml/badge.svg) |
-| TeamFlow backend          | [`teamflow-backend`](https://github.com/MacheroKiller/teamflow-backend)         | Spring Boot — TeamFlow's own domain (workspaces, projects, stories) | ![Deploy](https://github.com/MacheroKiller/teamflow-backend/actions/workflows/deploy.yml/badge.svg)     |
+| Project | What it is | Frontend | Backend |
+| --- | --- | --- | --- |
+| [**Mephisto Hub**](https://hub.amuryllis.com) | The portfolio. It reads the list of projects from its API and links to each one. | [`apps/hub`](apps/hub) | [mephisto-hub-backend](https://github.com/MacheroKiller/mephisto-hub-backend) |
+| [**TeamFlow**](https://teamflow.amuryllis.com) | A sprint board where Claude can work through MCP, and people decide what gets in. | [`apps/teamflow`](apps/teamflow) | [teamflow-backend](https://github.com/MacheroKiller/teamflow-backend) |
 
-## Apps
+<div align="center">
+  <a href="apps/teamflow"><img src="apps/teamflow/docs/demo.gif" width="560" alt="Claude proposes five stories in TeamFlow, a person accepts them and moves one to In progress"></a>
+</div>
 
-```
+## What is in this repository
+
+```text
 apps/
-├── hub/          # The portfolio/entry point — reads the project registry and links to each satellite
-└── teamflow/     # Sprint/project management app, in development
+├── hub/             the portfolio
+├── hub-e2e/
+├── teamflow/        the board
+└── teamflow-e2e/    its browser tests
+libs/design-system/
+├── tokens/          spacing, breakpoints and layout, without colours or brand
+└── ui/              components that both apps share
+infra/               Dockerfile, nginx and compose of each app
+tools/hub-art/       generates the images of the Hub
 ```
 
-## Shared libraries
+The apps share a [base of styles](libs/design-system/README.md), not a look: each one keeps its own colours, fonts and shapes. The backends live in their own repositories, so that a change in Java does not rebuild the web.
 
+## How it is deployed
+
+```mermaid
+flowchart LR
+  push(["push to main"]) --> actions["GitHub Actions<br>builds an arm64 image"]
+  actions -->|SSH over Tailscale| pi
+
+  user(["browser or assistant"]) --> tunnel["Cloudflare Tunnel"]
+  tunnel --> pi
+
+  subgraph pi["Raspberry Pi 5, with Docker"]
+    direction TB
+    hub["Hub web"] ~~~ hubapi["Hub API"]
+    teamflow["TeamFlow web"] --> tfapi["TeamFlow API and MCP"]
+    hubapi --> hubdb[("PostgreSQL")]
+    tfapi --> tfdb[("PostgreSQL")]
+  end
 ```
-libs/
-└── design-system/
-    ├── tokens/    # Colors, typography, spacing — shared design tokens
-    └── ui/        # Reusable, styled Angular components consumed across apps
-```
 
-Every satellite app is expected to consume `design-system` rather than reimplementing its own UI primitives — that consistency is the actual point of using a monorepo here.
+- The server opens no port to the internet: the tunnel goes out from it.
+- Each app has its own workflow, which runs only when its files or the shared ones change.
+- The images travel by SSH straight to the server, without a registry in between.
 
-## Tech stack
+## Run it
 
-- **Angular** (standalone components, Signal Forms) + **Angular Material** with a custom M3 theme
-- **Nx** for monorepo tooling and task orchestration
-- **Bun** as package manager
-- Backends: **Spring Boot** / **Java 21**, **PostgreSQL**, **Flyway** migrations, **JWT** auth
-- **Docker** for containerized deployment
-
-## Infrastructure
-
-Self-hosted end-to-end on a personal Raspberry Pi 5 server:
-
-- **Cloudflare Tunnel** for public access without exposing ports directly
-- **Tailscale** for private SSH/CI access to the server
-- **GitHub Actions** for CI/CD, deploying each project independently
-- **Prometheus + Grafana + Loki** for observability across all services
-
-| App      | URL                            |
-| -------- | ------------------------------ |
-| Hub      | https://hub.amuryllis.com      |
-| TeamFlow | https://teamflow.amuryllis.com |
-
-## Development
+You need [Bun](https://bun.sh).
 
 ```bash
 bun install
-npx nx serve hub        # runs the Hub locally
-npx nx serve teamflow    # runs TeamFlow locally
+bun start hub         # http://localhost:4200
+bun start teamflow    # the same port: one at a time, or add --port 4300
 ```
+
+Both expect their API on `localhost:8080`. How to start each one: [Hub](apps/hub#run-it), [TeamFlow](apps/teamflow#run-it).
 
 ```bash
-npx nx build hub         # production build
-npx nx graph              # visualize the project/dependency graph
+bunx nx run-many -t lint test    # every project
+bunx nx graph                    # how they depend on each other
 ```
-
-## Roadmap
-
-- [ ] Additional satellite projects beyond TeamFlow
-- [ ] Expand the design system's component coverage as new apps surface new UI needs
-- [ ] Screenshots/architecture diagram in the project registry manifests
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT
