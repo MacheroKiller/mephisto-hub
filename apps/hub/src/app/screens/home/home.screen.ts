@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
-import { HudLegendService } from '../../core/services/hud-legend.service';
+import { HudLegendService } from '../../core/services/hud-legend/hud-legend.service';
 import { CutoutWord } from '../../shared/components/cutout-word/cutout-word';
 import { HeroMenu } from './components/hero-menu/hero-menu';
 

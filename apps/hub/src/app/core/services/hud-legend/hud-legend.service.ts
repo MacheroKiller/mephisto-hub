@@ -1,5 +1,5 @@
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
-import { KeyHint } from '../models/key-hint.model';
+import { KeyHint } from '../../models/key-hint.model';
 
 const NONE = (): KeyHint[] => [];
 

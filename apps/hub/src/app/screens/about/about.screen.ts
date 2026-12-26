@@ -2,7 +2,7 @@ import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
-import { HudLegendService } from '../../core/services/hud-legend.service';
+import { HudLegendService } from '../../core/services/hud-legend/hud-legend.service';
 import { SCREENS } from '../../core/config/screens.config';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { ScreenHeader } from '../../shared/components/screen-header/screen-header';

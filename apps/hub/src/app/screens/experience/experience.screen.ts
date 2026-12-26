@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
-import { HudLegendService } from '../../core/services/hud-legend.service';
+import { HudLegendService } from '../../core/services/hud-legend/hud-legend.service';
 import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
 import { SCREENS } from '../../core/config/screens.config';
 import { ScreenHeader } from '../../shared/components/screen-header/screen-header';

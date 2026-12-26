@@ -10,7 +10,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CurrentScreenService } from '../../../../core/services/current-screen.service';
+import { CurrentScreenService } from '../../../../core/services/current-screen/current-screen.service';
 import { MENU_SCREENS, SCREENS } from '../../../../core/config/screens.config';
 import { CutoutWord } from '../../../../shared/components/cutout-word/cutout-word';
 import { SelectionNav } from '../../../../shared/utils/selection-nav.util';

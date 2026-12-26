@@ -1,9 +1,9 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
-import { HudLegendService } from '../../../core/services/hud-legend.service';
-import { CurrentScreenService } from '../../../core/services/current-screen.service';
-import { ThemeService } from '../../../core/services/theme.service';
+import { HudLegendService } from '../../../core/services/hud-legend/hud-legend.service';
+import { CurrentScreenService } from '../../../core/services/current-screen/current-screen.service';
+import { ThemeService } from '../../../core/services/theme/theme.service';
 
 const BOGOTA_TIME = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',

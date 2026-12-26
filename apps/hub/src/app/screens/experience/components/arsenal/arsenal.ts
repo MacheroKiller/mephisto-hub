@@ -13,7 +13,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DESKTOP_QUERY } from '../../../../core/constants/breakpoints.constant';
 import { isInViewport } from '../../../../core/utils/is-in-viewport.util';
-import { ProjectsService } from '../../../../core/services/projects.service';
+import { ProjectsService } from '../../../../core/services/projects/projects.service';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { SelectionNav } from '../../../../shared/utils/selection-nav.util';
 import { Tag } from '../../../../shared/components/tag/tag';

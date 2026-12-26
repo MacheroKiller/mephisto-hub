@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { GENERATED_ART } from '../../../art/art.generated';
 import { BACKGROUND_SIZES } from '../../../art/art.config';
 import { ArtPicture } from '../../../shared/components/art-picture/art-picture';
-import { CurrentScreenService } from '../../../core/services/current-screen.service';
+import { CurrentScreenService } from '../../../core/services/current-screen/current-screen.service';
 import { SCREENS } from '../../../core/config/screens.config';
 
 /**
