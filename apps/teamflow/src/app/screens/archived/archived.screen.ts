@@ -10,7 +10,9 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { Notice } from '../../core/models/notice.model';
 import { Story } from '../../core/models/story.model';
+import { countStories } from '../../core/utils/count-stories.util';
 import { focusFirst } from '../../core/utils/focus-first.util';
+import { NoProjects } from '../../shared/components/no-projects/no-projects';
 import { Problem } from '../../shared/components/problem/problem';
 import { Toast } from '../../shared/components/toast/toast';
 import { ArchivedRow } from './components/archived-row/archived-row';
@@ -18,7 +20,7 @@ import { ArchivedService } from './services/archived/archived.service';
 
 @Component({
   selector: 'app-archived',
-  imports: [ArchivedRow, Icon, Problem, RouterLink, Toast],
+  imports: [ArchivedRow, Icon, NoProjects, Problem, RouterLink, Toast],
   providers: [ArchivedService],
   templateUrl: './archived.screen.html',
   styleUrl: './archived.screen.scss',
@@ -33,8 +35,7 @@ export class ArchivedScreen {
   protected readonly note = computed(() => {
     const count = this.archived.data()?.totalItems;
     if (count === undefined) return null;
-    const stories = count === 1 ? '1 story' : `${count} stories`;
-    return `${this.archived.project()?.name} · ${stories}`;
+    return `${this.archived.project()?.name} · ${countStories(count)}`;
   });
 
   protected async onRestore(story: Story): Promise<void> {
@@ -44,7 +45,7 @@ export class ArchivedScreen {
     const next = stories[index + 1] ?? stories[index - 1];
     try {
       const { sprintId } = await this.archived.restore(story);
-      const place = sprintId === null ? 'in the backlog' : 'on the board';
+      const place = sprintId === null ? 'in the backlog' : 'in its sprint';
       this.notice.set({
         text: `#${story.ref} is back ${place}`,
         isError: false,

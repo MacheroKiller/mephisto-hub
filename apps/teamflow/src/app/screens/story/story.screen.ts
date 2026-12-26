@@ -95,12 +95,24 @@ export class StoryScreen implements CanLeave {
     );
   });
 
-  protected readonly place = computed<StoryStatus | 'BACKLOG' | undefined>(
-    () => {
-      const story = this.detail()?.story;
-      return story && (story.sprintId === null ? 'BACKLOG' : story.status);
-    },
+  /** What happened in a finished sprint does not change. */
+  protected readonly isClosed = computed(
+    () => this.detail()?.storySprint?.status === 'CLOSED',
   );
+  protected readonly plannedSprints = computed(
+    () =>
+      this.detail()?.openSprints.filter((s) => s.status === 'PLANNED') ?? [],
+  );
+  /** Its column, or the id of the planned sprint that has it. */
+  protected readonly place = computed<
+    StoryStatus | number | 'BACKLOG' | undefined
+  >(() => {
+    const detail = this.detail();
+    if (!detail) return undefined;
+    const { status, sprintId } = detail.story;
+    if (sprintId === null) return 'BACKLOG';
+    return sprintId === detail.sprint?.id ? status : sprintId;
+  });
   protected readonly assignee = computed(() => {
     const detail = this.detail();
     return detail?.members.find((m) => m.id === detail.story.assigneeId);
@@ -212,7 +224,8 @@ export class StoryScreen implements CanLeave {
     const detail = this.detail();
     if (!detail) return;
     const select = event.target as HTMLSelectElement;
-    const isBacklog = select.value === 'BACKLOG';
+    const column = COLUMNS.find((c) => c.status === select.value);
+    const outside = select.value === 'BACKLOG' ? null : Number(select.value);
 
     this.failure.set(null);
     this.isMoving.set(true);
@@ -221,13 +234,13 @@ export class StoryScreen implements CanLeave {
         await firstValueFrom(
           this.storyService.place(
             detail.story.id,
-            isBacklog ? null : (detail.sprint?.id ?? null),
-            isBacklog ? 'TODO' : (select.value as StoryStatus),
+            column ? (detail.sprint?.id ?? null) : outside,
+            column?.status ?? 'TODO',
           ),
         ),
       );
     } catch {
-      select.value = this.place() ?? '';
+      select.value = String(this.place() ?? '');
       this.failure.set('Could not move the story. Try again.');
     } finally {
       this.isMoving.set(false);
@@ -281,7 +294,12 @@ export class StoryScreen implements CanLeave {
 
   /** The new version, here and in the list behind. */
   private show(story: Story): void {
-    this.resource.update((detail) => detail && { ...detail, story });
+    this.resource.update((detail) => {
+      if (!detail) return detail;
+      const storySprint =
+        detail.openSprints.find((s) => s.id === story.sprintId) ?? null;
+      return { ...detail, story, storySprint };
+    });
     this.list.apply(story);
   }
 

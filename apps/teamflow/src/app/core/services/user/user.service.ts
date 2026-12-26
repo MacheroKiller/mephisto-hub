@@ -10,6 +10,6 @@ export class UserService {
 
   /** The user of the session. It empties when the session ends. */
   readonly me = httpResource<User>(() =>
-    this.authService.token() ? `${API}/me` : undefined,
+    this.authService.isOpen() ? `${API}/me` : undefined,
   );
 }

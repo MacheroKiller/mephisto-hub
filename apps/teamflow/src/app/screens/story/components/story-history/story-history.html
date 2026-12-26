@@ -1,49 +1,8 @@
 <h3 class="story-history__heading">History</h3>
-@if (changes(); as changes) {
-<ol class="story-history__list">
-  @for (change of changes; track change.id) {
-  <li class="story-history__change">
-    <span
-      ><strong class="story-history__author">{{ change.author }}</strong> {{
-      change.action }}</span
-    >
-    <span class="story-history__date">{{ change.date }}</span>
-    @for (field of change.fields; track field.label) { @if (field.isLong) {
-    <details class="story-history__field">
-      <summary class="story-history__summary">Previous description</summary>
-      <span class="story-history__text">{{ field.from }}</span>
-    </details>
-    } @else {
-    <span class="story-history__field"
-      >{{ field.label }}: {{ field.from }} → {{ field.to }}</span
-    >
-    } } @if (change.undoableBatch; as batchId) {
-    <button
-      class="story-history__undo tf-button tf-button--quiet"
-      type="button"
-      (click)="undoModal().start(batchId, change.program)"
-    >
-      Undo request
-    </button>
-    }
-  </li>
-  } @empty {
-  <li class="story-history__date">No changes recorded yet.</li>
-  }
-</ol>
-} @else if (resource.error()) {
-<span class="story-history__date" role="alert"
-  >Could not load the history.</span
->
-<button
-  class="story-history__retry tf-button"
-  type="button"
-  (click)="resource.reload()"
->
-  Retry
-</button>
-} @else {
-<span class="ds-visually-hidden" role="status">Loading the history…</span>
-}
-
+<app-change-list
+  [changes]="changes()"
+  [hasFailed]="resource.error() !== undefined"
+  (retry)="resource.reload()"
+  (undo)="undoModal().start($event.batchId, $event.program)"
+/>
 <app-undo-request-modal />

@@ -1,0 +1,8 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ds-space-1);
+}

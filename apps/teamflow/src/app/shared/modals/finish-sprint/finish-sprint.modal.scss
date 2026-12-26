@@ -1,0 +1,28 @@
+@use 'ds' as *;
+
+.finish-sprint {
+  &__title {
+    overflow-wrap: anywhere;
+  }
+
+  &__text {
+    color: var(--tf-text-muted);
+  }
+
+  &__note {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+
+  &__bar {
+    width: 60%;
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    margin-bottom: var(--ds-space-3);
+    padding: 0;
+  }
+}

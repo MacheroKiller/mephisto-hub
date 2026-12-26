@@ -25,6 +25,13 @@ export const appRoutes: Route[] = [
     canActivate: [guestGuard],
   },
   {
+    path: 'signup',
+    title: 'Create your account · TeamFlow',
+    loadComponent: () =>
+      import('./screens/sign-up/sign-up.screen').then((m) => m.SignUpScreen),
+    canActivate: [guestGuard],
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./core/layout/authenticated-layout').then(
@@ -37,6 +44,14 @@ export const appRoutes: Route[] = [
         title: 'API tokens · TeamFlow',
         loadComponent: () =>
           import('./screens/tokens/tokens.screen').then((m) => m.TokensScreen),
+      },
+      {
+        path: 'members',
+        title: 'Members · TeamFlow',
+        loadComponent: () =>
+          import('./screens/members/members.screen').then(
+            (m) => m.MembersScreen,
+          ),
       },
       {
         path: 'backlog/archived',
@@ -53,6 +68,21 @@ export const appRoutes: Route[] = [
           import('./screens/backlog/backlog.screen').then(
             (m) => m.BacklogScreen,
           ),
+        children: [STORY_ROUTE],
+      },
+      {
+        path: 'sprints',
+        title: 'Sprints · TeamFlow',
+        loadComponent: () =>
+          import('./screens/sprints/sprints.screen').then(
+            (m) => m.SprintsScreen,
+          ),
+      },
+      {
+        path: 'sprints/:sprintId',
+        title: 'Sprint · TeamFlow',
+        loadComponent: () =>
+          import('./screens/sprint/sprint.screen').then((m) => m.SprintScreen),
         children: [STORY_ROUTE],
       },
       {

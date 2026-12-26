@@ -1,0 +1,58 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.members {
+  &__bar {
+    width: 12rem;
+  }
+
+  &__content {
+    flex: 1;
+    min-height: 0;
+    padding: var(--ds-space-1) var(--tf-page-padding) var(--ds-space-8);
+    overflow-y: auto;
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+
+    @include phone {
+      overflow: visible;
+    }
+  }
+
+  &__intro {
+    display: block;
+    max-width: 72ch;
+    margin-bottom: var(--ds-space-5);
+    color: var(--tf-text-muted);
+  }
+
+  &__list {
+    @include list-reset;
+
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__item:not(:first-child) {
+    border-top: 1px solid var(--tf-line);
+  }
+
+  // As tall as a row.
+  &__skeleton {
+    display: flex;
+    align-items: center;
+    height: 68px;
+    padding: 0 var(--ds-space-4);
+  }
+
+  &__skeleton-name {
+    width: min(240px, 60%);
+  }
+}

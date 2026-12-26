@@ -1,0 +1,22 @@
+@use 'ds' as *;
+
+.sprint-form {
+  &__goal {
+    resize: vertical;
+  }
+
+  &__dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ds-space-1-5) var(--ds-space-3);
+
+    @include phone {
+      grid-template-columns: 1fr;
+      gap: var(--ds-space-4);
+    }
+  }
+
+  &__dates-error {
+    grid-column: 1 / -1;
+  }
+}

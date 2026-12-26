@@ -1,0 +1,92 @@
+@switch (memberService.state()) { @case ('error') {
+<app-problem
+  heading="Could not load the members"
+  [isError]="true"
+  (retry)="memberService.retry()"
+  >Check your connection and try again.</app-problem
+>
+} @case ('no-project') {
+<app-no-projects />
+} @default {
+<header class="tf-screen-header">
+  <div class="tf-screen-header__heading">
+    <app-project-menu />
+    <h1 class="tf-screen-header__title" id="screen-title" tabindex="-1">
+      Members
+    </h1>
+    <!-- Its line stays while it loads, so the list never changes place. -->
+    <span class="tf-screen-header__note tf-label"
+      >@if (note(); as note) { {{ note }} } @else {
+      <span class="members__bar tf-skeleton"></span> }&nbsp;</span
+    >
+  </div>
+  @if (memberService.isOwner()) {
+  <button
+    class="tf-screen-header__action tf-button tf-button--primary"
+    type="button"
+    aria-label="Add member"
+    (click)="adding.set(true)"
+  >
+    <app-icon name="add" [size]="20" />
+    <span class="tf-screen-header__action-text">Add member</span>
+  </button>
+  }
+</header>
+
+<div class="members__content">
+  <span class="members__intro"
+    >Members see and change every project here. Only the owner adds or removes
+    them.</span
+  >
+  @if (rows(); as rows) {
+  <ul class="members__list" aria-labelledby="screen-title">
+    @for (member of rows; track member.id) {
+    <li class="members__item">
+      <app-member-row
+        [member]="member"
+        [isMe]="member.isMe"
+        [canGo]="member.canGo"
+        (remove)="onRemove(member)"
+      />
+    </li>
+    }
+  </ul>
+  } @else {
+  <span class="ds-visually-hidden" role="status">Loading the members…</span>
+  <div class="members__list" aria-hidden="true">
+    @for (row of skeletonRows; track $index) {
+    <div class="members__item members__skeleton">
+      <span class="members__skeleton-name tf-skeleton"></span>
+    </div>
+    }
+  </div>
+  }
+</div>
+} }
+
+<app-add-member-modal [(open)]="adding" (added)="onAdded($event)" />
+
+<app-confirm-modal
+  #removeConfirm
+  confirmLabel="Remove"
+  [heading]="'Remove ' + (removing()?.displayName ?? '') + '?'"
+  >They stop seeing this workspace at once. The stories they have are left
+  without anybody, except in the finished sprints.</app-confirm-modal
+>
+<app-confirm-modal
+  #leaveConfirm
+  confirmLabel="Leave"
+  [heading]="'Leave ' + (memberService.workspace()?.name ?? '') + '?'"
+  >You stop seeing its projects, and your stories there are left without
+  anybody. Only its owner can add you again.</app-confirm-modal
+>
+
+@if (notice(); as notice) {
+<app-toast
+  [attr.role]="notice.isError ? 'alert' : 'status'"
+  [isError]="notice.isError"
+  [canDismiss]="true"
+  (dismissed)="this.notice.set(null)"
+  >{{ notice.text }}</app-toast
+>
+}

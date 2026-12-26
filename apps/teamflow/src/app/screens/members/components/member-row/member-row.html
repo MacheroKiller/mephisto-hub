@@ -1,0 +1,27 @@
+<app-avatar aria-hidden="true" [user]="member()" />
+<div class="member-row__main">
+  <h2 class="member-row__name">
+    {{ member().displayName }} @if (isMe()) {
+    <span class="member-row__you">(you)</span>
+    }
+  </h2>
+  <span class="member-row__facts">
+    <span class="member-row__username">{{ member().username }}</span>
+    @if (member().role === 'OWNER') {
+    <span>Owner</span>
+    }
+  </span>
+</div>
+@if (canGo()) {
+<button
+  class="tf-button tf-button--quiet"
+  type="button"
+  [id]="'remove-' + member().id"
+  [attr.aria-label]="
+    isMe() ? 'Leave the workspace' : 'Remove ' + member().displayName
+  "
+  (click)="remove.emit()"
+>
+  {{ action() }}
+</button>
+}

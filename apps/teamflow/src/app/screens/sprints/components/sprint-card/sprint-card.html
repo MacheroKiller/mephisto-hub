@@ -1,0 +1,28 @@
+<div class="sprint-card__top">
+  <h3 class="sprint-card__name">
+    <a class="sprint-card__link" [routerLink]="['/sprints', sprint().id]"
+      >{{ sprint().name }}</a
+    >
+  </h3>
+  @if (days(); as days) {
+  <span class="sprint-card__days tf-label">{{ days }}</span>
+  }
+</div>
+@if (sprint().goal; as goal) {
+<span class="sprint-card__goal">{{ goal }}</span>
+}
+<div class="sprint-card__bottom">
+  @if (sprint().status === 'ACTIVE') {
+  <app-progress class="sprint-card__content" [totals]="sprint().totals" />
+  } @else {
+  <span class="sprint-card__content sprint-card__count">{{ content() }}</span>
+  }
+  <app-sprint-actions
+    class="sprint-card__actions"
+    [projectId]="projectId()"
+    [sprint]="sprint()"
+    [hasActive]="hasActive()"
+    (changed)="changed.emit()"
+    (deleted)="changed.emit()"
+  />
+</div>

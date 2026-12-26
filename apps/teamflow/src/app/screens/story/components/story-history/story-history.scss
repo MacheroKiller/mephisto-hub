@@ -15,49 +15,4 @@
     font-size: 1rem;
     font-weight: 700;
   }
-
-  &__list {
-    @include list-reset;
-
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-space-4);
-  }
-
-  &__change {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-space-1);
-    overflow-wrap: anywhere;
-  }
-
-  &__author {
-    font-weight: 500;
-  }
-
-  &__date,
-  &__field {
-    color: var(--tf-text-muted);
-    font-size: var(--tf-fs-small);
-  }
-
-  &__summary {
-    cursor: pointer;
-  }
-
-  &__text {
-    display: block;
-    padding: var(--ds-space-2) 0;
-    white-space: pre-wrap;
-  }
-
-  // Its text starts where the others do.
-  &__undo {
-    align-self: flex-start;
-    margin-left: calc(-1 * var(--ds-space-4));
-  }
-
-  &__retry {
-    align-self: flex-start;
-  }
 }

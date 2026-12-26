@@ -1,0 +1,73 @@
+@use 'ds' as *;
+
+:host {
+  flex: 1;
+  min-height: 0;
+  padding: var(--ds-space-1) var(--tf-page-padding) var(--ds-space-8);
+  overflow-y: auto;
+  scrollbar-color: var(--tf-line) transparent;
+  scrollbar-width: thin;
+
+  // The rows and what stands for them while they load.
+  --story-row-height: 56px;
+
+  // The spaces, the number and one line of title. A longer title makes its own
+  // row taller, and nothing reserves that line.
+  @include phone {
+    --story-row-height: calc(60px + 1.4rem);
+
+    overflow: visible;
+  }
+}
+
+.story-rows {
+  &__list {
+    @include list-reset;
+
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__item:not(:first-child) {
+    border-top: 1px solid var(--tf-line);
+  }
+
+  &__proposal {
+    margin: var(--ds-space-3);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-10) var(--ds-space-4);
+    color: var(--tf-text-muted);
+    text-align: center;
+  }
+
+  &__skeleton {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    box-sizing: content-box;
+    height: var(--story-row-height);
+    padding: 0 var(--ds-space-4);
+
+    > :first-child {
+      width: 5ch;
+    }
+
+    @include phone {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--ds-space-5);
+    }
+  }
+
+  &__skeleton-title {
+    width: min(360px, 80%);
+  }
+}

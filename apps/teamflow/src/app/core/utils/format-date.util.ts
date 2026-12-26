@@ -25,3 +25,15 @@ export function formatDate(date: string): string {
 export function formatMoment(date: string): string {
   return MOMENT_FORMAT.format(new Date(date));
 }
+
+/** The days of a sprint, which are optional. Null when it has none. */
+export function formatDays(sprint: {
+  startsOn: string | null;
+  endsOn: string | null;
+}): string | null {
+  const { startsOn, endsOn } = sprint;
+  if (startsOn && endsOn)
+    return `${formatDay(startsOn)} – ${formatDay(endsOn)}`;
+  if (startsOn) return `From ${formatDay(startsOn)}`;
+  return endsOn ? `Until ${formatDay(endsOn)}` : null;
+}

@@ -57,12 +57,15 @@ export class StoryMoverService {
     this.announce(story, 'moved to');
   }
 
-  /** From the menu: out of the sprint. The focus goes to the next story. */
-  sendToBacklog(story: Story): void {
+  /**
+   * From the menu: to a planned sprint, or to the backlog (null). The focus
+   * goes to the next story.
+   */
+  transfer(story: Story, sprintId: number | null): void {
     const { stories } = this.column(this.statusOf(story));
     const index = this.indexOf(story);
     const next = stories[index + 1] ?? stories[index - 1];
-    this.board.transfer(story);
+    this.board.transfer(story, sprintId);
     afterNextRender(() => focusFirst(`story-${next?.id}`, 'screen-title'), {
       injector: this.injector,
     });

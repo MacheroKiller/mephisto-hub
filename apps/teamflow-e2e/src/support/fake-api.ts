@@ -29,27 +29,69 @@ export interface FakeToken {
   lastUsedAt: string | null;
 }
 
-const PROJECT = { id: 1, workspaceId: 1, name: 'Checkout platform' };
-const SPRINT = {
+export interface FakeSprint {
+  id: number;
+  projectId: number;
+  name: string;
+  goal: string | null;
+  startsOn: string | null;
+  endsOn: string | null;
+  status: 'PLANNED' | 'ACTIVE' | 'CLOSED';
+  finishedAt: string | null;
+  /** What it did not finish, as it was then. */
+  unfinished: FakeStory[];
+}
+
+const SPRINT: FakeSprint = {
   id: 14,
+  projectId: 1,
   name: 'Sprint 14',
+  goal: null,
   startsOn: '2026-12-14',
   endsOn: '2026-12-28',
   status: 'ACTIVE',
+  finishedAt: null,
+  unfinished: [],
 };
-const MEMBERS = [
-  { id: 1, username: 'maya', displayName: 'Maya Chen' },
-  { id: 2, username: 'tomas', displayName: 'Tomás Okafor' },
+interface FakeMember {
+  id: number;
+  username: string;
+  displayName: string;
+  role: 'OWNER' | 'MEMBER';
+}
+
+const MEMBERS: FakeMember[] = [
+  { id: 1, username: 'maya', displayName: 'Maya Chen', role: 'OWNER' },
+  { id: 2, username: 'tomas', displayName: 'Tomás Okafor', role: 'MEMBER' },
 ];
+const OUTSIDER: FakeMember = {
+  id: 3,
+  username: 'ines',
+  displayName: 'Inés Duarte',
+  role: 'MEMBER',
+};
 
 const FAR_FUTURE = 4_000_000_000;
-// Unsigned: the app only reads when it expires.
-const TOKEN = `header.${btoa(JSON.stringify({ exp: FAR_FUTURE }))}.signature`;
+// Unsigned: the app only reads when it expires and whose it is.
+const token = (version: number) =>
+  `header.${btoa(JSON.stringify({ sub: 'maya', ver: version, exp: FAR_FUTURE }))}.signature`;
+export const PASSWORD = 'correct horse battery';
 
 export const NEW_TOKEN = 'tf_pat_3nJ0c5kq8Yv2LmR7tWb1ZdXs6HpQf4UgAe9iOoN_x9Qe';
 
 function page<T>(items: T[]) {
   return { items, page: 1, totalItems: items.length, totalPages: 1 };
+}
+
+function count(stories: FakeStory[]) {
+  const of = (status: Status) =>
+    stories.filter((s) => s.status === status).length;
+  return {
+    total: stories.length,
+    todo: of('TODO'),
+    inProgress: of('IN_PROGRESS'),
+    done: of('DONE'),
+  };
 }
 
 /** The backend of TeamFlow, in memory. Each test starts with its own. */
@@ -58,6 +100,14 @@ export class FakeApi {
   /** The last archived first. */
   readonly archived: FakeStory[] = [];
   readonly tokens: FakeToken[] = [];
+  readonly projects = [{ id: 1, workspaceId: 1, name: 'Checkout platform' }];
+  readonly sprints: FakeSprint[] = [{ ...SPRINT }];
+  readonly members = MEMBERS.map((m) => ({ ...m }));
+  me = this.members[0];
+  /** How many times the password has changed: only the last session works. */
+  sessionVersion = 0;
+  /** What the server says when nothing else fits. */
+  full: string | null = null;
   private listsAllowed = Promise.resolve();
   /** Grows with each change, as the ids of the real one. */
   private lastChange = 1;
@@ -66,10 +116,12 @@ export class FakeApi {
 
   /** Answers every call of the page, which starts with an open session. */
   async install(page: Page): Promise<void> {
-    await page.addInitScript(
-      (token) => localStorage.setItem('teamflow-auth-token', token),
-      TOKEN,
-    );
+    // Only the first time: the page can log out, or change its session.
+    await page.addInitScript((token) => {
+      if (localStorage.getItem('session-given')) return;
+      localStorage.setItem('session-given', 'true');
+      localStorage.setItem('teamflow-auth-token', token);
+    }, token(0));
     await page.route('**/api/**', (route) => this.answer(route));
   }
 
@@ -91,6 +143,28 @@ export class FakeApi {
   addArchived(...titles: string[]): void {
     this.add(titles, 'TODO', null);
     this.stories.splice(-titles.length).forEach((s) => this.archive(s));
+  }
+
+  addSprint(values: Partial<FakeSprint> = {}): FakeSprint {
+    const id = Math.max(0, ...this.sprints.map((s) => s.id)) + 1;
+    const sprint: FakeSprint = {
+      ...SPRINT,
+      id,
+      name: `Sprint ${id}`,
+      startsOn: null,
+      endsOn: null,
+      status: 'PLANNED',
+      unfinished: [],
+      ...values,
+    };
+    this.sprints.push(sprint);
+    return sprint;
+  }
+
+  /** As if another person had changed the sprints from another computer. */
+  editSprintAsSomeoneElse(id: number, values: Partial<FakeSprint>): void {
+    Object.assign(this.sprint(id) ?? {}, values);
+    this.changed();
   }
 
   addToken(values: Partial<FakeToken> = {}): FakeToken {
@@ -155,7 +229,7 @@ export class FakeApi {
     const now = '2026-12-15T09:30:00Z';
     const story: FakeStory = {
       id,
-      projectId: PROJECT.id,
+      projectId: 1,
       ref: id,
       sprintId: null,
       assigneeId: null,
@@ -183,17 +257,79 @@ export class FakeApi {
       return route.fulfill({ status: 404 });
     }
 
+    if (call.startsWith('POST /auth/')) {
+      return this.answerEntry(route, call, body);
+    }
+    const session = request.headers()['authorization']?.replace('Bearer ', '');
+    if (session !== token(this.sessionVersion)) {
+      return route.fulfill({ status: 401 });
+    }
+    if (call.includes('/workspaces/:id')) {
+      return this.answerWorkspace(route, request.method(), path, body);
+    }
+    const isCreation = /^POST \/(projects|stories|projects\/:id\/sprints)$/;
+    if (this.full && isCreation.test(call)) {
+      return route.fulfill({ status: 409, json: { message: this.full } });
+    }
+
+    const projectId = Number(path.match(/\/projects\/(\d+)/)?.[1]);
+    const sprint = this.sprint(Number(path.match(/\/sprints\/(\d+)/)?.[1]));
+    if (call.includes('/sprints/:id')) {
+      return sprint
+        ? this.answerSprint(route, call, sprint, body)
+        : route.fulfill({ status: 404 });
+    }
+
     switch (call) {
       case 'GET /me':
-        return route.fulfill({ json: MEMBERS[0] });
+        return route.fulfill({ json: this.me });
+      case 'PUT /me/password':
+        if (body.currentPassword !== PASSWORD) {
+          return route.fulfill({
+            status: 400,
+            json: { fields: [{ field: 'currentPassword' }] },
+          });
+        }
+        if (body.revokeTokens) this.tokens.splice(0);
+        return route.fulfill({ json: { token: token(++this.sessionVersion) } });
       case 'GET /projects':
-        return route.fulfill({ json: page([PROJECT]) });
+        return route.fulfill({ json: page(this.projects) });
+      case 'POST /projects': {
+        const project = { ...body, id: this.projects.length + 1 };
+        this.projects.push(project);
+        return route.fulfill({ status: 201, json: project });
+      }
+      case 'PUT /projects/:id': {
+        const project = this.projects.find((p) => p.id === projectId);
+        return route.fulfill({ json: Object.assign(project ?? {}, body) });
+      }
+      case 'GET /workspaces':
+        return route.fulfill({ json: page([{ id: 1, name: 'Northwind' }]) });
+      case 'GET /projects/:id/history':
+        return route.fulfill({ json: page([]) });
+      case 'GET /projects/:id/sprints':
+        await this.listsAllowed;
+        return route.fulfill({
+          json: page(
+            this.sprints
+              .filter((s) => s.projectId === projectId)
+              .map((s) => this.summary(s))
+              .reverse(),
+          ),
+        });
+      case 'POST /projects/:id/sprints':
+        return route.fulfill({
+          status: 201,
+          json: this.addSprint({ ...body, projectId }),
+        });
       case 'GET /projects/:id/board':
         await this.listsAllowed;
-        return route.fulfill({ json: this.list(SPRINT.id) });
+        return route.fulfill({
+          json: this.list(projectId, this.active(projectId)?.id),
+        });
       case 'GET /projects/:id/backlog':
         await this.listsAllowed;
-        return route.fulfill({ json: this.list(null) });
+        return route.fulfill({ json: this.list(projectId, null) });
       case 'GET /stories':
         await this.listsAllowed;
         return route.fulfill({ json: page(this.archived) });
@@ -264,7 +400,11 @@ export class FakeApi {
     switch (call) {
       case 'GET /stories/:id':
         return route.fulfill({
-          json: { story, project: PROJECT, sprint: SPRINT, members: MEMBERS },
+          json: {
+            ...this.context(story.projectId),
+            story,
+            storySprint: this.sprint(story.sprintId ?? 0) ?? null,
+          },
         });
       case 'GET /stories/:id/history':
         return route.fulfill({ json: page([]) });
@@ -299,14 +439,188 @@ export class FakeApi {
     }
   }
 
-  private list(sprintId: number | null) {
+  private answerEntry(
+    route: Route,
+    call: string,
+    body: { username: string; password: string },
+  ): Promise<void> {
+    if (call.endsWith('/signup')) {
+      if (body.username.toLowerCase() === 'tomas') {
+        return route.fulfill({ status: 409 });
+      }
+      if (body.password === 'password1234') {
+        return route.fulfill({
+          status: 400,
+          json: { fields: [{ field: 'password' }] },
+        });
+      }
+    } else if (body.password !== PASSWORD) {
+      return route.fulfill({ status: 401 });
+    }
+    return route.fulfill({ json: { token: token(this.sessionVersion) } });
+  }
+
+  private async answerWorkspace(
+    route: Route,
+    method: string,
+    path: string,
+    body: { username?: string },
+  ): Promise<void> {
+    if (!path.includes('/members')) {
+      return route.fulfill({ json: { id: 1, name: 'Northwind' } });
+    }
+    if (method === 'GET') {
+      await this.listsAllowed;
+      return route.fulfill({ json: page(this.members) });
+    }
+    if (method === 'POST') {
+      const name = body.username?.toLowerCase();
+      if (this.members.some((m) => m.username === name)) {
+        return route.fulfill({ status: 409 });
+      }
+      if (name !== OUTSIDER.username) return route.fulfill({ status: 404 });
+      this.members.push(OUTSIDER);
+      return route.fulfill({ status: 201, json: OUTSIDER });
+    }
+    const id = Number(path.split('/').pop());
+    this.members.splice(
+      this.members.findIndex((m) => m.id === id),
+      1,
+    );
+    if (id === this.me.id) this.projects.splice(0);
+    return route.fulfill({ status: 204 });
+  }
+
+  private async answerSprint(
+    route: Route,
+    call: string,
+    sprint: FakeSprint,
+    body: Partial<FakeSprint> & { moveTo?: number; proposals?: string },
+  ): Promise<void> {
+    const stories = this.stories.filter((s) => s.sprintId === sprint.id);
+    const waiting = stories.filter((s) => s.proposal);
+
+    switch (call) {
+      case 'GET /sprints/:id/stories':
+        await this.listsAllowed;
+        return route.fulfill({ json: this.list(sprint.projectId, sprint.id) });
+      case 'GET /sprints/:id/report':
+        return route.fulfill({ json: this.report(sprint) });
+      case 'PUT /sprints/:id':
+        return route.fulfill({ json: Object.assign(sprint, body) });
+      case 'POST /sprints/:id/start':
+        if (this.active(sprint.projectId)) {
+          return route.fulfill({ status: 409 });
+        }
+        sprint.status = 'ACTIVE';
+        return route.fulfill({ json: sprint });
+      case 'POST /sprints/:id/finish':
+        if (waiting.length && !body.proposals) {
+          return route.fulfill({ status: 409 });
+        }
+        if (body.proposals === 'DISCARD') {
+          waiting.forEach((s) => this.remove(s));
+        }
+        sprint.unfinished = stories
+          .filter((s) => !s.proposal && s.status !== 'DONE')
+          .map((s) => ({ ...s }));
+        stories
+          .filter((s) => s.status !== 'DONE')
+          .forEach((s) =>
+            Object.assign(
+              s,
+              body.moveTo
+                ? { sprintId: body.moveTo }
+                : { sprintId: null, status: 'TODO' },
+            ),
+          );
+        sprint.status = 'CLOSED';
+        sprint.finishedAt = '2026-12-28T17:00:00Z';
+        return route.fulfill({ json: sprint });
+      case 'DELETE /sprints/:id':
+        stories.forEach((s) =>
+          Object.assign(s, { sprintId: null, status: 'TODO' }),
+        );
+        this.sprints.splice(this.sprints.indexOf(sprint), 1);
+        return route.fulfill({ status: 204 });
+      default:
+        return route.fulfill({ status: 404 });
+    }
+  }
+
+  private report(sprint: FakeSprint) {
+    const stories = this.counted(sprint);
+    const people = this.members.filter((m) =>
+      stories.some((s) => s.assigneeId === m.id),
+    );
+    const isFree = (s: FakeStory) => s.assigneeId === null;
     return {
-      project: PROJECT,
-      sprint: SPRINT,
-      members: MEMBERS,
-      lastChange: this.lastChange,
-      stories: this.stories.filter((s) => s.sprintId === sprintId),
+      sprint,
+      project: this.projects.find((p) => p.id === sprint.projectId),
+      totals: count(stories),
+      byAssignee: [
+        ...people.map((assignee) => ({
+          assignee,
+          totals: count(stories.filter((s) => s.assigneeId === assignee.id)),
+        })),
+        ...(stories.some(isFree)
+          ? [{ assignee: null, totals: count(stories.filter(isFree)) }]
+          : []),
+      ],
+      done: stories.filter((s) => s.status === 'DONE'),
+      pending: stories.filter((s) => s.status !== 'DONE'),
     };
+  }
+
+  private summary(sprint: FakeSprint) {
+    return {
+      ...sprint,
+      totals: count(this.counted(sprint)),
+      proposals: this.stories.filter(
+        (s) => s.sprintId === sprint.id && s.proposal,
+      ).length,
+    };
+  }
+
+  /** The stories of a sprint, with what it left unfinished. */
+  private counted(sprint: FakeSprint): FakeStory[] {
+    const own = this.stories.filter(
+      (s) => s.sprintId === sprint.id && !s.proposal,
+    );
+    return [...own, ...sprint.unfinished];
+  }
+
+  private context(projectId: number) {
+    const planned = this.sprints.filter(
+      (s) => s.projectId === projectId && s.status === 'PLANNED',
+    );
+    const active = this.active(projectId);
+    return {
+      project: this.projects.find((p) => p.id === projectId),
+      sprint: active ?? null,
+      openSprints: active ? [active, ...planned] : planned,
+      members: this.members,
+    };
+  }
+
+  private list(projectId: number, sprintId: number | null | undefined) {
+    return {
+      ...this.context(projectId),
+      lastChange: this.lastChange,
+      stories: this.stories.filter(
+        (s) => s.projectId === projectId && s.sprintId === sprintId,
+      ),
+    };
+  }
+
+  private active(projectId: number): FakeSprint | undefined {
+    return this.sprints.find(
+      (s) => s.projectId === projectId && s.status === 'ACTIVE',
+    );
+  }
+
+  private sprint(id: number): FakeSprint | undefined {
+    return this.sprints.find((s) => s.id === id);
   }
 
   private archive(story: FakeStory): void {

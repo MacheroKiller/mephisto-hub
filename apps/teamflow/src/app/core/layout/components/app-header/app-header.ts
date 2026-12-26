@@ -1,15 +1,21 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Icon, IconName } from '@mephisto-hub/design-system-ui';
 import { Avatar } from '../../../../shared/components/avatar/avatar';
 import { ThemeToggle } from '../../../../shared/components/theme-toggle/theme-toggle';
-import { AuthService } from '../../../services/auth/auth.service';
+import { Toast } from '../../../../shared/components/toast/toast';
+import {
+  AuthService,
+  PasswordChange,
+} from '../../../services/auth/auth.service';
 import { UserService } from '../../../services/user/user.service';
+import { ChangePasswordModal } from './modals/change-password/change-password.modal';
 
 const LINKS: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Board', icon: 'view-kanban' },
   { path: '/backlog', label: 'Backlog', icon: 'list' },
+  { path: '/sprints', label: 'Sprints', icon: 'flag' },
 ];
 
 @Component({
@@ -19,9 +25,11 @@ const LINKS: { path: string; label: string; icon: IconName }[] = [
     CdkMenu,
     CdkMenuItem,
     CdkMenuTrigger,
+    ChangePasswordModal,
     Icon,
     RouterLink,
     ThemeToggle,
+    Toast,
   ],
   templateUrl: './app-header.html',
   styleUrl: './app-header.scss',
@@ -39,7 +47,8 @@ export class AppHeader {
    */
   protected readonly activePath = computed(() => {
     const url = this.router.lastSuccessfulNavigation()?.finalUrl?.toString();
-    if (url?.startsWith('/tokens')) return null;
+    if (url?.startsWith('/tokens') || url?.startsWith('/members')) return null;
+    if (url?.startsWith('/sprints')) return '/sprints';
     return url?.startsWith('/backlog') ? '/backlog' : '/';
   });
 
@@ -48,7 +57,23 @@ export class AppHeader {
     this.userService.me.hasValue() ? this.userService.me.value() : undefined,
   );
 
+  protected readonly isChangingPassword = signal(false);
+  protected readonly notice = signal<string | null>(null);
+
   protected openTokens(): void {
     this.router.navigateByUrl('/tokens');
+  }
+
+  protected startPasswordChange(): void {
+    this.notice.set(null);
+    this.isChangingPassword.set(true);
+  }
+
+  protected onPasswordChanged({ revokeTokens }: PasswordChange): void {
+    this.notice.set(
+      revokeTokens
+        ? 'Password changed. Your other sessions are closed and your tokens, revoked.'
+        : 'Password changed. Your other sessions are closed.',
+    );
   }
 }

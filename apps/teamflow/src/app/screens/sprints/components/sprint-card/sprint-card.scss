@@ -1,0 +1,94 @@
+@use 'ds' as *;
+
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1-5);
+  padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-3);
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius);
+  background-color: var(--tf-surface);
+}
+
+.sprint-card {
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--ds-space-4);
+  }
+
+  &__name {
+    min-width: 0;
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  // The whole card opens the sprint. The buttons stay above.
+  &__link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--tf-radius);
+      content: '';
+    }
+
+    &:hover {
+      color: var(--tf-accent);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--tf-accent);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  &__days,
+  &__goal,
+  &__count {
+    color: var(--tf-text-muted);
+  }
+
+  &__goal {
+    overflow-wrap: anywhere;
+  }
+
+  &__bottom {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-4);
+    min-height: 44px;
+
+    @include phone {
+      flex-wrap: wrap;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+
+    @include phone {
+      flex-basis: 160px;
+    }
+  }
+
+  &__actions {
+    position: relative;
+    z-index: 1;
+    margin-right: calc(-1 * var(--ds-space-2));
+    margin-left: auto;
+  }
+}

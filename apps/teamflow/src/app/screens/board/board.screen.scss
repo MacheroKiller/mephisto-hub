@@ -58,12 +58,6 @@
     }
   }
 
-  &__no-sprint {
-    padding: var(--ds-space-10) var(--tf-page-padding);
-    color: var(--tf-text-muted);
-    text-align: center;
-  }
-
   &__first-story {
     display: flex;
     flex-direction: column;

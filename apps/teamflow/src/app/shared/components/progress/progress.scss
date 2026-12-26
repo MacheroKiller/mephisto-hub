@@ -1,0 +1,38 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1-5);
+}
+
+.progress {
+  &__text {
+    color: var(--tf-text-muted);
+  }
+
+  &__bar {
+    display: flex;
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface-high);
+  }
+
+  &__part {
+    flex: 0 0 0;
+    transition: flex-grow 300ms var(--tf-ease);
+
+    @include reduced-motion {
+      transition: none;
+    }
+
+    &--done {
+      background-color: var(--tf-accent);
+    }
+
+    &--started {
+      background-color: var(--tf-progress);
+    }
+  }
+}

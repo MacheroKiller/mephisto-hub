@@ -18,10 +18,8 @@ import {
   toContent,
 } from '../../../core/models/story-draft.model';
 import { Story } from '../../../core/models/story.model';
-import {
-  StoryListService,
-  StoryListView,
-} from '../../../core/services/story-list/story-list.service';
+import { StoryListService } from '../../../core/services/story-list/story-list.service';
+import { conflictMessage } from '../../../core/utils/api-error.util';
 import { StoryFields } from '../../components/story-fields/story-fields';
 
 /** Closing it keeps what was written; only creating the story clears it. */
@@ -40,10 +38,11 @@ export class CreateStoryModal {
     viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly fields = viewChild.required(StoryFields);
 
-  protected readonly failed = signal(false);
+  protected readonly failure = signal<string | null>(null);
   protected readonly draft = signal({
     story: { ...EMPTY_DRAFT },
-    view: 'backlog' as StoryListView,
+    /** The id of a sprint. Empty is the backlog. */
+    place: '',
   });
   protected readonly storyForm = form(this.draft, (path) => {
     apply(path.story, storyDraftSchema);
@@ -65,21 +64,23 @@ export class CreateStoryModal {
 
   protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
-    this.failed.set(false);
+    this.failure.set(null);
 
     await submit(this.storyForm, {
       onInvalid: () => this.fields().focus(),
       action: async () => {
-        const { story, view } = this.draft();
+        const { story, place } = this.draft();
         try {
           const created = await firstValueFrom(
-            this.list.create(toContent(story), view),
+            this.list.create(toContent(story), place ? Number(place) : null),
           );
-          this.storyForm().reset({ story: { ...EMPTY_DRAFT }, view });
+          this.storyForm().reset({ story: { ...EMPTY_DRAFT }, place });
           this.open.set(false);
           this.created.emit(created);
-        } catch {
-          this.failed.set(true);
+        } catch (error) {
+          this.failure.set(
+            conflictMessage(error) ?? 'Could not create the story. Try again.',
+          );
         }
         return undefined;
       },
@@ -88,7 +89,7 @@ export class CreateStoryModal {
 
   /** The list it was opened from. A board without a sprint has no room. */
   private suggestPlace(): void {
-    const view = this.list.data()?.sprint ? this.list.view : 'backlog';
-    this.draft.update((draft) => ({ ...draft, view }));
+    const place = String(this.list.sprintId() ?? '');
+    this.draft.update((draft) => ({ ...draft, place }));
   }
 }

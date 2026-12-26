@@ -17,21 +17,21 @@
       </button>
     </header>
 
-    <fieldset class="create-token__kind">
+    <fieldset class="tf-choice">
       <legend class="create-token__legend tf-field__label">It is for</legend>
       <div class="create-token__kinds">
-        <label class="create-token__option">
+        <label class="tf-choice__option">
           <input
-            class="create-token__radio"
+            class="tf-choice__radio"
             type="radio"
             value="PROGRAM"
             [formField]="tokenForm.kind"
           />
           Program
         </label>
-        <label class="create-token__option">
+        <label class="tf-choice__option">
           <input
-            class="create-token__radio"
+            class="tf-choice__radio"
             type="radio"
             value="ASSISTANT"
             [formField]="tokenForm.kind"

@@ -96,5 +96,7 @@ export class UndoRequestModal {
 
 function describe({ ref, title, changes }: KeptStory) {
   const texts = changes.map((c) => `${describeAuthor(c)} ${describeChange(c)}`);
+  // Without later changes, it is its sprint that does not allow more.
+  if (!texts.length) texts.push('Its sprint is finished');
   return { ref, title, changes: [...new Set(texts)] };
 }

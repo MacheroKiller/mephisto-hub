@@ -1,0 +1,127 @@
+@let state = sprints.state(); @if (state === 'loading' || state === 'ready') {
+@let data = sprints.data(); @let projectId = sprints.projectId();
+<header class="tf-screen-header">
+  <div class="tf-screen-header__heading">
+    <app-project-menu />
+    <h1 class="tf-screen-header__title" id="screen-title" tabindex="-1">
+      Sprints
+    </h1>
+    <!-- Its line stays while it loads, so the list never changes place. -->
+    <span class="tf-screen-header__note tf-label"
+      >@if (note(); as note) { {{ note }} } @else {
+      <span class="sprints__bar tf-skeleton"></span> }&nbsp;</span
+    >
+  </div>
+  <button
+    class="tf-screen-header__action tf-button tf-button--primary"
+    type="button"
+    aria-label="New sprint"
+    [disabled]="!data"
+    (click)="creating.set(true)"
+  >
+    <app-icon name="add" [size]="20" />
+    <span class="tf-screen-header__action-text">New sprint</span>
+  </button>
+</header>
+
+<div class="sprints__content">
+  @if (data && projectId) { @if (data.length) {
+  <section class="sprints__section" aria-labelledby="sprints-active">
+    <h2 class="sprints__title tf-label" id="sprints-active">Active</h2>
+    @if (sprints.active(); as active) {
+    <app-sprint-card
+      [projectId]="projectId"
+      [sprint]="active"
+      [hasActive]="true"
+      (changed)="sprints.refresh()"
+    />
+    } @else {
+    <span class="sprints__none"
+      >No sprint is active. Start a planned one when the team is ready.</span
+    >
+    }
+  </section>
+
+  <section class="sprints__section" aria-labelledby="sprints-planned">
+    <h2 class="sprints__title tf-label" id="sprints-planned">Planned</h2>
+    @if (sprints.active(); as active) { @if (sprints.planned().length) {
+    <span class="sprints__none"
+      >Finish {{ active.name }} to start the next one.</span
+    >
+    } } @for (sprint of sprints.planned(); track sprint.id) {
+    <app-sprint-card
+      [projectId]="projectId"
+      [sprint]="sprint"
+      [hasActive]="sprints.active() !== undefined"
+      (changed)="sprints.refresh()"
+    />
+    } @empty {
+    <span class="sprints__none"
+      >Nothing is planned. A new sprint waits here until you start it.</span
+    >
+    }
+  </section>
+
+  @if (closed().length) {
+  <section class="sprints__section" aria-labelledby="sprints-finished">
+    <h2 class="sprints__title tf-label" id="sprints-finished">Finished</h2>
+    <ul class="sprints__closed">
+      @for (sprint of closed(); track sprint.id) {
+      <li class="sprints__row">
+        <a class="sprints__link" [routerLink]="['/sprints', sprint.id]"
+          >{{ sprint.name }}</a
+        >
+        <span class="sprints__when">{{ sprint.when }}</span>
+        <span class="sprints__done"
+          >{{ sprint.totals.done }} of {{ sprint.totals.total }} done</span
+        >
+      </li>
+      }
+    </ul>
+  </section>
+  } } @else {
+  <div class="sprints__first">
+    <span class="sprints__first-title">Create the first sprint</span>
+    <span class="sprints__none"
+      >A sprint groups the stories that the team wants to finish in a few days.
+      Plan it first, and start it when you are ready.</span
+    >
+    <button class="tf-button" type="button" (click)="creating.set(true)">
+      Create a sprint
+    </button>
+  </div>
+  }
+  <app-project-history [projectId]="projectId" />
+  } @else {
+  <span class="ds-visually-hidden" role="status">Loading the sprints…</span>
+  <div class="sprints__section" aria-hidden="true">
+    @for (card of skeletonCards; track $index) {
+    <div class="sprints__skeleton">
+      <span class="sprints__bar tf-skeleton"></span>
+      <span class="sprints__skeleton-text tf-skeleton"></span>
+    </div>
+    }
+  </div>
+  }
+</div>
+
+@if (projectId) { @defer (when creating(); prefetch on idle) {
+<app-sprint-form-modal
+  [(open)]="creating"
+  [projectId]="projectId"
+  (saved)="sprints.refresh()"
+/>
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} } } @else if (state === 'error') {
+<app-problem
+  heading="Could not load the sprints"
+  [isError]="true"
+  (retry)="sprints.retry()"
+  >Check your connection and try again. Your stories are safe.</app-problem
+>
+} @else {
+<app-no-projects />
+}

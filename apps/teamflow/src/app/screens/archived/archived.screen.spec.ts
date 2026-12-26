@@ -61,7 +61,7 @@ function setUp() {
 
 describe('ArchivedScreen', () => {
   it.each([
-    [3, 'on the board'],
+    [3, 'in its sprint'],
     [null, 'in the backlog'],
   ])('restores a story and says where it is (%s)', async (sprintId, place) => {
     const { page, answer, open, click } = setUp();

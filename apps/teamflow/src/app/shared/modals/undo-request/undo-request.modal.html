@@ -2,9 +2,7 @@
   <div class="tf-dialog__form">
     @if (kept(); as kept) {
     <h2 class="tf-dialog__title" [id]="id">Request undone</h2>
-    <span class="undo-request__text"
-      >These changes came after it, so they stay:</span
-    >
+    <span class="undo-request__text">These stories stay as they are:</span>
     <ul class="undo-request__kept">
       @for (story of kept; track story.ref) {
       <li class="undo-request__story">

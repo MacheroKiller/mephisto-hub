@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   gap: var(--ds-space-3);
-  min-height: var(--backlog-row-height);
+  min-height: var(--story-row-height);
   padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2)
     var(--ds-space-4);
 
@@ -23,7 +23,7 @@
   }
 }
 
-.backlog-row {
+.story-row {
   &__ref {
     @include text(var(--font-mono), var(--tf-fs-small), 0.05em);
 
@@ -79,6 +79,12 @@
         outline-offset: -2px;
       }
     }
+  }
+
+  &__column {
+    color: var(--tf-progress);
+    font-size: var(--tf-fs-small);
+    white-space: nowrap;
   }
 
   &__add,

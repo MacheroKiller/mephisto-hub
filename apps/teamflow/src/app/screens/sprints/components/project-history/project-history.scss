@@ -1,0 +1,18 @@
+@use 'ds' as *;
+
+.project-history {
+  &__title {
+    width: fit-content;
+    padding: var(--ds-space-3) 0;
+    color: var(--tf-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--tf-text);
+    }
+  }
+
+  &__list {
+    padding: var(--ds-space-2) 0;
+  }
+}

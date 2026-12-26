@@ -1,0 +1,154 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sprints {
+  &__bar {
+    width: 12rem;
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ds-space-7);
+    min-height: 0;
+    padding: var(--ds-space-1) var(--tf-page-padding) var(--ds-space-8);
+    overflow-y: auto;
+    scrollbar-color: var(--tf-line) transparent;
+    scrollbar-width: thin;
+
+    @include phone {
+      overflow: visible;
+    }
+
+    > * {
+      flex: none;
+    }
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--tf-text-muted);
+  }
+
+  &__none {
+    color: var(--tf-text-muted);
+  }
+
+  &__closed {
+    @include list-reset;
+
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 12rem 9rem;
+    gap: var(--ds-space-1) var(--ds-space-4);
+    align-items: baseline;
+    padding: var(--ds-space-4);
+
+    &:not(:first-child) {
+      border-top: 1px solid var(--tf-line);
+    }
+
+    &:hover {
+      background-color: var(--tf-surface-high);
+    }
+
+    @include phone {
+      grid-template-columns: 1fr auto;
+      padding: var(--ds-space-3) var(--ds-space-4);
+    }
+  }
+
+  // The whole row opens the sprint.
+  &__link {
+    color: inherit;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    @include phone {
+      grid-column: 1 / -1;
+    }
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        border-radius: var(--tf-radius);
+        outline: 2px solid var(--tf-accent);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  &__when,
+  &__done {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+
+  &__done {
+    text-align: end;
+  }
+
+  &__first {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-10) var(--ds-space-4);
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    text-align: center;
+  }
+
+  &__first-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  &__first .sprints__none {
+    max-width: 48ch;
+    margin-bottom: var(--ds-space-2);
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 112px;
+    padding: var(--ds-space-4);
+    border: 1px solid var(--tf-line);
+    border-radius: var(--tf-radius);
+    background-color: var(--tf-surface);
+  }
+
+  &__skeleton-text {
+    width: 60%;
+  }
+}

@@ -100,7 +100,7 @@ test('a new story goes to the sprint, or to the backlog if chosen', async ({
   await page.goto('/');
   await page.getByRole('button', { name: 'New story' }).click();
   const place = page.getByLabel('Place');
-  await expect(place).toHaveValue('board');
+  await expect(place).toHaveValue('14');
   await page.getByLabel('Title').fill('Offer store credit');
   await page.getByRole('button', { name: 'Create story' }).click();
   await expect(
@@ -109,7 +109,7 @@ test('a new story goes to the sprint, or to the backlog if chosen', async ({
 
   await page.getByRole('button', { name: 'New story' }).click();
   await page.getByLabel('Title').fill('Export refunds');
-  await place.selectOption('backlog');
+  await place.selectOption('Backlog');
   await page.getByRole('button', { name: 'Create story' }).click();
   await expect(page.getByText('#2 was created in the backlog')).toBeVisible();
   expect(api.titles('TODO')).toEqual(['Offer store credit']);

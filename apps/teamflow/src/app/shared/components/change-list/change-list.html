@@ -1,0 +1,44 @@
+@if (lines(); as lines) {
+<ol class="change-list__list">
+  @for (change of lines; track change.id) {
+  <li class="change-list__change">
+    <span
+      ><strong class="change-list__author">{{ change.author }}</strong> {{
+      change.action }}</span
+    >
+    <span class="change-list__date">{{ change.date }}</span>
+    @for (field of change.fields; track field.label) { @if (field.isLong) {
+    <details class="change-list__field">
+      <summary class="change-list__summary">Previous description</summary>
+      <span class="change-list__text">{{ field.from }}</span>
+    </details>
+    } @else {
+    <span class="change-list__field"
+      >{{ field.label }}: {{ field.from }} → {{ field.to }}</span
+    >
+    } } @if (change.undoableBatch; as batchId) {
+    <button
+      class="change-list__undo tf-button tf-button--quiet"
+      type="button"
+      (click)="undo.emit({ batchId, program: change.program })"
+    >
+      Undo request
+    </button>
+    }
+  </li>
+  } @empty {
+  <li class="change-list__date">No changes recorded yet.</li>
+  }
+</ol>
+} @else if (hasFailed()) {
+<span class="change-list__date" role="alert">Could not load the history.</span>
+<button
+  class="change-list__retry tf-button"
+  type="button"
+  (click)="retry.emit()"
+>
+  Retry
+</button>
+} @else {
+<span class="ds-visually-hidden" role="status">Loading the history…</span>
+}

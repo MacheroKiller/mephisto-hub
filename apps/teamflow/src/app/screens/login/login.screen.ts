@@ -1,13 +1,13 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { firstError } from '../../core/utils/first-error.util';
 import { safeReturnUrl } from '../../core/utils/safe-return-url.util';
-import { ThemeToggle } from '../../shared/components/theme-toggle/theme-toggle';
+import { EntryPage } from '../../shared/components/entry-page/entry-page';
 
 interface Credentials {
   username: string;
@@ -26,7 +26,7 @@ function describe(error: unknown): string {
 
 @Component({
   selector: 'app-login',
-  imports: [FormField, Icon, ThemeToggle],
+  imports: [EntryPage, FormField, Icon, RouterLink],
   templateUrl: './login.screen.html',
   styleUrl: './login.screen.scss',
 })
