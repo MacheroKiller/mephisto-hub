@@ -13,6 +13,8 @@ const url = (value: unknown): string | null => {
   return candidate && /^https?:\/\//i.test(candidate) ? candidate : null;
 };
 
+const withoutDashes = (value: string): string => value.replace(/[-_]+/g, ' ');
+
 /** The demo is this site itself (the Hub's own card): no link to where we are. */
 const isOwnOrigin = (href: string): boolean => {
   try {
@@ -37,6 +39,7 @@ export function toProjectCard(manifest: ProjectManifest): ProjectCardData | null
   const name = text(manifest.name) ?? id;
   if (!id || !name) return null;
 
+  const status = text(manifest.status)?.toLowerCase() ?? null;
   const demo = url(manifest.demoUrl);
   const links: ProjectLink[] = [
     { label: 'Live demo', url: demo && !isOwnOrigin(demo) ? demo : null },
@@ -50,10 +53,12 @@ export function toProjectCard(manifest: ProjectManifest): ProjectCardData | null
     name,
     initials: initials(name),
     tagline: text(manifest.tagline),
-    status: text(manifest.status)?.toLowerCase() ?? null,
-    categories: list(manifest.category).map((category) => category.replace(/[-_]+/g, ' ')),
+    status,
+    statusLabel: status && withoutDashes(status),
+    categories: list(manifest.category).map(withoutDashes),
     stack: list(manifest.stack),
     links,
     capture: GENERATED_ART.projects[id] ?? null,
+    narrowCapture: GENERATED_ART.projects[`${id}-narrow`] ?? null,
   };
 }

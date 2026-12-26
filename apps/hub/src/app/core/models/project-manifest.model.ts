@@ -5,12 +5,12 @@ export interface ProjectManifest {
   status: string;
   category: string[];
   stack: string[];
-  demoUrl: string;
+  demoUrl: string | null;
   repoUrl: string;
   backendRepoUrl: string | null;
   docsUrl: string | null;
   accentColor: string;
-  coverImage: string;
+  coverImage: string | null;
   screenshots: string[];
   problem: string | null;
   architectureDiagram: string | null;

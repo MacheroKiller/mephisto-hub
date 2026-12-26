@@ -12,9 +12,12 @@ export interface ProjectCardData {
   initials: string;
   tagline: string | null;
   status: string | null;
+  statusLabel: string | null;
   categories: string[];
   stack: string[];
   links: ProjectLink[];
   /** From art-src/projects/<id>.png|webp, if there is one. */
   capture: GeneratedImage | null;
+  /** From art-src/projects/<id>-narrow: for the card laid out sideways. */
+  narrowCapture: GeneratedImage | null;
 }

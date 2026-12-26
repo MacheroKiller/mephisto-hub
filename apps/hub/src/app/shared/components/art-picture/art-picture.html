@@ -1,4 +1,18 @@
 <picture class="art-picture">
+  @if (alternative()) {
+    <source
+      type="image/avif"
+      [attr.media]="alternativeMedia()"
+      [attr.srcset]="alternativeAvif()"
+      [attr.sizes]="sizes()"
+    />
+    <source
+      type="image/webp"
+      [attr.media]="alternativeMedia()"
+      [attr.srcset]="alternativeWebp()"
+      [attr.sizes]="sizes()"
+    />
+  }
   <source type="image/avif" [attr.srcset]="avif()" [attr.sizes]="sizes()" />
   <source type="image/webp" [attr.srcset]="webp()" [attr.sizes]="sizes()" />
   <img

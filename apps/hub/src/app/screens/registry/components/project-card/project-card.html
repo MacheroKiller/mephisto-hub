@@ -4,7 +4,10 @@
   @if (data.capture; as image) {
     <app-art-picture
       class="project-card__image"
+      [class.project-card__image--narrow]="data.narrowCapture"
       [image]="image"
+      [alternative]="data.narrowCapture"
+      [alternativeMedia]="sidewaysQuery"
       [sizes]="captureSizes"
       [priority]="active()"
       [lazy]="!active()"
@@ -42,7 +45,7 @@
       @if (data.status) {
         <span class="project-card__status project-card__status--{{ data.status }}">
           <span class="ds-visually-hidden">Status:</span>
-          {{ data.status }}
+          {{ data.statusLabel }}
         </span>
       }
       @if (data.links.length) {
