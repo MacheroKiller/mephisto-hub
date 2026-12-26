@@ -1,11 +1,11 @@
 import { Service, signal } from '@angular/core';
-import { prefersReducedMotion } from '../utils/prefers-reduced-motion.util';
+import { prefersReducedMotion } from '../../utils/prefers-reduced-motion.util';
 
-// Same key as the shared Navbar, so the saved preference carries over.
+// Renaming it would lose the preference that visitors have already saved.
 const THEME_STORAGE_KEY = 'mephisto-hub-theme';
 type ThemePreference = 'dark' | 'light';
 
-/** Hub light/dark theme (it used to live in the libs/ Navbar). */
+/** Hub light/dark theme. */
 @Service()
 export class ThemeService {
   readonly isDark = signal(this.readInitialPreference() === 'dark');

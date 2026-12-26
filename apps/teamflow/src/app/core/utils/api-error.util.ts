@@ -17,7 +17,16 @@ export function rejectedFields(error: unknown): string[] {
  * account is full. Null for any other failure: trying again can help then.
  */
 export function conflictMessage(error: unknown): string | null {
-  if (statusOf(error) !== HttpStatusCode.Conflict) return null;
+  return messageOf(error, HttpStatusCode.Conflict);
+}
+
+/** How long the server asks to wait. Null for any other failure. */
+export function waitMessage(error: unknown): string | null {
+  return messageOf(error, HttpStatusCode.TooManyRequests);
+}
+
+function messageOf(error: unknown, status: HttpStatusCode): string | null {
+  if (statusOf(error) !== status) return null;
   const body = (error as HttpErrorResponse).error as {
     message?: string;
   } | null;

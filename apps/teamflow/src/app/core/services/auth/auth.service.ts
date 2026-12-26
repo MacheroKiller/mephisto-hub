@@ -17,10 +17,19 @@ interface LoginRequest {
 
 export interface NewAccount extends LoginRequest {
   displayName: string;
+  /** Not asked when the server cannot send emails. */
+  email?: string;
 }
 
 export interface PasswordChange {
   currentPassword: string;
+  newPassword: string;
+  revokeTokens: boolean;
+}
+
+export interface Recovery {
+  email: string;
+  code: string;
   newPassword: string;
   revokeTokens: boolean;
 }
@@ -77,6 +86,18 @@ export class AuthService {
   changePassword(change: PasswordChange): Observable<LoginResponse> {
     return this.open(
       this.http.put<LoginResponse>(`${API}/me/password`, change),
+    );
+  }
+
+  /** Its answer never tells whether that email has an account. */
+  askForRecovery(email: string): Observable<unknown> {
+    return this.http.post(`${API}/auth/recovery`, { email });
+  }
+
+  /** Every other session closes, and a new one opens here. */
+  recover(recovery: Recovery): Observable<LoginResponse> {
+    return this.open(
+      this.http.post<LoginResponse>(`${API}/auth/recovery/password`, recovery),
     );
   }
 

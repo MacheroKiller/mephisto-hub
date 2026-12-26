@@ -1,0 +1,30 @@
+<app-header class="layout__header" (emailRequested)="openEmail()" />
+@if (email()?.pendingEmail; as pending) {
+<app-email-notice
+  [email]="pending"
+  [isSending]="isSending()"
+  (confirming)="openEmail()"
+  (sendingAgain)="sendAgain()"
+/>
+}
+<main class="layout__main"><router-outlet /></main>
+
+@if (email(); as email) { @defer (when isEditingEmail()) {
+<app-email-modal
+  [(open)]="isEditingEmail"
+  [email]="email"
+  (confirmed)="tell('Email confirmed. It can recover your password now.')"
+/>
+} @error {
+<app-toast role="alert" [isError]="true"
+  >Could not open the form. Reload the page and try again.</app-toast
+>
+} } @if (message(); as message) {
+<app-toast
+  role="status"
+  [isError]="message.isError"
+  [canDismiss]="true"
+  (dismissed)="this.message.set(null)"
+  >{{ message.text }}</app-toast
+>
+}

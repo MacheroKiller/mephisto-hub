@@ -76,6 +76,8 @@ const FAR_FUTURE = 4_000_000_000;
 const token = (version: number) =>
   `header.${btoa(JSON.stringify({ sub: 'maya', ver: version, exp: FAR_FUTURE }))}.signature`;
 export const PASSWORD = 'correct horse battery';
+/** The one of every email. */
+export const CODE = '042917';
 
 export const NEW_TOKEN = 'tf_pat_3nJ0c5kq8Yv2LmR7tWb1ZdXs6HpQf4UgAe9iOoN_x9Qe';
 
@@ -106,6 +108,15 @@ export class FakeApi {
   me = this.members[0];
   /** How many times the password has changed: only the last session works. */
   sessionVersion = 0;
+  readonly email: {
+    email: string | null;
+    pendingEmail: string | null;
+    available: boolean;
+  } = { email: null, pendingEmail: null, available: true };
+  /** The emails that asked for a code to recover their password. */
+  readonly recoveries: string[] = [];
+  /** What the server says when somebody asks for codes too fast. */
+  wait: string | null = null;
   /** What the server says when nothing else fits. */
   full: string | null = null;
   private listsAllowed = Promise.resolve();
@@ -257,12 +268,21 @@ export class FakeApi {
       return route.fulfill({ status: 404 });
     }
 
+    if (call === 'GET /auth/options') {
+      return route.fulfill({ json: { recovery: this.email.available } });
+    }
+    if (call.startsWith('POST /auth/recovery')) {
+      return this.answerRecovery(route, call, body);
+    }
     if (call.startsWith('POST /auth/')) {
       return this.answerEntry(route, call, body);
     }
     const session = request.headers()['authorization']?.replace('Bearer ', '');
     if (session !== token(this.sessionVersion)) {
       return route.fulfill({ status: 401 });
+    }
+    if (call.includes('/me/email')) {
+      return this.answerEmail(route, call, body);
     }
     if (call.includes('/workspaces/:id')) {
       return this.answerWorkspace(route, request.method(), path, body);
@@ -442,7 +462,7 @@ export class FakeApi {
   private answerEntry(
     route: Route,
     call: string,
-    body: { username: string; password: string },
+    body: { username: string; password: string; email?: string },
   ): Promise<void> {
     if (call.endsWith('/signup')) {
       if (body.username.toLowerCase() === 'tomas') {
@@ -454,10 +474,69 @@ export class FakeApi {
           json: { fields: [{ field: 'password' }] },
         });
       }
+      this.email.pendingEmail = body.email ?? null;
     } else if (body.password !== PASSWORD) {
       return route.fulfill({ status: 401 });
     }
     return route.fulfill({ json: { token: token(this.sessionVersion) } });
+  }
+
+  private answerRecovery(
+    route: Route,
+    call: string,
+    body: {
+      email: string;
+      code: string;
+      newPassword: string;
+      revokeTokens: boolean;
+    },
+  ): Promise<void> {
+    if (this.wait) return this.askToWait(route);
+    if (call === 'POST /auth/recovery') {
+      this.recoveries.push(body.email);
+      return route.fulfill({ status: 202, json: {} });
+    }
+    if (body.newPassword === 'password1234') {
+      return this.reject(route, 'newPassword');
+    }
+    // As the real one, it does not tell a wrong code from an unknown email.
+    if (body.code !== CODE || body.email !== this.email.email) {
+      return this.reject(route, 'code');
+    }
+    if (body.revokeTokens) this.tokens.splice(0);
+    return route.fulfill({ json: { token: token(++this.sessionVersion) } });
+  }
+
+  private answerEmail(
+    route: Route,
+    call: string,
+    body: { email: string; currentPassword: string; code: string },
+  ): Promise<void> {
+    if (call !== 'GET /me/email' && this.wait) return this.askToWait(route);
+    switch (call) {
+      case 'PUT /me/email':
+        if (body.currentPassword !== PASSWORD) {
+          return this.reject(route, 'currentPassword');
+        }
+        if (body.email === this.email.email) return this.reject(route, 'email');
+        this.email.pendingEmail = body.email;
+        break;
+      case 'POST /me/email/code':
+        return route.fulfill({ status: 202 });
+      case 'POST /me/email/confirm':
+        if (body.code !== CODE) return this.reject(route, 'code');
+        this.email.email = this.email.pendingEmail;
+        this.email.pendingEmail = null;
+    }
+    return route.fulfill({ json: this.email });
+  }
+
+  private reject(route: Route, field: string): Promise<void> {
+    return route.fulfill({ status: 400, json: { fields: [{ field }] } });
+  }
+
+  private askToWait(route: Route): Promise<void> {
+    return route.fulfill({ status: 429, json: { message: this.wait } });
   }
 
   private async answerWorkspace(

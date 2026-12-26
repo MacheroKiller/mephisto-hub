@@ -1,6 +1,6 @@
 @use 'ds' as *;
 
-// Wide enough for its notice to take two lines.
+// Wide enough for the hint of the email to take one line.
 :host {
   --entry-page-width: 440px;
 }
@@ -16,17 +16,6 @@
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.3;
-  }
-
-  &__notice {
-    padding: var(--ds-space-3);
-    border-left: 2px solid var(--tf-accent);
-    background-color: var(--tf-accent-soft);
-    font-size: var(--tf-fs-small);
-  }
-
-  &__strong {
-    font-weight: 600;
   }
 
   &__other {

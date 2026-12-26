@@ -1,0 +1,19 @@
+.email {
+  &__text {
+    color: var(--tf-text-muted);
+    font-size: var(--tf-fs-small);
+  }
+
+  &__address {
+    color: var(--tf-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__others {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--ds-space-4);
+  }
+}

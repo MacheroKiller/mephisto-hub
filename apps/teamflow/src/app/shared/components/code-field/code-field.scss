@@ -1,0 +1,11 @@
+@use 'ds' as *;
+
+.code-field {
+  &__control {
+    @include text(var(--font-mono), 1.25rem, 0.3em);
+
+    &::placeholder {
+      color: var(--tf-text-faint);
+    }
+  }
+}

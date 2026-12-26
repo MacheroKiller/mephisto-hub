@@ -9,7 +9,7 @@ import {
   Router,
 } from '@angular/router';
 import { Subject } from 'rxjs';
-import { prefersReducedMotion } from '../utils/prefers-reduced-motion.util';
+import { prefersReducedMotion } from '../../utils/prefers-reduced-motion.util';
 
 /** Exit duration; must match `screen-leave` in _screens.scss. */
 const SCREEN_LEAVE_MS = 200;

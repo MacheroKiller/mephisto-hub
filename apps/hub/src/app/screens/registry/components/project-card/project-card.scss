@@ -169,6 +169,17 @@
     height: auto;
   }
 
+  // Out of the flow: the text decides the height, not a tall picture.
+  .project-card__image {
+    position: absolute;
+    inset: 0;
+  }
+
+  // Already cropped for this shape: what matters starts at its corner.
+  .project-card__image--narrow {
+    --picture-position: 0% 0%;
+  }
+
   .project-card__initials {
     right: 12px;
     font-size: 4rem;

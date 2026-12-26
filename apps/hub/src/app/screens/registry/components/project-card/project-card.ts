@@ -5,13 +5,16 @@ import { Icon } from '@mephisto-hub/design-system-ui';
 import { ProjectCardData } from '../../project-card.model';
 import { Tag } from '../../../../shared/components/tag/tag';
 
+/** Short desktops lay the card out sideways, with a tall and narrow capture. */
+const SIDEWAYS_QUERY = `${DESKTOP_QUERY} and (max-height: 960px)`;
+
 /**
  * Width the capture is shown at, for `sizes` (registry.screen.scss --card-w):
  * short desktops lay the card out sideways with a narrow capture; otherwise
  * clamp(280px, 27vw, 520px) on desktop and min(82vw, 360px) below.
  */
 const CAPTURE_SIZES =
-  `${DESKTOP_QUERY} and (max-height: 960px) 180px, (min-width: 1926px) 520px, ` +
+  `${SIDEWAYS_QUERY} 180px, (min-width: 1926px) 520px, ` +
   `${DESKTOP_QUERY} 27vw, (max-width: 439px) 82vw, 360px`;
 
 /**
@@ -45,4 +48,5 @@ export class ProjectCard {
   readonly headingId = input.required<string>();
 
   protected readonly captureSizes = CAPTURE_SIZES;
+  protected readonly sidewaysQuery = SIDEWAYS_QUERY;
 }

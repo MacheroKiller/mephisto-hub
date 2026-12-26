@@ -23,7 +23,7 @@
       >
     </div>
 
-    <div class="tf-field">
+    <div class="login__password tf-field">
       <label class="tf-field__label" for="password">Password</label>
       <input
         class="tf-field__control"
@@ -37,6 +37,12 @@
       <span class="tf-field__error" id="password-error"
         >{{ passwordError() }}</span
       >
+      <!-- Last, so that it is not between the two fields for the keyboard. -->
+      @if (canRecover()) {
+      <a class="login__forgot login__link" routerLink="/forgot-password"
+        >Forgot password?</a
+      >
+      }
     </div>
 
     @if (errorMessage(); as message) {

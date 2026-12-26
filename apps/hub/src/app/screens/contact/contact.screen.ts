@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { CharacterArt } from '../../art/components/character-art/character-art';
 import { HINT } from '../../core/constants/key-hints.constant';
-import { HudLegendService } from '../../core/services/hud-legend.service';
+import { HudLegendService } from '../../core/services/hud-legend/hud-legend.service';
 import { isInViewport } from '../../core/utils/is-in-viewport.util';
 import { SCREENS } from '../../core/config/screens.config';
 import { Icon } from '@mephisto-hub/design-system-ui';

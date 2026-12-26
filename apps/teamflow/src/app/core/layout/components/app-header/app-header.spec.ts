@@ -3,13 +3,14 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideIcons } from '@mephisto-hub/design-system-ui';
 import { testToken } from '../../../utils/testing-token.util';
 import { TEAMFLOW_ICONS } from '../../../constants/icons.constant';
 import { AuthService } from '../../../services/auth/auth.service';
+import { EmailService } from '../../../services/email/email.service';
 import { AppHeader } from './app-header';
 
 @Component({ template: '' })
@@ -27,6 +28,7 @@ describe('AppHeader', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideIcons(TEAMFLOW_ICONS),
+        { provide: EmailService, useValue: { current: signal(null) } },
       ],
     });
     const logout = vi
@@ -71,6 +73,7 @@ describe('AppHeader', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideIcons(TEAMFLOW_ICONS),
+        { provide: EmailService, useValue: { current: signal(null) } },
       ],
     });
     await TestBed.inject(Router).navigateByUrl(url);

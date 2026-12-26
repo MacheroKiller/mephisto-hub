@@ -20,6 +20,19 @@
     font-size: var(--tf-fs-small);
   }
 
+  &__password {
+    position: relative;
+  }
+
+  // Beside its label. Its padding makes it easy to touch.
+  &__forgot {
+    position: absolute;
+    top: calc(-1 * var(--ds-space-3));
+    right: 0;
+    padding: var(--ds-space-3) 0;
+    font-size: var(--tf-fs-small);
+  }
+
   &__other {
     color: var(--tf-text-muted);
     font-size: var(--tf-fs-small);

@@ -14,11 +14,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { HINT } from '../../core/constants/key-hints.constant';
-import { HudLegendService } from '../../core/services/hud-legend.service';
+import { HudLegendService } from '../../core/services/hud-legend/hud-legend.service';
 import { shouldIgnoreShortcut } from '../../core/utils/keyboard-shortcuts.util';
 import { onScrollEnd } from '../../core/utils/on-scroll-end.util';
 import { prefersReducedMotion } from '../../core/utils/prefers-reduced-motion.util';
-import { ProjectsService } from '../../core/services/projects.service';
+import { ProjectsService } from '../../core/services/projects/projects.service';
 import { SCREENS } from '../../core/config/screens.config';
 import { Icon } from '@mephisto-hub/design-system-ui';
 import { ScreenHeader } from '../../shared/components/screen-header/screen-header';
@@ -164,11 +164,7 @@ export class RegistryScreen {
         const slide = this.slides()[index]?.nativeElement;
         if (!track || !slide) return;
         const left = centredLeft(track, slide);
-        const smooth = this.placed && !prefersReducedMotion();
-        if (Math.abs(track.scrollLeft - left) > 1) {
-          this.targetLeft = left;
-          track.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
-        }
+        if (Math.abs(track.scrollLeft - left) > 1) this.scrollTrack(track, left);
         this.placed = true;
       },
     });
@@ -209,14 +205,25 @@ export class RegistryScreen {
     }
   }
 
+  private scrollTrack(track: HTMLElement, left: number): void {
+    const smooth = this.placed && !prefersReducedMotion();
+    this.targetLeft = left;
+    track.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
   // Swipe or wheel on the track: the card closest to the centre becomes
   // active once scrolling stops.
   private onTrackSettled(): void {
     const track = this.track()?.nativeElement;
     if (!track || this.fits()) return;
-    // Our own scroll (or one interrupted by the next key press): not a choice.
+    // Our own scroll: not a choice. Firefox may cut it short when keys are
+    // pressed quickly and leave another card in the middle: finish it.
     if (this.targetLeft !== null) {
-      if (Math.abs(track.scrollLeft - this.targetLeft) <= 2) this.targetLeft = null;
+      if (Math.abs(track.scrollLeft - this.targetLeft) > 2) {
+        this.scrollTrack(track, this.targetLeft);
+      } else {
+        this.targetLeft = null;
+      }
       return;
     }
     let nearest = this.active();

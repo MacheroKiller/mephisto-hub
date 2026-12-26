@@ -34,6 +34,15 @@
       >
     </div>
 
+    @if (asksForEmail()) {
+    <app-email-field
+      label="Email"
+      fieldId="email"
+      hint="To recover your password. Nobody else sees it."
+      [field]="accountForm.email"
+    />
+    }
+
     <app-password-field
       label="Password"
       fieldId="password"
@@ -41,11 +50,6 @@
       hint="10 characters or more"
       [field]="accountForm.password"
     />
-
-    <span class="sign-up__notice"
-      ><strong class="sign-up__strong">Keep your password safe.</strong> We do
-      not ask for an email, so nobody can recover it for you.</span
-    >
 
     @if (failure(); as failure) {
     <span class="tf-field__error" role="alert">{{ failure }}</span>

@@ -1,0 +1,30 @@
+@use 'ds' as *;
+
+:host {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--ds-space-6);
+  padding: 0 var(--tf-page-padding);
+  border-bottom: 1px solid var(--tf-line);
+  background-color: var(--tf-accent-soft);
+  font-size: var(--tf-fs-small);
+
+  @include phone {
+    padding-top: var(--ds-space-3);
+  }
+}
+
+.email-notice {
+  &__email {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--ds-space-5);
+  }
+}

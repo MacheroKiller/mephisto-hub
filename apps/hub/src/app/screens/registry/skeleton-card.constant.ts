@@ -11,6 +11,7 @@ export const SKELETON_CARD: ProjectCardData = {
   initials: '',
   tagline: 'Loading the project details for this card, one moment please.',
   status: 'loading',
+  statusLabel: 'loading',
   // Values are unique (the template tracks them) and as long as 'Loading',
   // so in the monospace tags the placeholder keeps the same size.
   categories: ['loading', 'pending'],
@@ -21,4 +22,5 @@ export const SKELETON_CARD: ProjectCardData = {
     { label: 'Loading more', url: '#backend' },
   ],
   capture: null,
+  narrowCapture: null,
 };

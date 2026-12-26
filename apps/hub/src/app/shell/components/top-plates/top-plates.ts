@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CurrentScreenService } from '../../../core/services/current-screen.service';
+import { CurrentScreenService } from '../../../core/services/current-screen/current-screen.service';
 
 /** Top plates: brand (link to Home) and role. */
 @Component({

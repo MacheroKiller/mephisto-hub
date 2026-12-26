@@ -2,8 +2,8 @@ import { Service, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, tap } from 'rxjs';
-import { MENU_SCREENS, SCREENS } from '../config/screens.config';
-import { ScreenId } from '../models/screen.model';
+import { MENU_SCREENS, SCREENS } from '../../config/screens.config';
+import { ScreenId } from '../../models/screen.model';
 
 /** Screen for a URL (without query or fragment). */
 function screenFromPath(path: string): ScreenId {

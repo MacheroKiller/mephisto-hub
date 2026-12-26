@@ -67,6 +67,25 @@ export const GENERATED_ART: GeneratedArt = {
         800
       ],
       "hash": "73440f3bf2"
+    },
+    "teamflow": {
+      "base": "images/art/projects/teamflow",
+      "width": 1280,
+      "height": 800,
+      "widths": [
+        400,
+        800
+      ],
+      "hash": "a5ab1e5f4f"
+    },
+    "teamflow-narrow": {
+      "base": "images/art/projects/teamflow-narrow",
+      "width": 284,
+      "height": 588,
+      "widths": [
+        284
+      ],
+      "hash": "1bd6fbc911"
     }
   }
 };
